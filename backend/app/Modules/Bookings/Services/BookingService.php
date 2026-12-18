@@ -9,6 +9,7 @@ use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Bookings\Models\Booking;
 use App\Modules\Bookings\Models\BookingTraveller;
 use App\Modules\Bookings\Support\BookingStatus;
+use App\Modules\Bookings\Support\ServiceDetailsRegistry;
 use App\Modules\Catalogue\Models\TourPackage;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Services\CustomerService;
@@ -43,8 +44,10 @@ class BookingService
         $agency = $this->context->require();
         $request = $this->resolveService($agency, $data);
         $this->subscriptions->assertCanCreateBooking($agency);
+        // Outside the transaction: a chosen flight fare is re-fetched from the provider.
+        $details = $this->details($request['service_key'], $data, public: true);
 
-        $booking = DB::transaction(function () use ($agency, $data, $user, $request) {
+        $booking = DB::transaction(function () use ($agency, $data, $user, $request, $details) {
             $customer = $this->customerFor($data, $user);
             $booking = new Booking(array_merge(Arr::only($data, ['destination_text', 'travel_date', 'return_date', 'adults', 'children', 'infants', 'special_requests']), Arr::except($request, ['currency']), [
                 'customer_id' => $customer->getKey(),
@@ -52,7 +55,7 @@ class BookingService
                 'contact_name' => trim($data['first_name'].' '.$data['last_name']),
                 'contact_email' => Str::lower($data['email']),
                 'contact_phone' => $data['phone'] ?? null,
-            ]));
+            ], $details));
             $booking->destination_text ??= $request['destination_text'] ?? null;
             $this->initialise($booking, $agency, BookingStatus::ENQUIRY, $request['currency'] ?? null);
             $this->recordHistory($booking, null, BookingStatus::ENQUIRY, $user ? 'customer' : 'guest', $user, 'Submitted on the website');
@@ -81,8 +84,9 @@ class BookingService
             throw new ApiException('This customer has no e-mail address. Enter a contact e-mail for the booking.', 'contact_email_required', 422);
         }
         $status = ($data['as_draft'] ?? false) ? BookingStatus::DRAFT : BookingStatus::ENQUIRY;
+        $details = $this->details($serviceKey, $data, public: false);
 
-        return DB::transaction(function () use ($agency, $data, $actor, $customer, $request, $serviceKey, $email, $status) {
+        return DB::transaction(function () use ($agency, $data, $actor, $customer, $request, $serviceKey, $email, $status, $details) {
             $booking = new Booking(array_merge(Arr::only($data, [...self::REQUEST_FIELDS, 'assigned_to', 'internal_notes']), Arr::except($request, ['currency']), [
                 'service_key' => $serviceKey,
                 'customer_id' => $customer->getKey(),
@@ -90,7 +94,7 @@ class BookingService
                 'contact_name' => $data['contact_name'] ?? $customer->full_name,
                 'contact_email' => Str::lower($email),
                 'contact_phone' => $data['contact_phone'] ?? $customer->phone,
-            ]));
+            ], $details));
             $this->initialise($booking, $agency, $status, $request['currency'] ?? null);
             $this->recordHistory($booking, null, $status, 'staff', $actor, 'Created by staff');
             $this->audit->log('booking.created', $booking, [], $booking->only(['reference', 'service_key', 'status']));
@@ -110,6 +114,13 @@ class BookingService
         }
         if (isset($request['contact_email'])) {
             $request['contact_email'] = Str::lower($request['contact_email']);
+        }
+        if (array_key_exists('details', $data)) {
+            if (! in_array($booking->status, BookingStatus::EDITABLE, true)) {
+                throw ApiException::conflict('Travel details cannot be changed once a booking is '.BookingStatus::LABELS[$booking->status].'.', 'booking_locked');
+            }
+            $party = ['adults' => $data['adults'] ?? $booking->adults, 'children' => $data['children'] ?? $booking->children, 'infants' => $data['infants'] ?? $booking->infants];
+            $request = array_merge($request, $this->details($booking->service_key, $data, public: false, party: $party));
         }
         $booking->fill(array_merge($request, Arr::only($data, ['assigned_to', 'internal_notes'])))->save();
         $this->audit->logChanges('booking.updated', $booking);
@@ -222,6 +233,22 @@ class BookingService
     }
 
     /** @return array<string, mixed> service fields for a website request */
+    /**
+     * Structured details for services that have them (see ServiceDetailsRegistry),
+     * plus the booking fields derived from them (dates, route).
+     */
+    private function details(string $serviceKey, array $data, bool $public, ?array $party = null): array
+    {
+        $handler = ServiceDetailsRegistry::for($serviceKey);
+        if (! $handler) {
+            return [];
+        }
+        $party ??= ['adults' => (int) ($data['adults'] ?? 1), 'children' => (int) ($data['children'] ?? 0), 'infants' => (int) ($data['infants'] ?? 0)];
+        $result = $handler->normalize($data['details'] ?? null, $party, $public);
+
+        return $result === null ? [] : array_merge($result['booking'], ['service_details' => $result['details']]);
+    }
+
     private function resolveService(Agency $agency, array $data): array
     {
         if (! empty($data['package_slug'])) {

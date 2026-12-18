@@ -25,7 +25,7 @@ export default function ServiceDetailPage() {
         <aside className="rounded-2xl border border-slate-200 bg-white p-6">
           <p className="font-semibold text-slate-900">Interested?</p>
           <p className="mt-1 text-sm text-slate-600">Tell us about your plans and we'll reply with a quotation.</p>
-          <Link to={`/book?service=${service.key}`} className="mt-4 block rounded-lg bg-brand px-4 py-2.5 text-center font-medium text-on-brand hover:brightness-110">Request a booking</Link>
+          <Link to={service.key === 'flights' ? '/flights' : `/book?service=${service.key}`} className="mt-4 block rounded-lg bg-brand px-4 py-2.5 text-center font-medium text-on-brand hover:brightness-110">{service.key === 'flights' ? 'Request flights' : 'Request a booking'}</Link>
           {packageServices.includes(service.key) && <Link to="/packages" className="mt-2 block rounded-lg px-4 py-2.5 text-center font-medium text-brand ring-1 ring-brand/30 hover:bg-brand/5">Browse packages</Link>}
           <Link to={`/contact?service=${service.key}`} className="mt-2 block text-center text-sm text-slate-600 hover:underline">Ask a question</Link>
         </aside>

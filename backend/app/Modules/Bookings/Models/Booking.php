@@ -23,13 +23,14 @@ class Booking extends Model
     protected $fillable = [
         'customer_id', 'package_id', 'service_key', 'package_title', 'destination_text', 'travel_date', 'return_date',
         'adults', 'children', 'infants', 'special_requests', 'source', 'assigned_to',
-        'contact_name', 'contact_email', 'contact_phone', 'internal_notes',
+        'contact_name', 'contact_email', 'contact_phone', 'internal_notes', 'service_details',
     ];
 
     protected function casts(): array
     {
         return [
             'travel_date' => 'date',
+            'service_details' => 'array',
             'return_date' => 'date',
             'adults' => 'integer',
             'children' => 'integer',

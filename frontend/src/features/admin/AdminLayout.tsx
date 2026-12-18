@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, Outlet } from 'react-router'
-import { Building2, ClipboardList, CreditCard, Landmark, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Palette, PenSquare, Settings, ShieldCheck, Shapes, Users, UsersRound } from 'lucide-react'
+import { Building2, ClipboardList, CreditCard, Landmark, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Users, UsersRound } from 'lucide-react'
 import { ConsoleBrand, ConsoleLayout, type NavGroup } from '../../components/layout/ConsoleLayout'
 import { Alert, Badge, FullPageMessage, Select, Spinner } from '../../components/ui'
 import { activeAgency, toApiError } from '../../lib/api'
@@ -44,6 +44,7 @@ export default function AdminLayout() {
     { items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
     { label: 'Operations', items: [
       ...(can('bookings.view') ? [{ to: '/admin/bookings', label: 'Bookings', icon: Luggage }] : []),
+      ...(can('bookings.view') && ctx.services.some((s) => s.key === 'flights' && s.enabled) ? [{ to: '/admin/flights', label: 'Flight requests', icon: Plane }] : []),
       ...(can('customers.view') || can('bookings.view') ? [{ to: '/admin/enquiries', label: 'Enquiries', icon: Inbox }] : []),
       ...(can('payments.view') || can('refunds.process') ? [{ to: '/admin/payments', label: 'Payments', icon: CreditCard }] : []),
       ...(can('customers.view') ? [{ to: '/admin/customers', label: 'Customers', icon: UsersRound }] : []),
@@ -65,6 +66,7 @@ export default function AdminLayout() {
     { label: 'Agency', items: [
       { to: '/admin/settings', label: 'Agency settings', icon: Settings },
       ...(can('payment_gateways.manage') ? [{ to: '/admin/payment-settings', label: 'Payment settings', icon: Landmark }] : []),
+      ...(can('integrations.manage') ? [{ to: '/admin/integrations', label: 'Integrations', icon: PlugZap }] : []),
       ...(can('audit.view') ? [{ to: '/admin/audit-log', label: 'Audit log', icon: ClipboardList }] : []),
     ] },
   ]

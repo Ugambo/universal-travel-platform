@@ -13,6 +13,8 @@ import { useAdmin } from './context'
 import { QuotationEditor } from './QuotationEditor'
 import { BookingPayments } from './BookingPayments'
 import { DocumentButton } from '../payments/shared'
+import { ServiceDetailsCard } from '../bookings/ServiceDetails'
+import { FlightItineraryEditor } from './FlightItineraryEditor'
 
 const QUOTABLE: BookingStatus[] = ['draft', 'enquiry', 'awaiting_customer', 'quotation_sent']
 const actionLabels: Partial<Record<BookingStatus, string>> = {
@@ -69,6 +71,7 @@ export default function BookingDetailPage() {
   const [transition, setTransition] = useState<BookingStatus | null>(null)
   const [note, setNote] = useState('')
   const [editingDetails, setEditingDetails] = useState(false)
+  const [editingItinerary, setEditingItinerary] = useState(false)
   const [editingTravellers, setEditingTravellers] = useState(false)
   const [quoting, setQuoting] = useState<Quotation | 'new' | null>(null)
   const [deletingQuote, setDeletingQuote] = useState<Quotation | null>(null)
@@ -124,6 +127,8 @@ export default function BookingDetailPage() {
               {b.cancellation_reason && <div className="sm:col-span-2"><dt className="text-slate-500">Cancellation reason</dt><dd className="text-slate-800">{b.cancellation_reason}</dd></div>}
             </dl>
           </Card>
+
+          <ServiceDetailsCard b={b} staff actions={canEdit && b.service_key === 'flights' && <Button size="sm" variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setEditingItinerary(true)}>Edit</Button>} />
 
           <Card title="Quotations" actions={canQuote && <Button size="sm" icon={<Plus className="size-4" />} onClick={() => setQuoting('new')}>New quotation</Button>}>
             {!b.quotations?.length ? <p className="text-sm text-slate-500">No quotations yet.{canQuote && ' Prepare one to send the customer a price.'}</p> : (
@@ -213,6 +218,9 @@ export default function BookingDetailPage() {
         </div>
       </Modal>
 
+      <Modal open={editingItinerary} onClose={() => setEditingItinerary(false)} title="Edit flight itinerary" size="lg">
+        {editingItinerary && <FlightItineraryEditor b={b} onCancel={() => setEditingItinerary(false)} onSaved={(next) => { refresh(next); setEditingItinerary(false); toast.success('Itinerary updated') }} />}
+      </Modal>
       <Modal open={editingDetails} onClose={() => setEditingDetails(false)} title="Edit trip details" size="lg">
         {editingDetails && <DetailsForm b={b} onCancel={() => setEditingDetails(false)} onSaved={(nb) => { refresh(nb); setEditingDetails(false); toast.success('Booking updated') }} />}
       </Modal>

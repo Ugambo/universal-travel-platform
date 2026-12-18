@@ -70,7 +70,9 @@ type Values = z.output<typeof schema>
  * quotation; nothing here reserves inventory or takes payment.
  */
 export function BookingRequestForm({ pkg, defaults }: { pkg?: TourPackage; defaults?: Partial<Record<'service' | 'destination' | 'date' | 'travellers', string>> }) {
-  const { services, agency } = useAgencySite()
+  const { services: allServices, agency } = useAgencySite()
+  // Flights are requested through /flights, which captures the itinerary.
+  const services = allServices.filter((s) => s.key !== 'flights')
   const { data: session } = useSession()
   const customer = session?.user.type === 'customer' ? session.user : null
   const [done, setDone] = useState<{ reference: string; message: string } | null>(null)
@@ -124,6 +126,9 @@ export function BookingRequestForm({ pkg, defaults }: { pkg?: TourPackage; defau
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2" aria-label="Booking request">
       {formError && <div className="sm:col-span-2"><Alert>{formError}</Alert></div>}
+      {!pkg && allServices.some((s) => s.key === 'flights') && (
+        <p className="text-sm text-slate-600 sm:col-span-2">Need flights? Use the <Link to="/flights" className="font-medium text-brand hover:underline">flight request form</Link>.</p>
+      )}
       {!pkg && (
         <>
           <Field label="Service" error={errors.service_key?.message} required>{(p) => (

@@ -54,12 +54,22 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Dashboard | ✅ | Collected (verified only), refunded, awaiting payment, refund requests and payments needing review |
 | Multiple currencies | 🟡 | Each booking is paid in its own currency; no conversion |
 
+## Milestone 4: advanced travel services (in progress)
+
+| Item | Status | Notes |
+|---|---|---|
+| Integrations framework | ✅ | Provider registry by category (flights, hotels, insurance), per-agency connections with encrypted write-only credentials, sandbox/production modes (production only for verified agencies, credential format checked per mode), one enabled provider per category, connection test, audit entries |
+| Flight requests (enquiry mode) | ✅ | One-way, round trip and multi-city (up to 6 legs), airport lookup over 3,244 airports with scheduled service (OurAirports), passengers and cabin class, flexible dates and airline preference; staff dashboard, itinerary editing, itinerary on admin and customer booking pages |
+| Live fare search (Duffel) | 🟡 | Public search only with a production connection; sandbox results are staff-only and labelled. A chosen fare is re-fetched from the provider and attached to the request; the agency still quotes. **Not exercised against a real Duffel account**: the adapter follows Duffel's documented v2 API and is tested with HTTP fakes, because this build environment cannot reach api.duffel.com and has no token. |
+| Instant flight booking (order creation, ticketing) | ❌ | Deliberately not built: it needs the agency's Duffel balance or payment set-up and must be verified against a real account first. Flights stay enquiry → quotation → payment → manual confirmation. |
+| Hotels, visa assistance, travel insurance | ❌ | Next sub-milestones |
+
 ## Not started (later phases from the specification)
 
 - Booking **instant mode**, inventory reservation and post-payment recovery (needs inventory providers)
 - **PDFs**: booking confirmations, vouchers and itineraries (needs supplier confirmations)
 - **Notifications**: templated e-mail/SMS/WhatsApp per agency; in-app notifications (fixed booking e-mails exist)
-- **Flights, hotels, visa, insurance** modules and provider integrations
+- **Hotels, visa, insurance** modules (flights: see milestone 4)
 - **Reports** and dashboards beyond live counts; data exports
 - **CMS pages**, blog, FAQs, testimonials (only if real)
 - Platform: impersonation (permission defined, not implemented), platform user management,

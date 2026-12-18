@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useSearchParams } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
 import { setDocumentMeta } from '../../lib/branding'
 import { useAgencySite } from '../site/SiteProvider'
 import { BookingRequestForm } from './catalogue'
@@ -10,6 +10,8 @@ export default function BookPage() {
   const { agency, services } = useAgencySite()
   const [params] = useSearchParams()
   useEffect(() => { setDocumentMeta({ title: `Request a booking · ${agency.name}` }) }, [agency.name])
+  // Flights need an itinerary, which has its own form.
+  if (services.some((s) => s.key === 'flights') && (params.get('service') === 'flights' || services.every((s) => s.key === 'flights'))) return <Navigate to="/flights" replace />
   const defaults = { service: params.get('service') ?? undefined, destination: params.get('destination') ?? undefined, date: params.get('date') ?? undefined, travellers: params.get('travellers') ?? undefined }
 
   return (

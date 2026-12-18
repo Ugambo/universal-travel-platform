@@ -9,6 +9,7 @@ import type { Booking, Quotation } from '../../lib/types'
 import { HistoryList, QuotationView, StatusBadge, TravellersEditor, TravellersTable, travellerSummary } from '../bookings/shared'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
 import { PayCard, PaymentHistoryCard } from './Payments'
+import { ServiceDetailsCard } from '../bookings/ServiceDetails'
 import { DocumentButton } from '../payments/shared'
 
 export default function AccountBookingDetailPage() {
@@ -67,6 +68,8 @@ export default function AccountBookingDetailPage() {
           <p className="mt-3 text-xs text-slate-500">Accepting does not take payment. Once you accept, you can pay from this page.</p>
         </Card>
       )}
+
+      <ServiceDetailsCard b={b} />
 
       <Card title="Travellers" actions={b.can_edit_travellers && !editing && <Button size="sm" variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setEditing(true)}>Edit</Button>}>
         {editing

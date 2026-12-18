@@ -18,9 +18,11 @@ use App\Modules\Catalogue\Http\Controllers\PublicCatalogueController;
 use App\Modules\Customers\Http\Controllers\CustomerController;
 use App\Modules\Customers\Http\Controllers\CustomerPortalController;
 use App\Modules\Enquiries\Http\Controllers\EnquiryController;
+use App\Modules\Flights\Http\Controllers\FlightController;
 use App\Modules\Identity\Http\Controllers\AuthController;
 use App\Modules\Identity\Http\Controllers\RoleController;
 use App\Modules\Identity\Http\Controllers\StaffController;
+use App\Modules\Integrations\Http\Controllers\IntegrationController;
 use App\Modules\Payments\Http\Controllers\CustomerPaymentController;
 use App\Modules\Payments\Http\Controllers\DocumentController;
 use App\Modules\Payments\Http\Controllers\PaymentController;
@@ -68,6 +70,9 @@ Route::prefix('v1')->group(function () {
         Route::get('packages', [PublicCatalogueController::class, 'packages']);
         Route::get('packages/{slug}', [PublicCatalogueController::class, 'package']);
         Route::post('bookings', PublicBookingController::class)->middleware('throttle:public-forms');
+        Route::get('airports', [FlightController::class, 'airports'])->middleware('throttle:60,1');
+        Route::get('flights/availability', [FlightController::class, 'availability']);
+        Route::post('flights/search', [FlightController::class, 'search'])->middleware('throttle:flight-search');
     });
 
     // --- Authentication -------------------------------------------------------
@@ -212,6 +217,16 @@ Route::prefix('v1')->group(function () {
             Route::post('refunds/{refund}/reject', [RefundController::class, 'reject']);
             Route::post('refunds/{refund}/refresh', [RefundController::class, 'refresh'])->middleware('throttle:payments');
         });
+
+        Route::middleware('agency.can:integrations.manage')->group(function () {
+            Route::get('integrations', [IntegrationController::class, 'index']);
+            Route::put('integrations/{provider}', [IntegrationController::class, 'update']);
+            Route::post('integrations/{provider}/check', [IntegrationController::class, 'check'])->middleware('throttle:10,1');
+            Route::delete('integrations/{provider}', [IntegrationController::class, 'destroy']);
+        });
+        Route::get('airports', [FlightController::class, 'airports'])->middleware('throttle:60,1');
+        Route::get('flights/availability', [FlightController::class, 'staffAvailability'])->middleware('agency.can:bookings.view,quotations.manage');
+        Route::post('flights/search', [FlightController::class, 'staffSearch'])->middleware(['agency.can:bookings.view,quotations.manage', 'throttle:flight-search']);
 
         Route::middleware('throttle:documents')->group(function () {
             Route::get('quotations/{quotation}/pdf', [DocumentController::class, 'staffQuotation'])->middleware('agency.can:quotations.manage,bookings.view');

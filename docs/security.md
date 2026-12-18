@@ -60,6 +60,13 @@
   logo files are embedded; responses are private and not cached. Documents state that they are not
   booking confirmations.
 
+- **Integration credentials** (inventory providers): encrypted at rest, write-only in the API (only a
+  4-character hint), unique per agency and provider, never written to the audit log (only the names
+  of changed fields). Production mode needs a platform-verified agency and a production-format key.
+  Sandbox connections are never used on the public website, and sandbox results are labelled.
+  Provider offers are fetched again server-side by id (format-checked) before they are stored;
+  client-supplied prices are ignored. Provider error messages are passed on without request data.
+
 ## Rules for future modules
 
 - Integration credentials (inventory APIs, SMS) must be stored encrypted and never returned to the

@@ -25,6 +25,7 @@ class StaffBookingRequest extends FormRequest
             'children' => ['sometimes', 'integer', 'min:0', 'max:500'],
             'infants' => ['sometimes', 'integer', 'min:0', 'max:100'],
             'special_requests' => ['nullable', 'string', 'max:3000'],
+            'details' => ['nullable', 'array'],
             'assigned_to' => ['nullable', 'integer', Rule::exists('agency_user', 'user_id')->where('agency_id', $agencyId)->where('status', 'active')],
             'internal_notes' => ['nullable', 'string', 'max:5000'],
             'contact_name' => ['sometimes', 'string', 'max:200'],

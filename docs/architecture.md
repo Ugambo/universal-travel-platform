@@ -31,6 +31,8 @@ Code is grouped by business module under `backend/app/Modules`:
 | `Website` | Site bootstrap payload for the SPA |
 | `Catalogue` | Destinations, package categories, packages, itineraries, pricing options, public catalogue |
 | `Bookings` | Bookings, travellers, status history, quotations, notifications, dashboard metrics |
+| `Integrations` | Per-agency provider connections (`IntegrationConnection`, encrypted credentials), `IntegrationRegistry` of provider adapters by category, connection checks; providers in `Providers/` (Duffel for flights) |
+| `Flights` | Airport reference data, flight search and offer re-pricing through the connected provider, flight request details (`FlightRequestDetails`) |
 | `Payments` | Gateway adapters (`Gateways/`: Paystack, Flutterwave, Stripe behind `GatewayAdapter`), gateway settings, payments, ledger, refunds, webhooks, reconcile job, PDF documents |
 
 Each module holds its own `Models`, `Services`, `Http/Controllers`, `Http/Requests` and `Http/Resources`.
@@ -41,6 +43,10 @@ Shared conventions:
 
 - JSON envelope `{data, meta}`; errors `{message, code, details}` (`App\Support\Http\ApiException`).
 - Listing endpoints use `App\Support\Query\ListQuery`: whitelisted search and sort, `per_page` ≤ 100.
+- Service-specific request data (a flight itinerary, later hotel stays and insurance cover) is
+  validated by a `ServiceDetailsHandler` registered in `Bookings\\Support\\ServiceDetailsRegistry` and
+  stored as JSON in `bookings.service_details`; the booking keeps its common columns (dates,
+  destination text, party) derived from it.
 - Settings are typed key/value pairs described by `AgencySettingsSchema`; only public groups reach
   the public site payload.
 
@@ -77,7 +83,8 @@ Branding is applied through CSS custom properties (`--brand-primary`, `--brand-s
 `travellers`, `contact_enquiries`, `destinations`, `package_categories`, `tour_packages`,
 `package_itinerary_days`, `package_prices`, `bookings`, `booking_travellers`,
 `booking_status_history`, `quotations`, `quotation_items`, `payment_gateways`, `payments`, `refunds`,
-`payment_events`, `document_sequences`, plus Laravel's `cache`, `jobs` and `personal_access_tokens` tables.
+`payment_events`, `document_sequences`, `integration_connections`, `airports` (global reference
+data loaded from `database/data/airports.csv`), plus Laravel's `cache`, `jobs` and `personal_access_tokens` tables.
 
 All tenant-owned tables carry `agency_id` with an index. Child tables reference their parent through
 a composite foreign key `(agency_id, parent_id)`, so the database itself rejects cross-agency links.

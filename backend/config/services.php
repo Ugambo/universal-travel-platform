@@ -19,6 +19,7 @@ return [
     'paystack' => ['base_url' => env('PAYSTACK_BASE_URL', 'https://api.paystack.co')],
     'flutterwave' => ['base_url' => env('FLUTTERWAVE_BASE_URL', 'https://api.flutterwave.com')],
     'stripe' => ['base_url' => env('STRIPE_BASE_URL', 'https://api.stripe.com')],
+    'duffel' => ['base_url' => env('DUFFEL_BASE_URL', 'https://api.duffel.com')],
 
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),

@@ -384,6 +384,7 @@ export interface Booking {
   deposit_amount: string | null
   deposit_met: boolean
   invoice_number: string | null
+  service_details?: Record<string, unknown> | null
   payments?: Payment[]
   refunds?: Refund[]
   contact_name: string
@@ -497,4 +498,54 @@ export interface GatewaySetting {
   last_checked_at: string | null
   last_check_ok: boolean | null
   last_check_message: string | null
+}
+
+// ---- Flights & integrations ----
+export type TripType = 'one_way' | 'round_trip' | 'multi_city'
+export type CabinClass = 'economy' | 'premium_economy' | 'business' | 'first'
+
+export interface Airport { iata: string; name: string; city: string; country_code: string }
+
+export interface FlightAvailability {
+  /** enquiry: no provider; sandbox: staff-only test fares; live: production provider. */
+  mode: 'enquiry' | 'sandbox' | 'live'
+  provider: string | null
+  cabins: Record<CabinClass, string>
+  max_passengers: number
+}
+
+export interface FlightSegmentRequest { origin: string; destination: string; date: string; origin_name?: string; destination_name?: string }
+
+export interface FlightOfferSegment {
+  origin: string | null; destination: string | null; departing_at: string | null; arriving_at: string | null
+  carrier: string | null; carrier_name: string | null; flight_number: string | null; operating_carrier: string | null
+}
+export interface FlightOfferSlice {
+  origin: string | null; destination: string | null; departing_at: string | null; arriving_at: string | null
+  duration: string | null; stops: number; segments: FlightOfferSegment[]
+}
+export interface FlightOffer {
+  id: string; provider: string; total_amount: string; currency: string; base_amount: string | null; tax_amount: string | null
+  airline: string | null; airline_code: string | null; cabin_class: string | null; slices: FlightOfferSlice[]
+  expires_at: string | null; live: boolean; refundable: boolean | null; changeable: boolean | null
+  // present on the snapshot stored with a booking
+  provider_label?: string; sandbox?: boolean; fetched_at?: string
+}
+export interface FlightSearchResult { provider: string; sandbox: boolean; searched_at: string; offers: FlightOffer[] }
+
+export interface FlightDetails {
+  trip_type: TripType
+  cabin_class: CabinClass
+  segments: FlightSegmentRequest[]
+  flexible_dates?: boolean
+  preferred_airline?: string | null
+  offer?: FlightOffer
+}
+
+export interface IntegrationField { name: string; label: string; secret: boolean; required: boolean; hint: string | null; value: string | null; saved_hint: string | null }
+export interface Integration {
+  provider: string; label: string; category: string; category_label: string; description: string
+  configured: boolean; is_enabled: boolean; mode: 'sandbox' | 'production'
+  fields: IntegrationField[]
+  last_checked_at: string | null; last_check_ok: boolean | null; last_check_message: string | null
 }

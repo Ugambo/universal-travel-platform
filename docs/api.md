@@ -38,6 +38,12 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | `plan_limit_staff` / `plan_limit_service` / `plan_limit_custom_domain` | 403 | Subscription limits |
 | `instant_not_supported` / `instant_requires_integration` | 422 | Instant booking unavailable for the service / needs a connected provider |
 | `domain_taken` / `domain_reserved` / `domain_unverified` | 409 / 422 / 422 | Domain management |
+| `flight_search_unavailable` | 409 | No flight provider connected (or only a sandbox one, on the public site): send an enquiry instead |
+| `offer_unavailable` | 422 | The chosen fare no longer exists at the provider |
+| `provider_unreachable` / `provider_auth_failed` / `provider_error` | 502 | The external provider could not be reached, refused the agency's credentials, or returned an error |
+| `integration_not_configured` / `credential_mode_mismatch` / `unknown_credential_field` | 422 | Integration settings: required credential missing, test credential in production (or the reverse), unknown field |
+| `integration_conflict` | 409 | Another provider is already enabled for the category |
+| `agency_not_verified` | 403 | Production integrations and live payments need a platform-verified agency |
 | `email_taken` / `slug_taken` | 409 | Duplicate account or agency address |
 | `registration_closed` | 403 | Agency self-registration disabled |
 | `installer_disabled` / `invalid_setup_token` / `already_installed` | 403/403/410 | Web installer |
@@ -85,6 +91,8 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | Auth | `/auth/*` |
 | Public forms | `/contact`, `/bookings` |
 | Public catalogue | `/destinations`, `/package-categories`, `/packages` |
+| Flights | `/airports`, `/flights/availability`, `/flights/search` (public); `/agency/airports`, `/agency/flights/*` (staff) |
+| Integrations | `/agency/integrations`, `/agency/integrations/{provider}` (+ `/check`) |
 | Customer portal | `/customer/*` (payments: `/customer/bookings/{ref}/payment-options`, `…/payments`, `…/payments/{pay}/verify`, `…/refund-requests`; PDFs: `…/quotations/{id}/pdf`, `…/invoice`, `…/payments/{pay}/receipt`) |
 | Agency admin | `/agency/*` (payments: `/agency/payment-gateways`, `/agency/payments`, `/agency/refunds`, `/agency/bookings/{ref}/payments`, `/agency/bookings/{ref}/payment-request`; PDFs: `/agency/quotations/{id}/pdf`, `/agency/bookings/{ref}/invoice`, `/agency/payments/{pay}/receipt`) |
 | Payment webhooks | `POST /webhooks/payments/{gateway}/{agency uuid}` (no session; signature-verified) |
@@ -106,3 +114,22 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 - `php artisan payments:reconcile` (scheduled every 15 minutes) re-checks open payments and
   processing refunds with the gateway and abandons unpaid checkouts after 48 hours.
 - PDF endpoints return `application/pdf` as an attachment with `Cache-Control: private, no-store`.
+
+## Flights and integrations
+
+- A flight request is a booking request with `service_key: "flights"` and a `details` object:
+  `trip_type` (`one_way`, `round_trip`, `multi_city`), `cabin_class`, `segments` (1 leg, or 2–6 for
+  multi-city: `origin`, `destination` as IATA codes, `date`), `return_date` (round trip only),
+  `flexible_dates`, `preferred_airline`, and optionally `offer_id`. Passenger counts are the
+  booking's `adults`, `children`, `infants` (at most 9 in total, no more infants than adults).
+  Validation errors are keyed `details.*`. The server stores the normalised itinerary in
+  `service_details` and derives `travel_date`, `return_date` and `destination_text` from it.
+- Without a connected provider, `GET /flights/availability` returns `mode: "enquiry"` and
+  `POST /flights/search` returns 409. A sandbox connection is only used for staff search
+  (`/agency/flights/search`, results flagged `sandbox: true`).
+- With `offer_id`, the server fetches the offer again from the provider and stores that snapshot
+  (`service_details.offer`); prices sent by the browser are ignored. The booking remains an enquiry:
+  nothing is held, ticketed or charged, and the agency quotes the final price.
+- Integration credentials are write-only: responses show `configured`, a 4-character `saved_hint`
+  for secret fields and the last connection check, never the values.
+

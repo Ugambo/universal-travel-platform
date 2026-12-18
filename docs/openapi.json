@@ -80,6 +80,12 @@
     },
     {
       "name": "Payment settings"
+    },
+    {
+      "name": "Flights"
+    },
+    {
+      "name": "Integrations"
     }
   ],
   "paths": {
@@ -5391,6 +5397,9 @@
           "422": {
             "$ref": "#/components/responses/ValidationError"
           },
+          "502": {
+            "$ref": "#/components/responses/ProviderError"
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
           }
@@ -6268,6 +6277,459 @@
           }
         ]
       }
+    },
+    "/airports": {
+      "get": {
+        "operationId": "getAirports",
+        "tags": [
+          "Flights"
+        ],
+        "summary": "Airport lookup for the flight form (q: city, airport name or IATA code, min 2 characters; up to 10 results). Reference data from OurAirports.",
+        "description": "No authentication; requires an active agency resolved from the Host.\n\nRate limited (60/min).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": []
+      }
+    },
+    "/flights/availability": {
+      "get": {
+        "operationId": "getFlightsAvailability",
+        "tags": [
+          "Flights"
+        ],
+        "summary": "How flights are offered on this website: mode enquiry (no provider), or live (production provider). Sandbox connections are never used publicly.",
+        "description": "No authentication; requires an active agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": []
+      }
+    },
+    "/flights/search": {
+      "post": {
+        "operationId": "postFlightsSearch",
+        "tags": [
+          "Flights"
+        ],
+        "summary": "Search live fares through the agency's production flight provider. 409 flight_search_unavailable in enquiry mode; 502 provider_* when the provider fails. Searching reserves nothing.",
+        "description": "No authentication; requires an active agency resolved from the Host.\n\nRate limited (10/min).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "502": {
+            "$ref": "#/components/responses/ProviderError"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/airports": {
+      "get": {
+        "operationId": "getAgencyAirports",
+        "tags": [
+          "Flights"
+        ],
+        "summary": "Airport lookup for staff",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRate limited (60/min).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/flights/availability": {
+      "get": {
+        "operationId": "getAgencyFlightsAvailability",
+        "tags": [
+          "Flights"
+        ],
+        "summary": "Flight mode for staff (enquiry, sandbox or live)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `bookings.view or quotations.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/flights/search": {
+      "post": {
+        "operationId": "postAgencyFlightsSearch",
+        "tags": [
+          "Flights"
+        ],
+        "summary": "Staff fare search; sandbox results are flagged sandbox: true and must not be quoted",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `bookings.view or quotations.manage`.\n\nRate limited (10/min).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "502": {
+            "$ref": "#/components/responses/ProviderError"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/integrations": {
+      "get": {
+        "operationId": "getAgencyIntegrations",
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Inventory providers with configuration state, credential field definitions and hints (secret values are never returned)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `integrations.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/integrations/{provider}": {
+      "put": {
+        "operationId": "putAgencyIntegrationsByProvider",
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Configure a provider: mode sandbox|production (production needs a verified agency), is_enabled (one per category), credentials (write-only; empty keeps the stored value). Credentials are encrypted at rest.",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `integrations.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Integration provider key, e.g. duffel"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgencyIntegrationsByProvider",
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Delete stored credentials; requests fall back to enquiry mode",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `integrations.manage`.",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Integration provider key, e.g. duffel"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/integrations/{provider}/check": {
+      "post": {
+        "operationId": "postAgencyIntegrationsByProviderCheck",
+        "tags": [
+          "Integrations"
+        ],
+        "summary": "Test the stored credentials against the provider API",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `integrations.manage`.\n\nRate limited (10/min).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "502": {
+            "$ref": "#/components/responses/ProviderError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Integration provider key, e.g. duffel"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6412,6 +6874,16 @@
       },
       "Conflict": {
         "description": "Not available in the current state (e.g. invoice_not_available, receipt_not_available)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ProviderError": {
+        "description": "The external provider failed: provider_unreachable, provider_auth_failed or provider_error. Nothing was reserved.",
         "content": {
           "application/json": {
             "schema": {

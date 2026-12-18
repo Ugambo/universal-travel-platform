@@ -54,6 +54,7 @@ class BookingResource extends JsonResource
             'children' => $this->children,
             'infants' => $this->infants,
             'special_requests' => $this->special_requests,
+            'service_details' => $this->service_details,
             'currency' => $this->currency,
             'subtotal' => $this->subtotal,
             'taxes' => $this->taxes,

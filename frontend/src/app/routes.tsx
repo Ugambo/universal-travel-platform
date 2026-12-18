@@ -17,6 +17,7 @@ const PackageDetailPage = lazy(() => import('../features/public/PackageDetailPag
 const DestinationsPage = lazy(() => import('../features/public/DestinationsPage'))
 const DestinationDetailPage = lazy(() => import('../features/public/DestinationDetailPage'))
 const BookPage = lazy(() => import('../features/public/BookPage'))
+const FlightsPage = lazy(() => import('../features/public/FlightsPage'))
 const VerifyEmailPage = lazy(() => import('../features/auth/VerifyEmailPage'))
 const AccountBookingsPage = lazy(() => import('../features/account/BookingsPage'))
 const AccountBookingDetailPage = lazy(() => import('../features/account/BookingDetailPage'))
@@ -61,6 +62,8 @@ const PackageCategoriesPage = lazy(() => import('../features/admin/PackageCatego
 const AdminDestinationsPage = lazy(() => import('../features/admin/DestinationsPage'))
 const AdminPaymentsPage = lazy(() => import('../features/admin/PaymentsPage'))
 const PaymentGatewaysPage = lazy(() => import('../features/admin/PaymentGatewaysPage'))
+const IntegrationsPage = lazy(() => import('../features/admin/IntegrationsPage'))
+const FlightRequestsPage = lazy(() => import('../features/admin/FlightRequestsPage'))
 
 const page = (node: ReactNode) => <Suspense fallback={<FullPageMessage><Spinner /></FullPageMessage>}>{node}</Suspense>
 
@@ -80,6 +83,8 @@ const adminRoutes: RouteObject = {
     { path: 'bookings/:reference', element: page(<AdminBookingDetailPage />) },
     { path: 'payments', element: page(<AdminPaymentsPage />) },
     { path: 'payment-settings', element: page(<PaymentGatewaysPage />) },
+    { path: 'integrations', element: page(<IntegrationsPage />) },
+    { path: 'flights', element: page(<FlightRequestsPage />) },
     { path: 'packages', element: page(<AdminPackagesPage />) },
     { path: 'packages/new', element: page(<PackageEditorPage />) },
     { path: 'packages/:id', element: page(<PackageEditorPage />) },
@@ -140,6 +145,7 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
         { path: 'destinations', element: page(<DestinationsPage />) },
         { path: 'destinations/:slug', element: page(<DestinationDetailPage />) },
         { path: 'book', element: page(<BookPage />) },
+        { path: 'flights', element: page(<FlightsPage />) },
         ...authRoutes,
         { path: 'register', element: page(<RegisterPage />) },
         { path: 'verify-email', element: page(<VerifyEmailPage />) },
