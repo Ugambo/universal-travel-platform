@@ -21,6 +21,12 @@ use App\Modules\Enquiries\Http\Controllers\EnquiryController;
 use App\Modules\Identity\Http\Controllers\AuthController;
 use App\Modules\Identity\Http\Controllers\RoleController;
 use App\Modules\Identity\Http\Controllers\StaffController;
+use App\Modules\Payments\Http\Controllers\CustomerPaymentController;
+use App\Modules\Payments\Http\Controllers\DocumentController;
+use App\Modules\Payments\Http\Controllers\PaymentController;
+use App\Modules\Payments\Http\Controllers\PaymentGatewayController;
+use App\Modules\Payments\Http\Controllers\RefundController;
+use App\Modules\Payments\Http\Controllers\WebhookController;
 use App\Modules\Platform\Http\Controllers\PlanController;
 use App\Modules\Platform\Http\Controllers\PlatformAgencyController;
 use App\Modules\Platform\Http\Controllers\PlatformOverviewController;
@@ -50,6 +56,9 @@ Route::prefix('v1')->group(function () {
 
     Route::post('agencies/register', AgencySignupController::class)->middleware('throttle:auth');
     Route::post('contact', [EnquiryController::class, 'submit'])->middleware(['tenant.public', 'throttle:public-forms']);
+
+    // Payment gateway webhooks: authenticated by each agency's own signing secret, not by a session.
+    Route::post('webhooks/payments/{gateway}/{agency}', WebhookController::class)->middleware('throttle:webhooks');
 
     // --- Public catalogue (agency resolved from the host) ------------------------
     Route::middleware('tenant.public')->group(function () {
@@ -87,6 +96,15 @@ Route::prefix('v1')->group(function () {
         Route::get('bookings/{reference}', [CustomerBookingController::class, 'show']);
         Route::put('bookings/{reference}/travellers', [CustomerBookingController::class, 'travellers']);
         Route::post('bookings/{reference}/quotations/{quotation}/respond', [CustomerBookingController::class, 'respond'])->whereNumber('quotation');
+        Route::get('bookings/{reference}/payment-options', [CustomerPaymentController::class, 'options']);
+        Route::post('bookings/{reference}/payments', [CustomerPaymentController::class, 'store'])->middleware('throttle:payments');
+        Route::post('bookings/{reference}/payments/{payment}/verify', [CustomerPaymentController::class, 'verify'])->middleware('throttle:payments');
+        Route::post('bookings/{reference}/refund-requests', [CustomerPaymentController::class, 'requestRefund'])->middleware('throttle:public-forms');
+        Route::middleware('throttle:documents')->group(function () {
+            Route::get('bookings/{reference}/quotations/{quotation}/pdf', [DocumentController::class, 'customerQuotation'])->whereNumber('quotation');
+            Route::get('bookings/{reference}/invoice', [DocumentController::class, 'customerInvoice']);
+            Route::get('bookings/{reference}/payments/{payment}/receipt', [DocumentController::class, 'customerReceipt']);
+        });
     });
 
     // --- Agency administration ------------------------------------------------
@@ -95,8 +113,8 @@ Route::prefix('v1')->group(function () {
         Route::get('dashboard', DashboardController::class)->middleware('agency.can:dashboard.view');
 
         Route::put('profile', [AgencyAdminController::class, 'updateProfile'])->middleware('agency.can:settings.manage');
-        Route::get('settings', [AgencyAdminController::class, 'settings'])->middleware('agency.can:settings.manage,appearance.manage,content.manage');
-        Route::put('settings', [AgencyAdminController::class, 'updateSettings'])->middleware('agency.can:settings.manage,appearance.manage,content.manage');
+        Route::get('settings', [AgencyAdminController::class, 'settings'])->middleware('agency.can:settings.manage,appearance.manage,content.manage,payment_gateways.manage');
+        Route::put('settings', [AgencyAdminController::class, 'updateSettings'])->middleware('agency.can:settings.manage,appearance.manage,content.manage,payment_gateways.manage');
         Route::post('branding', [AgencyAdminController::class, 'uploadBranding'])->middleware(['agency.can:appearance.manage', 'throttle:uploads']);
 
         Route::get('services', [AgencyAdminController::class, 'services']);
@@ -172,6 +190,33 @@ Route::prefix('v1')->group(function () {
             Route::delete('quotations/{quotation}', [QuotationController::class, 'destroy']);
             Route::post('quotations/{quotation}/send', [QuotationController::class, 'send']);
             Route::post('quotations/{quotation}/respond', [QuotationController::class, 'respond']);
+        });
+
+        // --- Payments ---------------------------------------------------------
+        Route::middleware('agency.can:payment_gateways.manage')->group(function () {
+            Route::get('payment-gateways', [PaymentGatewayController::class, 'index']);
+            Route::put('payment-gateways/{gateway}', [PaymentGatewayController::class, 'update']);
+            Route::post('payment-gateways/{gateway}/check', [PaymentGatewayController::class, 'check'])->middleware('throttle:10,1');
+            Route::delete('payment-gateways/{gateway}', [PaymentGatewayController::class, 'destroy']);
+        });
+        Route::get('payments', [PaymentController::class, 'index'])->middleware('agency.can:payments.view');
+        Route::get('payments/{payment}', [PaymentController::class, 'show'])->middleware('agency.can:payments.view');
+        Route::post('payments/{payment}/verify', [PaymentController::class, 'verify'])->middleware(['agency.can:payments.view,payments.record', 'throttle:payments']);
+        Route::post('payments/{payment}/void', [PaymentController::class, 'void'])->middleware('agency.can:payments.record');
+        Route::post('payments/{payment}/refunds', [PaymentController::class, 'refund'])->middleware('agency.can:refunds.process');
+        Route::post('bookings/{booking}/payments', [PaymentController::class, 'record'])->middleware('agency.can:payments.record');
+        Route::post('bookings/{booking}/payment-request', [PaymentController::class, 'requestPayment'])->middleware('agency.can:payments.record');
+        Route::get('refunds', [RefundController::class, 'index'])->middleware('agency.can:payments.view,refunds.process');
+        Route::middleware('agency.can:refunds.process')->group(function () {
+            Route::post('refunds/{refund}/approve', [RefundController::class, 'approve']);
+            Route::post('refunds/{refund}/reject', [RefundController::class, 'reject']);
+            Route::post('refunds/{refund}/refresh', [RefundController::class, 'refresh'])->middleware('throttle:payments');
+        });
+
+        Route::middleware('throttle:documents')->group(function () {
+            Route::get('quotations/{quotation}/pdf', [DocumentController::class, 'staffQuotation'])->middleware('agency.can:quotations.manage,bookings.view');
+            Route::get('bookings/{booking}/invoice', [DocumentController::class, 'staffInvoice'])->middleware('agency.can:invoices.manage,payments.view,bookings.view');
+            Route::get('payments/{payment}/receipt', [DocumentController::class, 'staffReceipt'])->middleware('agency.can:invoices.manage,payments.view');
         });
     });
 

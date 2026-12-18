@@ -6,6 +6,9 @@ use App\Modules\Bookings\Models\Booking;
 use App\Modules\Bookings\Models\BookingTraveller;
 use App\Modules\Bookings\Models\Quotation;
 use App\Modules\Bookings\Support\BookingStatus;
+use App\Modules\Payments\Http\Resources\PaymentResource;
+use App\Modules\Payments\Http\Resources\RefundResource;
+use App\Modules\Payments\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -58,7 +61,11 @@ class BookingResource extends JsonResource
             'discount' => $this->discount,
             'total' => $this->total,
             'amount_paid' => $this->amount_paid,
+            'amount_refunded' => $this->amount_refunded,
             'outstanding' => $this->outstanding(),
+            'deposit_amount' => $this->deposit_amount,
+            'deposit_met' => $this->resource->depositMet(),
+            'invoice_number' => $this->invoice_number,
             'contact_name' => $this->contact_name,
             'contact_email' => $this->contact_email,
             'contact_phone' => $this->contact_phone,
@@ -73,7 +80,7 @@ class BookingResource extends JsonResource
                 'source' => $this->source,
                 'internal_notes' => $this->internal_notes,
                 'accepted_quotation_id' => $this->accepted_quotation_id,
-                'allowed_transitions' => BookingStatus::manualTargets($this->status),
+                'allowed_transitions' => $this->resource->manualTargets(),
                 'customer' => $this->whenLoaded('customer', fn () => $this->customer ? [
                     'id' => $this->customer->id, 'reference' => $this->customer->reference, 'full_name' => $this->customer->full_name,
                     'email' => $this->customer->email, 'phone' => $this->customer->phone, 'has_portal_account' => $this->customer->user_id !== null,
@@ -107,6 +114,11 @@ class BookingResource extends JsonResource
                 'to_status' => $h->to_status,
                 'created_at' => $h->created_at?->toIso8601String(),
             ])->values()),
+
+            'payments' => $this->whenLoaded('payments', fn () => $this->payments
+                ->filter(fn ($p) => $staff || ! in_array($p->status, [Payment::PENDING, Payment::CANCELLED], true))
+                ->map(fn ($p) => (new PaymentResource($p))->for($this->audience)->resolve($request))->values()),
+            'refunds' => $this->whenLoaded('refunds', fn () => $this->refunds->map(fn ($r) => (new RefundResource($r))->for($this->audience)->resolve($request))->values()),
 
             'quotations' => $this->whenLoaded('quotations', fn () => QuotationResource::collection(
                 $staff ? $this->quotations : $this->quotations->where('status', '!=', Quotation::DRAFT)->values()

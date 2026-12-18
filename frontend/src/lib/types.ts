@@ -46,6 +46,7 @@ export interface AgencySettings {
   seo: SeoSettings
   localization: { supported_currencies: string[]; supported_languages: string[] }
   compliance?: ComplianceSettings
+  payments?: { bank_transfer_instructions: string | null; invoice_terms: string | null }
 }
 
 export interface ServiceItem {
@@ -378,7 +379,13 @@ export interface Booking {
   discount: string
   total: string
   amount_paid: string
+  amount_refunded: string
   outstanding: string
+  deposit_amount: string | null
+  deposit_met: boolean
+  invoice_number: string | null
+  payments?: Payment[]
+  refunds?: Refund[]
   contact_name: string
   contact_email: string
   contact_phone: string | null
@@ -399,4 +406,95 @@ export interface Booking {
   travellers?: BookingTraveller[]
   history?: BookingHistoryEntry[]
   quotations?: Quotation[]
+}
+
+// ------------------------------------------------------------------- Payments
+export type PaymentStatus = 'pending' | 'processing' | 'succeeded' | 'failed' | 'cancelled' | 'needs_review' | 'voided'
+export type GatewayKey = 'paystack' | 'flutterwave' | 'stripe'
+
+export interface Payment {
+  reference: string
+  booking_reference?: string | null
+  gateway: GatewayKey | 'manual'
+  gateway_label: string
+  method: string | null
+  purpose: 'full' | 'deposit' | 'balance' | 'manual'
+  currency: string
+  amount: string
+  refunded_amount: string
+  status: PaymentStatus
+  receipt_number: string | null
+  paid_at: string | null
+  created_at: string
+  // staff only
+  mode?: 'test' | 'live' | null
+  gateway_transaction_id?: string | null
+  gateway_status?: string | null
+  gateway_message?: string | null
+  external_reference?: string | null
+  note?: string | null
+  failure_reason?: string | null
+  actor_type?: string | null
+  initiated_by?: string | null
+  verified_at?: string | null
+  last_checked_at?: string | null
+  voided_at?: string | null
+  void_reason?: string | null
+  refundable?: string
+  customer?: { id: number; full_name: string } | null
+}
+
+export type RefundStatus = 'requested' | 'processing' | 'succeeded' | 'failed' | 'rejected'
+
+export interface Refund {
+  id: number
+  reference: string
+  booking_reference?: string | null
+  payment_reference?: string | null
+  currency: string
+  amount: string | null
+  status: RefundStatus
+  reason: string | null
+  requested_via: 'customer' | 'staff'
+  decision_note: string | null
+  created_at: string
+  completed_at: string | null
+  // staff only
+  payment_id?: number | null
+  gateway_refund_id?: string | null
+  gateway_status?: string | null
+  external_reference?: string | null
+  failure_reason?: string | null
+  requested_by?: string | null
+  processed_by?: string | null
+  processed_at?: string | null
+  last_checked_at?: string | null
+}
+
+export interface CheckoutOptions {
+  payable: boolean
+  in_progress: boolean
+  currency: string
+  outstanding: string
+  options: { purpose: 'full' | 'deposit' | 'balance'; amount: string }[]
+  gateways: { key: GatewayKey; label: string; test_mode: boolean }[]
+  bank_transfer_instructions: string | null
+}
+
+export interface GatewaySetting {
+  gateway: GatewayKey
+  label: string
+  configured: boolean
+  is_enabled: boolean
+  mode: 'test' | 'live'
+  public_key: string | null
+  secret_key_hint: string | null
+  webhook_secret_hint: string | null
+  webhook_secret_label: string | null
+  currencies: string[]
+  supported_currencies: string[] | null
+  webhook_url: string
+  last_checked_at: string | null
+  last_check_ok: boolean | null
+  last_check_message: string | null
 }

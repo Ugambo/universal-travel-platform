@@ -68,7 +68,7 @@ class AgencyAdminController extends Controller
         // Appearance managers may only touch branding; content managers website/seo/social.
         $groupPermissions = [
             'branding' => 'appearance.manage', 'website' => 'content.manage', 'seo' => 'content.manage',
-            'social' => 'content.manage', 'localization' => 'settings.manage', 'compliance' => 'settings.manage',
+            'social' => 'content.manage', 'localization' => 'settings.manage', 'compliance' => 'settings.manage', 'payments' => 'payment_gateways.manage',
         ];
         foreach (array_keys($data) as $group) {
             $needed = $groupPermissions[$group];

@@ -29,7 +29,12 @@ interface DashboardData {
   quotations: { sent: number; accepted: number; acceptance_rate: number | null }
   customers: { total: number; new: number }
   enquiries: { new: number; received: number }
-  payments: { collected: { currency: string; amount: string }[]; awaiting: { currency: string; amount: string; bookings: number }[] }
+  payments: {
+    collected: { currency: string; amount: string; payments: number }[]
+    refunded: { currency: string; amount: string }[]
+    awaiting: { currency: string; amount: string; bookings: number }[]
+    needs_attention: { refund_requests: number; payments_needing_review: number }
+  }
   popular_destinations: { name: string; bookings: number }[]
   popular_packages: { name: string; bookings: number }[]
   upcoming_departures: { reference: string; contact_name: string; destination: string | null; travel_date: string; status: string; status_label: string }[]
@@ -143,9 +148,16 @@ export default function DashboardPage() {
                   ))}</ul>
                 )}
               </Card>
-              <Card title="Payments collected">
+              <Card title="Payments collected" actions={(can('payments.view') || can('refunds.process')) && <Link to="/admin/payments" className="text-sm font-medium text-brand hover:underline">View all</Link>}>
                 <p className="text-2xl font-semibold tabular-nums text-slate-900 break-words">{d.payments.collected.map((c) => formatMoney(c.amount, c.currency)).join(' + ') || formatMoney(0, agency.default_currency)}</p>
-                <p className="mt-2 text-xs text-slate-500">Only server-verified payments count here. Online payment processing is not connected yet.</p>
+                <p className="mt-1 text-sm text-slate-500">{d.payments.collected.reduce((n, c) => n + c.payments, 0)} payments{d.payments.refunded.length > 0 && <> · refunded {d.payments.refunded.map((r) => formatMoney(r.amount, r.currency)).join(' + ')}</>}</p>
+                <p className="mt-2 text-xs text-slate-500">Only payments verified with the gateway, or recorded by your team, count here.</p>
+                {(d.payments.needs_attention.refund_requests > 0 || d.payments.needs_attention.payments_needing_review > 0) && (
+                  <ul className="mt-3 space-y-1 text-sm">
+                    {d.payments.needs_attention.refund_requests > 0 && <li><Link to="/admin/payments?tab=refunds&status=requested" className="text-amber-800 hover:underline">{d.payments.needs_attention.refund_requests} refund request{d.payments.needs_attention.refund_requests === 1 ? '' : 's'} to answer</Link></li>}
+                    {d.payments.needs_attention.payments_needing_review > 0 && <li><Link to="/admin/payments?status=needs_review" className="text-red-700 hover:underline">{d.payments.needs_attention.payments_needing_review} payment{d.payments.needs_attention.payments_needing_review === 1 ? '' : 's'} need review</Link></li>}
+                  </ul>
+                )}
               </Card>
             </div>
           )}

@@ -11,12 +11,15 @@ import type { Booking, BookingStatus, Quotation, StaffMember } from '../../lib/t
 import { HistoryList, QuotationView, StatusBadge, TravellersEditor, TravellersTable, travellerSummary } from '../bookings/shared'
 import { useAdmin } from './context'
 import { QuotationEditor } from './QuotationEditor'
+import { BookingPayments } from './BookingPayments'
+import { DocumentButton } from '../payments/shared'
 
 const QUOTABLE: BookingStatus[] = ['draft', 'enquiry', 'awaiting_customer', 'quotation_sent']
 const actionLabels: Partial<Record<BookingStatus, string>> = {
   enquiry: 'Mark as enquiry', awaiting_customer: 'Waiting on customer', cancelled: 'Cancel booking', confirmed: 'Confirm booking',
-  pending_supplier_confirmation: 'Pending supplier', completed: 'Mark completed', failed: 'Mark failed',
+  pending_supplier_confirmation: 'Pending supplier', completed: 'Mark completed', failed: 'Mark failed', partially_cancelled: 'Partly cancelled',
 }
+const NOTE_REQUIRED: BookingStatus[] = ['cancelled', 'partially_cancelled', 'failed']
 
 interface DetailsValues { destination_text: string; travel_date: string; return_date: string; adults: string; children: string; infants: string; special_requests: string; contact_name: string; contact_email: string; contact_phone: string }
 
@@ -91,7 +94,7 @@ export default function BookingDetailPage() {
   if (query.isPending) return <FullPageMessage><Spinner /></FullPageMessage>
   if (query.isError) return <Alert>{toApiError(query.error).message}</Alert>
   const b = query.data
-  const transitions = (b.allowed_transitions ?? []).filter((t) => can(t === 'cancelled' ? 'bookings.cancel' : t === 'confirmed' ? 'bookings.confirm' : 'bookings.update'))
+  const transitions = (b.allowed_transitions ?? []).filter((t) => can(['cancelled', 'partially_cancelled'].includes(t) ? 'bookings.cancel' : t === 'confirmed' ? 'bookings.confirm' : 'bookings.update'))
   const canQuote = can('quotations.manage') && QUOTABLE.includes(b.status)
   const canEdit = can('bookings.update') && b.can_edit_travellers
 
@@ -104,7 +107,8 @@ export default function BookingDetailPage() {
           {can('bookings.cancel') && ['draft', 'cancelled'].includes(b.status) && <Button size="sm" variant="ghost" icon={<Trash2 className="size-4 text-red-600" />} onClick={() => setDeleting(true)}>Delete</Button>}
         </div>} />
 
-      {b.status === 'awaiting_payment' && <div className="mb-6"><Alert tone="info" title="Awaiting payment">The customer accepted {b.quotations?.find((q) => q.id === b.accepted_quotation_id)?.reference ?? 'the quotation'}. Online payments are not connected yet, so payment cannot be recorded here: the booking cannot be marked paid or confirmed until payment processing is available.</Alert></div>}
+      {b.status === 'awaiting_payment' && <div className="mb-6"><Alert tone="info" title="Awaiting payment">The customer accepted {b.quotations?.find((q) => q.id === b.accepted_quotation_id)?.reference ?? 'the quotation'}. They can pay online from their account if you have enabled a payment gateway, or you can record money received by bank transfer or in person under Payments.</Alert></div>}
+      {b.status === 'paid' && <div className="mb-6"><Alert tone="info" title="Paid, not yet confirmed">Payment has been verified. Confirm the booking only once your suppliers have confirmed the reservations.</Alert></div>}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
@@ -128,14 +132,15 @@ export default function BookingDetailPage() {
                   <li key={q.id} className="rounded-xl border border-slate-200 p-4">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <p className="font-medium text-slate-900">{q.reference} <Badge tone={bookingTone(q.is_expired ? 'expired' : q.status)}>{q.is_expired ? 'expired' : q.status}</Badge></p>
-                      {can('quotations.manage') && (
+                      {(can('quotations.manage') || can('bookings.view')) && (
                         <div className="flex flex-wrap gap-2">
-                          {q.status === 'draft' && <>
+                          <DocumentButton url={`/agency/quotations/${q.id}/pdf`} fallbackName={`${q.reference}.pdf`}>PDF</DocumentButton>
+                          {can('quotations.manage') && q.status === 'draft' && <>
                             <Button size="sm" variant="ghost" icon={<Pencil className="size-4" />} onClick={() => setQuoting(q)}>Edit</Button>
                             <Button size="sm" variant="ghost" icon={<Trash2 className="size-4 text-red-600" />} onClick={() => setDeletingQuote(q)}>Delete</Button>
                             {QUOTABLE.includes(b.status) && <Button size="sm" icon={<Send className="size-4" />} loading={sendQuote.isPending && sendQuote.variables?.id === q.id} onClick={() => sendQuote.mutate(q)}>Send to customer</Button>}
                           </>}
-                          {q.status === 'sent' && !q.is_expired && b.status === 'quotation_sent' && <>
+                          {can('quotations.manage') && q.status === 'sent' && !q.is_expired && b.status === 'quotation_sent' && <>
                             <Button size="sm" variant="secondary" onClick={() => { setNote(''); setRecording({ q, accept: true }) }}>Record acceptance</Button>
                             <Button size="sm" variant="ghost" onClick={() => { setNote(''); setRecording({ q, accept: false }) }}>Record decline</Button>
                           </>}
@@ -150,6 +155,8 @@ export default function BookingDetailPage() {
             )}
           </Card>
 
+          {(can('payments.view') || can('payments.record') || can('refunds.process')) && Number(b.total) > 0 && <BookingPayments b={b} onChanged={() => refresh()} />}
+
           <Card title="Travellers" actions={canEdit && !editingTravellers && <Button size="sm" variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setEditingTravellers(true)}>Edit</Button>}>
             {editingTravellers
               ? <TravellersEditor booking={b} endpoint={`/agency/bookings/${b.reference}/travellers`} showFullPassport={can('customers.view_sensitive')} onCancel={() => setEditingTravellers(false)} onSaved={(nb) => { refresh(nb); setEditingTravellers(false); toast.success('Travellers saved') }} />
@@ -162,8 +169,9 @@ export default function BookingDetailPage() {
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-slate-500">Total</dt><dd className="font-semibold text-slate-900">{Number(b.total) > 0 ? formatMoney(b.total, b.currency) : 'Not quoted'}</dd></div>
               <div className="flex justify-between"><dt className="text-slate-500">Paid</dt><dd>{formatMoney(b.amount_paid, b.currency)}</dd></div>
+              {Number(b.amount_refunded) > 0 && <div className="flex justify-between"><dt className="text-slate-500">Refunded</dt><dd>{formatMoney(b.amount_refunded, b.currency)}</dd></div>}
               <div className="flex justify-between"><dt className="text-slate-500">Outstanding</dt><dd>{formatMoney(b.outstanding, b.currency)}</dd></div>
-              <div className="flex justify-between"><dt className="text-slate-500">Payment status</dt><dd><Badge tone={b.payment_status === 'paid' ? 'green' : 'gray'}>{humanize(b.payment_status)}</Badge></dd></div>
+              <div className="flex justify-between"><dt className="text-slate-500">Payment status</dt><dd><Badge tone={b.payment_status === 'paid' ? 'green' : b.payment_status === 'overpaid' ? 'red' : 'gray'}>{humanize(b.payment_status)}</Badge></dd></div>
             </dl>
           </Card>
 
@@ -195,12 +203,13 @@ export default function BookingDetailPage() {
       </div>
 
       <Modal open={!!transition} onClose={() => setTransition(null)} title={transition ? actionLabels[transition] ?? humanize(transition) : ''}
-        footer={<><Button variant="secondary" onClick={() => setTransition(null)}>Back</Button><Button variant={transition === 'cancelled' ? 'danger' : 'primary'} loading={changeStatus.isPending} disabled={transition === 'cancelled' && !note.trim()} onClick={() => changeStatus.mutate()}>Confirm</Button></>}>
+        footer={<><Button variant="secondary" onClick={() => setTransition(null)}>Back</Button><Button variant={transition === 'cancelled' ? 'danger' : 'primary'} loading={changeStatus.isPending} disabled={!!transition && NOTE_REQUIRED.includes(transition) && !note.trim()} onClick={() => changeStatus.mutate()}>Confirm</Button></>}>
         <div className="space-y-3">
           {changeStatus.isError && <Alert>{toApiError(changeStatus.error).message}</Alert>}
-          {transition === 'cancelled' && <p className="text-sm text-slate-600">The customer is told by e-mail, with the reason below.</p>}
+          {transition === 'cancelled' && <p className="text-sm text-slate-600">The customer is told by e-mail, with the reason below.{Number(b.amount_paid) > 0 && ' Money already received stays recorded: issue any refund from the Payments panel.'}</p>}
+          {transition === 'confirmed' && <p className="text-sm text-slate-600">Confirm only once every reservation (flights, hotels, services) has been confirmed by the supplier. The customer is told the booking is confirmed.</p>}
           {transition === 'awaiting_customer' && <p className="text-sm text-slate-600">The customer is told by e-mail that you need more information.</p>}
-          <Field label={transition === 'cancelled' ? 'Reason (required)' : 'Note (optional)'}>{(p) => <Textarea {...p} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />}</Field>
+          <Field label={transition && NOTE_REQUIRED.includes(transition) ? 'Reason (required)' : 'Note (optional)'}>{(p) => <Textarea {...p} value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />}</Field>
         </div>
       </Modal>
 

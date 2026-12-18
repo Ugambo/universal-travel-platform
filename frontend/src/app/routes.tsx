@@ -20,6 +20,7 @@ const BookPage = lazy(() => import('../features/public/BookPage'))
 const VerifyEmailPage = lazy(() => import('../features/auth/VerifyEmailPage'))
 const AccountBookingsPage = lazy(() => import('../features/account/BookingsPage'))
 const AccountBookingDetailPage = lazy(() => import('../features/account/BookingDetailPage'))
+const PaymentReturnPage = lazy(() => import('../features/account/PaymentReturnPage'))
 
 const LoginPage = lazy(() => import('../features/auth/LoginPage'))
 const RegisterPage = lazy(() => import('../features/auth/RegisterPage'))
@@ -58,6 +59,8 @@ const AdminPackagesPage = lazy(() => import('../features/admin/PackagesPage'))
 const PackageEditorPage = lazy(() => import('../features/admin/PackageEditorPage'))
 const PackageCategoriesPage = lazy(() => import('../features/admin/PackageCategoriesPage'))
 const AdminDestinationsPage = lazy(() => import('../features/admin/DestinationsPage'))
+const AdminPaymentsPage = lazy(() => import('../features/admin/PaymentsPage'))
+const PaymentGatewaysPage = lazy(() => import('../features/admin/PaymentGatewaysPage'))
 
 const page = (node: ReactNode) => <Suspense fallback={<FullPageMessage><Spinner /></FullPageMessage>}>{node}</Suspense>
 
@@ -75,6 +78,8 @@ const adminRoutes: RouteObject = {
     { index: true, element: page(<DashboardPage />) },
     { path: 'bookings', element: page(<AdminBookingsPage />) },
     { path: 'bookings/:reference', element: page(<AdminBookingDetailPage />) },
+    { path: 'payments', element: page(<AdminPaymentsPage />) },
+    { path: 'payment-settings', element: page(<PaymentGatewaysPage />) },
     { path: 'packages', element: page(<AdminPackagesPage />) },
     { path: 'packages/new', element: page(<PackageEditorPage />) },
     { path: 'packages/:id', element: page(<PackageEditorPage />) },
@@ -145,6 +150,7 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
             { index: true, element: <Navigate to="bookings" replace /> },
             { path: 'bookings', element: page(<AccountBookingsPage />) },
             { path: 'bookings/:reference', element: page(<AccountBookingDetailPage />) },
+            { path: 'bookings/:reference/payment', element: page(<PaymentReturnPage />) },
             { path: 'profile', element: page(<AccountProfilePage />) },
             { path: 'security', element: page(<AccountSecurityPage />) },
           ],

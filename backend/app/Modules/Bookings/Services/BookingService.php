@@ -130,6 +130,9 @@ class BookingService
             if (! BookingStatus::can($from, $to, $system)) {
                 throw ApiException::conflict('A booking cannot move from "'.BookingStatus::LABELS[$from].'" to "'.(BookingStatus::LABELS[$to] ?? $to).'".', 'invalid_status_transition');
             }
+            if (! $system && BookingStatus::needsDeposit($from, $to) && ! $locked->depositMet()) {
+                throw ApiException::conflict('This booking can be confirmed once it is fully paid, or once a requested deposit has been received.', 'deposit_not_received');
+            }
             $locked->status = $to;
             if ($to === BookingStatus::CONFIRMED) {
                 $locked->confirmed_at = now();
@@ -190,6 +193,9 @@ class BookingService
     {
         if (! in_array($booking->status, [BookingStatus::DRAFT, BookingStatus::CANCELLED], true)) {
             throw ApiException::conflict('Only draft or cancelled bookings can be deleted.', 'booking_not_deletable');
+        }
+        if ($booking->payments()->exists()) {
+            throw ApiException::conflict('Bookings with payment records are kept for the financial history and cannot be deleted.', 'booking_has_payments');
         }
         $booking->delete();
         $this->audit->log('booking.deleted', $booking, ['reference' => $booking->reference]);

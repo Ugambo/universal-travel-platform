@@ -31,6 +31,7 @@ Code is grouped by business module under `backend/app/Modules`:
 | `Website` | Site bootstrap payload for the SPA |
 | `Catalogue` | Destinations, package categories, packages, itineraries, pricing options, public catalogue |
 | `Bookings` | Bookings, travellers, status history, quotations, notifications, dashboard metrics |
+| `Payments` | Gateway adapters (`Gateways/`: Paystack, Flutterwave, Stripe behind `GatewayAdapter`), gateway settings, payments, ledger, refunds, webhooks, reconcile job, PDF documents |
 
 Each module holds its own `Models`, `Services`, `Http/Controllers`, `Http/Requests` and `Http/Resources`.
 Controllers stay thin: validation is in requests, business rules in services, authorisation in
@@ -55,6 +56,7 @@ Shared conventions:
 | `features/auth` | Login, registration, password reset/invitation, route guard |
 | `features/account` | Customer portal |
 | `features/admin` | Agency console |
+| `features/payments` | Payment and refund components shared by the console and the portal |
 | `features/platform` | Platform landing, signup, installer, platform console |
 | `components/ui` | Accessible design-system components |
 | `lib/` | API client (CSRF, errors), branding, forms, list state |
@@ -74,7 +76,24 @@ Branding is applied through CSS custom properties (`--brand-primary`, `--brand-s
 `agency_user` (memberships), `user_password_resets`, `sessions`, `media`, `audit_logs`, `customers`,
 `travellers`, `contact_enquiries`, `destinations`, `package_categories`, `tour_packages`,
 `package_itinerary_days`, `package_prices`, `bookings`, `booking_travellers`,
-`booking_status_history`, `quotations`, `quotation_items`, plus Laravel's `cache`, `jobs` and `personal_access_tokens` tables.
+`booking_status_history`, `quotations`, `quotation_items`, `payment_gateways`, `payments`, `refunds`,
+`payment_events`, `document_sequences`, plus Laravel's `cache`, `jobs` and `personal_access_tokens` tables.
 
 All tenant-owned tables carry `agency_id` with an index. Child tables reference their parent through
 a composite foreign key `(agency_id, parent_id)`, so the database itself rejects cross-agency links.
+
+## Payments flow
+
+1. Staff send a quotation; the customer accepts it → booking *awaiting payment* (total fixed by the server).
+2. Optionally staff request a deposit (`deposit_amount`); the customer is e-mailed.
+3. The customer picks deposit/full/balance and a gateway; the API creates a `payments` row with a
+   unique `PAY-` reference and the server-computed amount, then asks the gateway for a hosted checkout
+   URL (HTTP call outside the database transaction).
+4. The customer pays on the gateway's page. Any of three paths then calls the gateway's verify API
+   with the agency's key: the return page, the signed webhook, or `payments:reconcile`.
+5. `PaymentService::apply` locks the booking and payment, checks amount, currency and transaction id,
+   marks the payment, assigns a receipt number and lets `BookingLedger` recompute `amount_paid`,
+   `amount_refunded`, `payment_status` and the system status transitions (*payment processing*, *paid*,
+   *refunded*). Each change is in the status history and audit log.
+6. Confirmation stays a staff action (needs the deposit or full payment); payment never confirms a
+   booking by itself because supplier reservations are not automated.

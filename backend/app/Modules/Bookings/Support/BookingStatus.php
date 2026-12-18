@@ -69,22 +69,38 @@ final class BookingStatus
             self::QUOTATION_SENT => 'system', // revised quotation sent
             self::CANCELLED => 'manual',
         ],
-        // Payment states are driven only by server-verified gateway events (payments phase).
-        self::AWAITING_PAYMENT => [self::PAYMENT_PROCESSING => 'system', self::PAID => 'system', self::QUOTATION_SENT => 'system', self::CANCELLED => 'manual'],
-        self::PAYMENT_PROCESSING => [self::PAID => 'system', self::AWAITING_PAYMENT => 'system', self::FAILED => 'system'],
-        // After money is taken, cancellation needs refund handling (payments phase).
-        self::PAID => [self::PENDING_SUPPLIER_CONFIRMATION => 'manual', self::CONFIRMED => 'manual', self::REFUNDED => 'system', self::PARTIALLY_CANCELLED => 'system'],
-        self::PENDING_SUPPLIER_CONFIRMATION => [self::CONFIRMED => 'manual', self::FAILED => 'manual', self::REFUNDED => 'system'],
-        self::CONFIRMED => [self::COMPLETED => 'manual', self::PARTIALLY_CANCELLED => 'system', self::REFUNDED => 'system'],
-        self::PARTIALLY_CANCELLED => [self::COMPLETED => 'manual', self::REFUNDED => 'system'],
-        self::FAILED => [self::REFUNDED => 'system'],
-        self::CANCELLED => [],
+        // Payment states are driven only by server-verified gateway events or a
+        // staff record of an offline payment. Confirming from awaiting_payment is
+        // allowed only once the requested deposit has been received (see needsDeposit()).
+        self::AWAITING_PAYMENT => [
+            self::PAYMENT_PROCESSING => 'system', self::PAID => 'system', self::QUOTATION_SENT => 'system',
+            self::PENDING_SUPPLIER_CONFIRMATION => 'manual', self::CONFIRMED => 'manual', self::CANCELLED => 'manual',
+        ],
+        self::PAYMENT_PROCESSING => [self::PAID => 'system', self::AWAITING_PAYMENT => 'system', self::FAILED => 'system', self::CANCELLED => 'manual'],
+        // Money already taken stays recorded on cancellation; refunds are processed
+        // separately and move a cancelled booking to refunded once fully repaid.
+        self::PAID => [
+            self::PENDING_SUPPLIER_CONFIRMATION => 'manual', self::CONFIRMED => 'manual',
+            self::AWAITING_PAYMENT => 'system', // a manual payment record was voided
+            self::PARTIALLY_CANCELLED => 'manual', self::CANCELLED => 'manual', self::REFUNDED => 'system',
+        ],
+        self::PENDING_SUPPLIER_CONFIRMATION => [self::CONFIRMED => 'manual', self::FAILED => 'manual', self::CANCELLED => 'manual', self::REFUNDED => 'system'],
+        self::CONFIRMED => [self::COMPLETED => 'manual', self::PARTIALLY_CANCELLED => 'manual', self::CANCELLED => 'manual', self::REFUNDED => 'system'],
+        self::PARTIALLY_CANCELLED => [self::COMPLETED => 'manual', self::CANCELLED => 'manual', self::REFUNDED => 'system'],
+        self::FAILED => [self::CANCELLED => 'manual', self::REFUNDED => 'system'],
+        self::CANCELLED => [self::REFUNDED => 'system'],
         self::COMPLETED => [],
         self::REFUNDED => [],
     ];
 
     /** States in which the request itself (dates, travellers, pax) may still change. */
     public const EDITABLE = [self::DRAFT, self::ENQUIRY, self::AWAITING_CUSTOMER, self::QUOTATION_SENT, self::AWAITING_PAYMENT];
+
+    /** States in which money may still be collected (when something is outstanding). */
+    public const PAYABLE = [self::AWAITING_PAYMENT, self::PAYMENT_PROCESSING, self::PENDING_SUPPLIER_CONFIRMATION, self::CONFIRMED, self::PARTIALLY_CANCELLED];
+
+    /** Transitions that additionally need a note from staff. */
+    public const NOTE_REQUIRED = [self::CANCELLED, self::PARTIALLY_CANCELLED, self::FAILED];
 
     /** States in which a new quotation may be prepared. */
     public const QUOTABLE = [self::DRAFT, self::ENQUIRY, self::AWAITING_CUSTOMER, self::QUOTATION_SENT];
@@ -107,11 +123,17 @@ final class BookingStatus
         return array_keys(array_filter(self::TRANSITIONS[$from] ?? [], fn ($k) => $k === 'manual'));
     }
 
+    /** Confirming before full payment requires the requested deposit to have been received. */
+    public static function needsDeposit(string $from, string $to): bool
+    {
+        return $from === self::AWAITING_PAYMENT && in_array($to, [self::CONFIRMED, self::PENDING_SUPPLIER_CONFIRMATION], true);
+    }
+
     /** Permission required to request a manual transition into $to. */
     public static function permissionFor(string $to): string
     {
         return match ($to) {
-            self::CANCELLED => 'bookings.cancel',
+            self::CANCELLED, self::PARTIALLY_CANCELLED => 'bookings.cancel',
             self::CONFIRMED => 'bookings.confirm',
             default => 'bookings.update',
         };

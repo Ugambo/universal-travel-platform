@@ -54,6 +54,27 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | `booking_not_quotable` | 409 | Quotations can only be created while the booking is open |
 | `quotation_not_draft` / `quotation_empty` / `invalid_total` | 409 / 422 / 422 | Editing a sent quotation / sending without items / negative total |
 | `quotation_not_open` / `quotation_expired` | 409 / 422 | Answering a quotation that is not awaiting an answer / is past its validity date |
+| `deposit_not_received` | 409 | Confirming (or moving to supplier confirmation) before the requested deposit or full payment has been received |
+| `booking_has_payments` | 409 | Deleting a booking that has payment records |
+| `booking_not_payable` | 409 | Paying or requesting payment when nothing is due or the status does not accept payments |
+| `payment_in_progress` | 409 | An earlier online payment for the booking is still processing at the gateway |
+| `payment_option_unavailable` | 422 | Deposit/full/balance option not available for the booking's current balance |
+| `gateway_unavailable` | 422 | The gateway is not enabled, not configured or does not accept the booking's currency |
+| `gateway_not_configured` | 422 | No secret key stored (enabling, or verifying a payment after the keys were removed) |
+| `gateway_unreachable` / `gateway_auth_failed` / `gateway_error` | 502 | The gateway could not be reached / rejected the agency's key / returned an error. Nothing is marked paid. |
+| `secret_mode_mismatch` | 422 | Secret key does not match the selected test/live mode |
+| `agency_not_verified` | 403 | Live mode is available only for agencies the platform has verified |
+| `currency_not_supported` | 422 | Currency not supported by the chosen gateway |
+| `gateway_in_use` | 409 | Removing gateway keys while a payment through it is still open |
+| `amount_exceeds_outstanding` | 422 | Manual payment larger than the outstanding balance |
+| `invalid_deposit` | 422 | Deposit not less than the booking total |
+| `payment_not_voidable` | 409 | Only manual payments that were not refunded can be voided |
+| `payment_not_refundable` / `refund_exceeds_payment` | 409 / 422 | Refund from a payment that did not succeed / more than its refundable amount |
+| `nothing_to_refund` / `refund_request_open` / `refund_exceeds_paid` | 409 / 409 / 422 | Customer refund requests |
+| `refund_not_open` | 409 | Approving or declining a refund request that was already handled |
+| `invalid_signature` | 401 | Webhook signature check failed (the event is logged and ignored) |
+| `webhook_processing_failed` | 503 | Webhook accepted but could not be processed; the gateway retries it |
+| `invoice_not_available` / `receipt_not_available` | 409 | Invoice before a quotation is accepted / receipt for a payment that has not succeeded |
 
 ## Endpoint groups
 
@@ -64,6 +85,24 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | Auth | `/auth/*` |
 | Public forms | `/contact`, `/bookings` |
 | Public catalogue | `/destinations`, `/package-categories`, `/packages` |
-| Customer portal | `/customer/*` |
-| Agency admin | `/agency/*` |
+| Customer portal | `/customer/*` (payments: `/customer/bookings/{ref}/payment-options`, `…/payments`, `…/payments/{pay}/verify`, `…/refund-requests`; PDFs: `…/quotations/{id}/pdf`, `…/invoice`, `…/payments/{pay}/receipt`) |
+| Agency admin | `/agency/*` (payments: `/agency/payment-gateways`, `/agency/payments`, `/agency/refunds`, `/agency/bookings/{ref}/payments`, `/agency/bookings/{ref}/payment-request`; PDFs: `/agency/quotations/{id}/pdf`, `/agency/bookings/{ref}/invoice`, `/agency/payments/{pay}/receipt`) |
+| Payment webhooks | `POST /webhooks/payments/{gateway}/{agency uuid}` (no session; signature-verified) |
 | Platform admin | `/admin/*` |
+
+## Payments
+
+- Amounts are always computed by the server from the booking. A payment becomes `succeeded` only
+  when the server has asked the gateway's API (`verify`), or when staff record money received
+  outside the platform (shown as *recorded by the agency*). The redirect back from a gateway and the
+  webhook body are never trusted on their own: both only trigger a server-side verification.
+- A gateway payment that verifies with a different amount, currency or an already-used transaction
+  id is stored as `needs_review` and never counted as paid.
+- Webhooks: `POST /api/v1/webhooks/payments/{paystack|flutterwave|stripe}/{agency uuid}`, signed
+  with that agency's own secret (Paystack HMAC-SHA512 of the body with the secret key; Flutterwave
+  `verif-hash` = the agency's secret hash; Stripe `Stripe-Signature` with the webhook signing secret
+  and a 5-minute tolerance). Each event is processed once (`payment_events` unique key); a failed
+  event answers 503 so the gateway retries.
+- `php artisan payments:reconcile` (scheduled every 15 minutes) re-checks open payments and
+  processing refunds with the gateway and abandons unpaid checkouts after 48 hours.
+- PDF endpoints return `application/pdf` as an attachment with `Cache-Control: private, no-store`.

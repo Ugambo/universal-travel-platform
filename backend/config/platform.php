@@ -6,6 +6,9 @@ return [
     // Public URL of the central SPA (used for links in e-mails sent outside an agency context).
     'frontend_url' => rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/'),
 
+    // Public base URL of the API, used for webhook URLs given to payment gateways.
+    'api_url' => rtrim((string) (env('API_URL') ?: env('APP_URL', 'http://localhost:8000')), '/'),
+
     // One-time token required by the web installer (POST /api/v1/setup).
     // Leave empty to disable the web installer entirely and use `php artisan platform:install`.
     'setup_token' => env('SETUP_TOKEN'),

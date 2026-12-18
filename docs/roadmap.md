@@ -18,7 +18,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Subscription plans and limits | 🟡 | Limits enforced. **No billing**: plan changes are recorded, not charged. `max_bookings_per_month` is enforced (agency time zone); `storage_mb` is stored but not yet enforced (no storage accounting yet). |
 | Customers (CRM) | 🟡 | Customers CRUD with encrypted passport fields. Travellers exist in the schema and model (with the composite tenant FK) but have no API endpoints or UI yet. |
 | Contact enquiries | ✅ | Website form → admin inbox |
-| Customer portal | 🟡 | Profile, password, e-mail confirmation and bookings (view, travellers, accept/decline quotations). No documents or payments yet. |
+| Customer portal | ✅ | Profile, password, e-mail confirmation, bookings (travellers, accept/decline quotations), online payment, payment history, receipts, invoice and quotation PDFs, refund requests |
 | Audit log | ✅ | Agency and platform views |
 | Docker / deployment | ✅ | Compose stack verified locally |
 | OpenAPI | 🟡 | Every endpoint, auth, permission and error documented; request/response bodies are generic objects |
@@ -37,14 +37,27 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Travellers | 🟡 | Per-booking traveller details with encrypted, masked passports. Not yet linked to the reusable CRM `travellers` table. |
 | Notifications | 🟡 | Queued e-mails for new requests, quotations, answers and key status changes. No per-agency templates, SMS or WhatsApp. |
 | Dashboard | ✅ | Live database metrics with date ranges and table views |
-| **Payment and confirmation** | ⬜ | Accepted bookings stop at *awaiting payment*. Staff cannot confirm an unpaid booking, and nothing marks a booking paid. |
+| Payment and confirmation | ✅ | See milestone 3. A booking can be confirmed only once the requested deposit (or the full amount) has been received; confirmation itself stays a manual staff decision, made after suppliers confirm. |
+
+## Milestone 3: payments, refunds and documents
+
+| Item | Status | Notes |
+|---|---|---|
+| Gateway settings per agency | ✅ | Paystack, Flutterwave, Stripe; test/live mode (live only for verified agencies); keys encrypted at rest, write-only (only the last 4 characters are shown); key-format check per mode; currency restriction; connection test; removal blocked while payments are open |
+| Online payments (hosted checkout) | 🟡 | Full, deposit and balance payments; server-computed amounts; checkout reuse; verification on return, by webhook and by a scheduled reconcile job; amount/currency/transaction mismatches held for review. **Not yet exercised against real Paystack/Flutterwave/Stripe test accounts**: the adapters follow the providers' documented APIs and are tested with recorded-shape HTTP fakes, because this build environment cannot reach the gateways and has no keys. Run one full test-mode payment and refund per gateway before going live. |
+| Webhooks | 🟡 | Signature verification per agency, idempotent event log, retries, re-verification through the API. Same caveat: signatures are tested against the documented algorithms, not against live gateway deliveries. |
+| Manual payments | ✅ | Bank transfer, cash, POS, cheque, mobile money; clearly labelled as recorded by the agency; void with reason (audited) |
+| Deposits and payment requests | ✅ | Staff request a deposit or the full amount; the customer is e-mailed; confirming requires the deposit |
+| Refunds | 🟡 | Customer requests, staff approval/decline, partial refunds, gateway refunds with status polling, manual refunds. Gateway refunds share the caveat above. |
+| PDFs | ✅ | Quotation, invoice (sequential `INV-YYYY-NNNNNN` per agency) and receipt (`RCT-…`) with agency branding; staff and customer downloads; booking confirmation PDFs are not built (no supplier confirmations yet) |
+| Payment notifications | ✅ | E-mails for payment requested, received, failed, held for review, refund requested/completed/declined |
+| Dashboard | ✅ | Collected (verified only), refunded, awaiting payment, refund requests and payments needing review |
+| Multiple currencies | 🟡 | Each booking is paid in its own currency; no conversion |
 
 ## Not started (later phases from the specification)
 
-- Booking **instant mode**, inventory reservation and post-payment recovery (needs payments and providers)
-- **Payments**: Paystack, Flutterwave and Stripe adapters with server-side verification and
-  signed, idempotent webhooks; manual/bank-transfer recording; refunds
-- **PDFs**: quotations, invoices, receipts, booking confirmations (dompdf is installed, unused)
+- Booking **instant mode**, inventory reservation and post-payment recovery (needs inventory providers)
+- **PDFs**: booking confirmations, vouchers and itineraries (needs supplier confirmations)
 - **Notifications**: templated e-mail/SMS/WhatsApp per agency; in-app notifications (fixed booking e-mails exist)
 - **Flights, hotels, visa, insurance** modules and provider integrations
 - **Reports** and dashboards beyond live counts; data exports
@@ -61,7 +74,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 |---|---|
 | SMTP (or e-mail API) credentials | Delivering invitations, password resets, enquiry alerts |
 | DNS for the platform domain (wildcard) and TLS certificates | Agency subdomains and custom domains in production |
-| Paystack / Flutterwave / Stripe keys (per agency) | Payments (not built) |
+| Paystack / Flutterwave / Stripe test keys (per agency), and outbound access to their APIs | Verifying the payment adapters end to end in test mode; then live keys after platform verification of the agency |
 | Flight / hotel inventory provider contracts and API keys | Instant booking (not built; refused today) |
 | SMS / WhatsApp Business provider | Messaging (not built) |
 | HJS owner: phone/WhatsApp, approved business description, any travel licences | Completing the HJS website truthfully (see compliance.md) |

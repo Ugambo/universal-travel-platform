@@ -63,15 +63,15 @@ class CustomerBookingController extends Controller
         return Booking::query()->where('customer_id', $customerId ?? 0);
     }
 
-    private function find(Request $request, string $reference): Booking
+    public function find(Request $request, string $reference): Booking
     {
         return $this->own($request)->where('reference', $reference)->first()
             ?? throw ApiException::notFound('Booking not found.');
     }
 
-    private function present(Booking $booking): BookingResource
+    public function present(Booking $booking): BookingResource
     {
         // The customer's own passports are shown masked here too: the portal never needs them back in full.
-        return (new BookingResource($booking->load(['package', 'travellers', 'history', 'quotations.items'])))->for('customer');
+        return (new BookingResource($booking->load(['package', 'travellers', 'history', 'quotations.items', 'payments', 'refunds.payment'])))->for('customer');
     }
 }

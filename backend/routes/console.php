@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Sent quotations past their validity date can no longer be accepted.
 Schedule::command('quotations:expire')->dailyAt('00:20')->withoutOverlapping();
+
+// Safety net for missed webhooks: re-verify open payments and refunds with the gateways.
+Schedule::command('payments:reconcile')->everyFifteenMinutes()->withoutOverlapping();

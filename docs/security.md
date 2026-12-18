@@ -24,7 +24,8 @@
   (HMAC-SHA256 with `APP_KEY`, bound to the user, agency and e-mail). This stops someone from
   claiming another person's bookings by registering with their address.
 - **Bookings**: status changes go through a server-side transition table. Payment states can only be
-  set by the system; `confirmed` needs `bookings.confirm` and is reachable only from `paid`.
+  set by the system; `confirmed` needs `bookings.confirm` and is reachable from `paid`, or from
+  *awaiting payment* once the requested deposit has been received.
   Quotation acceptance runs in a locked transaction and copies the server-computed totals; client
   amounts are never trusted. Public booking requests never overwrite an existing customer record.
 - **Personal data**: passport number/expiry encrypted at rest (`encrypted` cast, `APP_KEY`) and
@@ -42,12 +43,27 @@
   `Permissions-Policy`; `server_tokens off`.
 - **CSV export**: cells starting with `= + - @` are neutralised against formula injection.
 
+- **Payments**: card data never touches the platform (hosted checkout only; no card or CVV fields
+  exist). Amounts come from the booking, never from the client. A payment is `succeeded` only after
+  the server verifies it through the gateway API with the agency's own key; return URLs and webhook
+  bodies only trigger that check. Webhook signatures are verified with the agency's own secret
+  (constant-time comparison; Stripe timestamps older than 5 minutes are refused); events are
+  de-duplicated by a unique key and processed in a transaction that locks the booking, then the
+  payment. Mismatched amount, currency or a reused transaction id → `needs_review`, never counted.
+  Payment state changes, voids, refunds, gateway key changes (without values) and invoice numbers
+  are audited.
+- **Gateway credentials**: encrypted at rest (`encrypted` cast, `APP_KEY`), write-only in the API
+  (only a 4-character hint is returned), isolated per agency (unique per agency and gateway,
+  tenant-scoped), never logged; gateway error messages are returned without request data or keys.
+  Live mode requires a platform-verified agency and a live-format key.
+- **Documents**: PDFs are rendered with remote resources, JavaScript and PHP disabled; only local
+  logo files are embedded; responses are private and not cached. Documents state that they are not
+  booking confirmations.
+
 ## Rules for future modules
 
-- Payments: never store card numbers or CVV; verify every transaction server-side with the gateway;
-  verify webhook signatures; make webhook handling idempotent; never trust a frontend "success".
-- Integration credentials (payment gateways, inventory APIs, SMS) must be stored encrypted and never
-  returned to the browser.
+- Integration credentials (inventory APIs, SMS) must be stored encrypted and never returned to the
+  browser, like payment gateway keys.
 - No simulated bookings, confirmations or payments: if a provider is not connected, the feature must
   say so. Instant booking is refused today for exactly this reason.
 

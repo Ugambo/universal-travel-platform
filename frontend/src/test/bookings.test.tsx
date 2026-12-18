@@ -33,7 +33,7 @@ function booking(overrides: Partial<Booking> = {}): Booking {
   return {
     reference: 'BK-2612-ABCDEF', status: 'quotation_sent', status_label: 'Quotation sent', payment_status: 'unpaid', service_key: 'tour_packages', package_title: 'Dubai City Break',
     destination_text: 'Dubai', travel_date: '2027-02-01', return_date: null, adults: 2, children: 0, infants: 0, special_requests: null, currency: 'NGN', subtotal: '0.00', taxes: '0.00',
-    fees: '0.00', discount: '0.00', total: '0.00', amount_paid: '0.00', outstanding: '0.00', contact_name: 'Ada Customer', contact_email: 'ada@example.test', contact_phone: null,
+    fees: '0.00', discount: '0.00', total: '0.00', amount_paid: '0.00', amount_refunded: '0.00', outstanding: '0.00', deposit_amount: null, deposit_met: false, invoice_number: null, contact_name: 'Ada Customer', contact_email: 'ada@example.test', contact_phone: null,
     can_edit_travellers: true, confirmed_at: null, cancelled_at: null, cancellation_reason: null, created_at: '2026-12-18T09:00:00Z', updated_at: '2026-12-18T09:00:00Z',
     travellers: [], history: [{ to_status: 'enquiry', created_at: '2026-12-18T09:00:00Z' }, { to_status: 'quotation_sent', created_at: '2026-12-18T10:00:00Z' }], quotations: [quotation],
     ...overrides,

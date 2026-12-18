@@ -8,6 +8,8 @@ import { bookingTone, formatDate, formatMoney, humanize } from '../../lib/format
 import type { Booking, Quotation } from '../../lib/types'
 import { HistoryList, QuotationView, StatusBadge, TravellersEditor, TravellersTable, travellerSummary } from '../bookings/shared'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
+import { PayCard, PaymentHistoryCard } from './Payments'
+import { DocumentButton } from '../payments/shared'
 
 export default function AccountBookingDetailPage() {
   const { reference } = useParams()
@@ -44,21 +46,25 @@ export default function AccountBookingDetailPage() {
 
       {b.status === 'awaiting_payment' && (
         <Alert tone="info" title="Quotation accepted">
-          Amount due: <strong>{formatMoney(b.outstanding, b.currency)}</strong>. {' '}
-          The agency will contact you with payment instructions. Your booking is confirmed only after payment is verified and the agency confirms it.
+          Amount due: <strong>{formatMoney(b.outstanding, b.currency)}</strong>. Your booking is confirmed only after payment is verified and the agency confirms your reservations.
         </Alert>
       )}
+      {b.status === 'payment_processing' && <Alert tone="info" title="Payment processing">We are waiting for the payment provider to confirm your payment.</Alert>}
+      {b.status === 'paid' && <Alert tone="success" title="Payment received">The agency is now securing your reservations and will confirm your booking by e-mail. Until then your booking is not confirmed.</Alert>}
+      {b.status === 'confirmed' && <Alert tone="success" title="Booking confirmed">The agency has confirmed your booking.</Alert>}
+      <PayCard b={b} />
       {b.status === 'awaiting_customer' && <Alert tone="warning" title="The agency needs more information">Please check your e-mail or contact the agency. Adding traveller details below may help.</Alert>}
       {b.status === 'cancelled' && <Alert title="This booking was cancelled">{b.cancellation_reason}</Alert>}
 
       {open && (
         <Card title={<span className="flex items-center gap-2">Quotation {open.reference} <Badge tone="yellow">awaiting your answer</Badge></span>}>
           <QuotationView q={open} />
+          <div className="mt-3"><DocumentButton url={`/customer/bookings/${b.reference}/quotations/${open.id}/pdf`} fallbackName={`${open.reference}.pdf`}>Download PDF</DocumentButton></div>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button icon={<Check className="size-4" />} loading={respond.isPending && respond.variables?.accept} onClick={() => respond.mutate({ q: open, accept: true })}>Accept quotation</Button>
             <Button variant="secondary" icon={<X className="size-4" />} onClick={() => { setNote(''); setDeclining(open) }}>Decline</Button>
           </div>
-          <p className="mt-3 text-xs text-slate-500">Accepting does not take payment. The agency will send payment instructions.</p>
+          <p className="mt-3 text-xs text-slate-500">Accepting does not take payment. Once you accept, you can pay from this page.</p>
         </Card>
       )}
 
@@ -69,13 +75,15 @@ export default function AccountBookingDetailPage() {
           : <TravellersTable travellers={b.travellers ?? []} />}
       </Card>
 
+      <PaymentHistoryCard b={b} onChanged={() => { qc.invalidateQueries({ queryKey: key }); toast.success('Refund request sent to the agency') }} />
+
       {b.special_requests && <Card title="Your requests"><p className="whitespace-pre-line text-sm text-slate-700">{b.special_requests}</p></Card>}
 
       {past.length > 0 && (
         <Card title="Previous quotations">
           <ul className="space-y-4">
             {past.map((q) => (
-              <li key={q.id}><details><summary className="flex cursor-pointer items-center justify-between gap-2 text-sm"><span className="font-medium">{q.reference}</span><span className="flex items-center gap-2">{formatMoney(q.total, q.currency)}<Badge tone={bookingTone(q.is_expired ? 'expired' : q.status)}>{q.is_expired ? 'expired' : q.status}</Badge></span></summary><div className="mt-3"><QuotationView q={q} /></div></details></li>
+              <li key={q.id}><details><summary className="flex cursor-pointer items-center justify-between gap-2 text-sm"><span className="font-medium">{q.reference}</span><span className="flex items-center gap-2">{formatMoney(q.total, q.currency)}<Badge tone={bookingTone(q.is_expired ? 'expired' : q.status)}>{q.is_expired ? 'expired' : q.status}</Badge></span></summary><div className="mt-3"><QuotationView q={q} /><div className="mt-2"><DocumentButton url={`/customer/bookings/${b.reference}/quotations/${q.id}/pdf`} fallbackName={`${q.reference}.pdf`}>Download PDF</DocumentButton></div></div></details></li>
             ))}
           </ul>
         </Card>

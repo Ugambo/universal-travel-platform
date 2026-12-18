@@ -11,9 +11,12 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 > **Status:** Phases 1–2 (foundation, multi-tenant core) are complete, plus authentication, RBAC,
 > agency configuration, branding, public agency website, contact enquiries, customer records, the
 > platform console, the **package catalogue** and the **enquiry-mode booking workflow** (request →
-> quotation → customer acceptance). **Payments are not built**, so an accepted booking stops at
-> *awaiting payment* and cannot be paid or confirmed yet. PDFs and the flight/hotel/visa provider
-> modules are not built. See [docs/roadmap.md](docs/roadmap.md). No external integration is simulated.
+> quotation → customer acceptance), and **payments**: per-agency Paystack/Flutterwave/Stripe
+> settings, hosted checkout with server-side verification and signed webhooks, manual payments,
+> deposits, refunds, and quotation/invoice/receipt PDFs. The gateway adapters follow the providers'
+> documented APIs but **have not yet been run against real test-mode accounts** (see
+> [docs/roadmap.md](docs/roadmap.md)). Flight/hotel/visa provider modules are not built. No external
+> integration is simulated.
 
 ## What works today
 
@@ -28,6 +31,8 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 | CRM | Customer records; passport fields encrypted at rest and masked without permission |
 | Catalogue | Destinations, package categories, tour/holiday packages with itinerary builder, pricing options and galleries; public listing with filters |
 | Bookings | Website/staff booking requests with unique references, controlled status transitions and history, travellers, versioned quotations, customer accept/decline in the portal, e-mail notifications, live dashboard metrics |
+| Payments | Per-agency gateway keys (encrypted, write-only), hosted checkout, verification by API/webhook/reconcile job, manual payments, deposits, refunds, payment dashboard and history |
+| Documents | Branded quotation, invoice and receipt PDFs with sequential numbers per agency |
 | Enquiries | Website enquiries → agency inbox with status, assignee and internal notes |
 | Audit | Append-only audit log with sensitive-value redaction |
 | Installer | `php artisan platform:install` (prompted password) or a token-protected web installer that disables itself |
@@ -71,8 +76,8 @@ and `php artisan platform:initial-agency --owner-name="…" --owner-email=…`.
 ## Tests
 
 ```bash
-cd backend && php artisan test        # 93 tests, MySQL database utp_testing
-cd frontend && npm test               # 28 tests (Vitest + Testing Library)
+cd backend && php artisan test        # 118 tests, MySQL database utp_testing
+cd frontend && npm test               # 36 tests (Vitest + Testing Library)
 cd frontend && npm run typecheck && npm run lint && npm run build
 ```
 

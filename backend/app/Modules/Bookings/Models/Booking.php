@@ -3,9 +3,12 @@
 namespace App\Modules\Bookings\Models;
 
 use App\Models\User;
+use App\Modules\Bookings\Support\BookingStatus;
 use App\Modules\Bookings\Support\Money;
 use App\Modules\Catalogue\Models\TourPackage;
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Payments\Models\Payment;
+use App\Modules\Payments\Models\Refund;
 use App\Modules\Tenancy\Concerns\BelongsToAgency;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +40,9 @@ class Booking extends Model
             'discount' => 'decimal:2',
             'total' => 'decimal:2',
             'amount_paid' => 'decimal:2',
+            'amount_refunded' => 'decimal:2',
+            'deposit_amount' => 'decimal:2',
+            'invoice_issued_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
@@ -77,6 +83,48 @@ class Booking extends Model
         return $this->hasMany(Quotation::class)->orderByDesc('version');
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->orderByDesc('id');
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class)->orderByDesc('id');
+    }
+
+    /** Money received and kept: verified payments minus completed refunds. */
+    public function netPaidMinor(): int
+    {
+        return Money::toMinor($this->amount_paid) - Money::toMinor($this->amount_refunded);
+    }
+
+    /**
+     * What the customer still owes against the price. Based on money received
+     * (not net of refunds): a refund is the agency's decision and never turns
+     * into a new demand for payment.
+     */
+    public function outstandingMinor(): int
+    {
+        return max(0, Money::toMinor($this->total) - Money::toMinor($this->amount_paid));
+    }
+
+    public function depositMet(): bool
+    {
+        $deposit = Money::toMinor($this->deposit_amount ?? '0');
+
+        return $deposit > 0 && Money::toMinor($this->amount_paid) >= $deposit;
+    }
+
+    /** @return list<string> manual transitions currently possible (deposit rule applied) */
+    public function manualTargets(): array
+    {
+        return array_values(array_filter(
+            BookingStatus::manualTargets($this->status),
+            fn ($to) => ! BookingStatus::needsDeposit($this->status, $to) || $this->depositMet(),
+        ));
+    }
+
     public function travellerCount(): int
     {
         return $this->adults + $this->children + $this->infants;
@@ -84,6 +132,6 @@ class Booking extends Model
 
     public function outstanding(): string
     {
-        return Money::format(max(0, Money::toMinor($this->total) - Money::toMinor($this->amount_paid)));
+        return Money::format($this->outstandingMinor());
     }
 }

@@ -61,6 +61,11 @@ final class AgencySettingsSchema
                 'supported_languages' => ['rules' => ['array', 'max:20'], 'default' => ['en']],
                 'supported_languages.*' => ['rules' => ['string', 'max:10'], 'default' => null],
             ]],
+            // Shown to the agency's own customers in the portal and on documents, not on the public site.
+            'payments' => ['public' => false, 'fields' => [
+                'bank_transfer_instructions' => ['rules' => ['nullable', 'string', 'max:2000'], 'default' => null],
+                'invoice_terms' => ['rules' => ['nullable', 'string', 'max:3000'], 'default' => null],
+            ]],
             // Internal: gates what the public site may claim (see docs/compliance.md).
             'compliance' => ['public' => false, 'fields' => [
                 'business_description_approved' => ['rules' => ['boolean'], 'default' => false],

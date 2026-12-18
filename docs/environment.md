@@ -8,6 +8,8 @@ documented by Laravel; the ones with platform-specific meaning are listed here.
 |---|---|---|
 | `APP_KEY` | (none) | Encryption key. Also encrypts passport fields; never rotate without re-encrypting. |
 | `APP_URL` | | Base URL of the API (central domain). |
+| `API_URL` | `APP_URL` | Public base URL of the API, used to build the webhook URLs agencies paste into their gateway dashboards. Must be reachable from the internet over HTTPS in production. |
+| `PAYSTACK_BASE_URL` / `FLUTTERWAVE_BASE_URL` / `STRIPE_BASE_URL` | provider API hosts | Override only for a provider sandbox or proxy. |
 | `FRONTEND_URL` | `http://localhost:5173` | Central platform URL used in platform e-mails. Its scheme and port also apply to agency links. |
 | `TENANCY_MODE` | `multi` | `multi` (SaaS) or `single` (standalone). |
 | `TENANCY_STANDALONE_AGENCY` | | Slug of the agency in single mode. |
@@ -32,8 +34,11 @@ Docker-only (`.env.docker.example`): `DB_ROOT_PASSWORD`, `HTTP_PORT`.
 Frontend (`frontend/.env`, development only): `VITE_API_PROXY_TARGET` (default `http://127.0.0.1:8000`),
 the Laravel server the Vite dev server proxies `/api`, `/sanctum` and `/storage` to.
 
-## Credentials not yet required (future modules)
+## Per-agency credentials
 
-Payment gateways (Paystack, Flutterwave, Stripe), flight/hotel inventory APIs, SMS/WhatsApp providers
-and PDF/e-signature services will be configured **per agency** in the dashboard and stored encrypted,
-not in environment variables. They are not implemented yet.
+Payment gateway keys (Paystack, Flutterwave, Stripe) are entered by each agency under
+**Admin → Payment settings**, stored encrypted with `APP_KEY`, and never returned to the browser.
+They are not environment variables. The server needs outbound HTTPS to `api.paystack.co`,
+`api.flutterwave.com` and `api.stripe.com`, and the scheduler must run for `payments:reconcile`.
+
+Flight/hotel inventory APIs and SMS/WhatsApp providers are not implemented yet.

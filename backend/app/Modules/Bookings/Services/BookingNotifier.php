@@ -79,24 +79,24 @@ class BookingNotifier
         ));
     }
 
-    private function toAgency(Agency $agency, BookingMessage $message): void
+    public function toAgency(Agency $agency, BookingMessage $message): void
     {
         if ($agency->email) {
             Notification::route('mail', $agency->email)->notify($message);
         }
     }
 
-    private function toContact(Booking $booking, BookingMessage $message): void
+    public function toContact(Booking $booking, BookingMessage $message): void
     {
         Notification::route('mail', $booking->contact_email)->notify($message);
     }
 
-    private function adminUrl(Agency $agency, Booking $booking): string
+    public function adminUrl(Agency $agency, Booking $booking): string
     {
         return $this->urls->frontendBase($agency).'/admin/bookings/'.$booking->reference;
     }
 
-    private function portalUrl(Agency $agency, Booking $booking): string
+    public function portalUrl(Agency $agency, Booking $booking): string
     {
         return $this->urls->frontendBase($agency).'/account/bookings/'.$booking->reference;
     }

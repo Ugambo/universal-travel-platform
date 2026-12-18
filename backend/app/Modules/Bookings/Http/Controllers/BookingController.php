@@ -81,7 +81,7 @@ class BookingController extends Controller
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(BookingStatus::all())],
-            'note' => [Rule::requiredIf($request->input('status') === BookingStatus::CANCELLED), 'nullable', 'string', 'max:500'],
+            'note' => [Rule::requiredIf(in_array($request->input('status'), BookingStatus::NOTE_REQUIRED, true)), 'nullable', 'string', 'max:500'],
         ]);
         $permission = BookingStatus::permissionFor($data['status']);
         if (! $this->access->agencyCan($request->user(), $this->context->require(), $permission)) {
@@ -106,7 +106,7 @@ class BookingController extends Controller
 
     private function present(Request $request, Booking $booking): BookingResource
     {
-        $booking->load(['customer', 'assignee', 'package', 'travellers', 'history.actor', 'quotations.items']);
+        $booking->load(['customer', 'assignee', 'package', 'travellers', 'history.actor', 'quotations.items', 'payments.initiator', 'refunds.payment', 'refunds.requester', 'refunds.processor']);
         $sensitive = $this->access->agencyCan($request->user(), $this->context->require(), 'customers.view_sensitive');
 
         return (new BookingResource($booking))->for('staff', $sensitive);
