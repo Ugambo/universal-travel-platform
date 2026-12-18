@@ -37,10 +37,10 @@ class CustomerService
             $user->status = User::STATUS_ACTIVE;
             $user->save();
 
-            $customer = Customer::query()->where('email', $email)->whereNull('user_id')->first();
-            if ($customer) {
-                $customer->forceFill(['user_id' => $user->getKey()])->save();
-            } else {
+            // An existing CRM record (created by staff or a guest booking) is linked only
+            // after the address is verified: see EmailVerificationService.
+            $existing = Customer::withTrashed()->where('email', $email)->exists();
+            if (! $existing) {
                 $this->create([
                     'first_name' => $data['first_name'],
                     'last_name' => $data['last_name'],
@@ -54,6 +54,30 @@ class CustomerService
 
             return $user;
         }));
+    }
+
+    /**
+     * Links a verified portal account to the CRM record with the same address,
+     * if it has none yet. Safe to call repeatedly.
+     */
+    public function linkVerifiedAccount(Agency $agency, User $user): void
+    {
+        if ($user->email_verified_at === null || ! $user->isCustomer()) {
+            return;
+        }
+        $this->context->runAs($agency, function () use ($user) {
+            if (Customer::query()->where('user_id', $user->getKey())->exists()) {
+                return;
+            }
+            $customer = Customer::withTrashed()->where('email', Str::lower($user->email))->whereNull('user_id')->first();
+            if ($customer) {
+                if ($customer->trashed()) {
+                    $customer->restore();
+                }
+                $customer->forceFill(['user_id' => $user->getKey()])->save();
+                $this->audit->log('customer.portal_linked', $customer, [], ['user_id' => $user->getKey()]);
+            }
+        });
     }
 
     /** Must be called inside an agency context. */

@@ -1,8 +1,13 @@
 import { useForm } from 'react-hook-form'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
 import { ArrowRight, CalendarDays, ClipboardCheck, CreditCard, FileText, MapPin, MessageSquare, Search, Users } from 'lucide-react'
 import { Button, Field, Input, Select } from '../../components/ui'
+import { getPage } from '../../lib/api'
+import type { Destination, TourPackage } from '../../lib/types'
 import { useAgencySite } from '../site/SiteProvider'
+import { PackageCard, useHasPackages } from './catalogue'
+import { DestinationCard } from './DestinationsPage'
 import { ServiceIcon } from './serviceIcons'
 
 interface PlannerValues { service: string; destination: string; date: string; travellers: string }
@@ -23,8 +28,11 @@ export default function HomePage() {
 
   const onPlan = handleSubmit((v) => {
     const params = new URLSearchParams(Object.entries(v).filter(([, val]) => val) as [string, string][])
-    navigate(`/contact?${params.toString()}`)
+    navigate(`/book?${params.toString()}`)
   })
+  const hasPackages = useHasPackages()
+  const featured = useQuery({ queryKey: ['public-packages', 'featured'], queryFn: () => getPage<TourPackage>('/packages', { featured: 1, per_page: 6 }), enabled: hasPackages })
+  const destinations = useQuery({ queryKey: ['public-destinations', 'featured'], queryFn: () => getPage<Destination>('/destinations', { featured: 1, per_page: 4 }), enabled: hasPackages })
 
   return (
     <>
@@ -75,10 +83,33 @@ export default function HomePage() {
                 <span className="inline-flex rounded-xl bg-brand/10 p-3 text-brand"><ServiceIcon k={s.key} className="size-6" /></span>
                 <h3 className="mt-4 font-semibold text-slate-900">{s.name}</h3>
                 <p className="mt-1 text-sm text-slate-500">{s.description}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">Enquire <ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">Learn more <ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
               </Link>
             ))}
           </div>
+        </section>
+      )}
+
+      {!!featured.data?.data.length && (
+        <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6" aria-labelledby="featured-title">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-wider text-brand">Packages</p>
+              <h2 id="featured-title" className="mt-2 text-3xl font-bold tracking-tight text-slate-900">Featured trips</h2>
+            </div>
+            <Link to="/packages" className="hidden items-center gap-1 text-sm font-medium text-brand hover:underline sm:flex">All packages <ArrowRight className="size-4" /></Link>
+          </div>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featured.data.data.map((p) => <PackageCard key={p.id} pkg={p} />)}</div>
+        </section>
+      )}
+
+      {!!destinations.data?.data.length && (
+        <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6" aria-labelledby="destinations-title">
+          <div className="flex items-end justify-between gap-4">
+            <h2 id="destinations-title" className="text-3xl font-bold tracking-tight text-slate-900">Popular destinations</h2>
+            <Link to="/destinations" className="hidden items-center gap-1 text-sm font-medium text-brand hover:underline sm:flex">All destinations <ArrowRight className="size-4" /></Link>
+          </div>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{destinations.data.data.map((d) => <DestinationCard key={d.id} d={d} />)}</div>
         </section>
       )}
 
@@ -110,9 +141,9 @@ export default function HomePage() {
         <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand px-8 py-12 text-on-brand md:flex-row md:items-center">
           <div>
             <h2 className="text-2xl font-bold">Ready to plan your next journey?</h2>
-            <p className="mt-2 opacity-85">Send an enquiry and the {agency.name} team will get back to you.</p>
+            <p className="mt-2 opacity-85">Send your requirements and the {agency.name} team will reply with a quotation.</p>
           </div>
-          <Link to="/contact" className="rounded-lg bg-white px-6 py-3 font-medium text-slate-900 hover:bg-slate-100">Contact us</Link>
+          <Link to="/book" className="rounded-lg bg-white px-6 py-3 font-medium text-slate-900 hover:bg-slate-100">Request a booking</Link>
         </div>
       </section>
     </>

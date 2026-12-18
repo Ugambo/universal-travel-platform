@@ -3,6 +3,7 @@
 namespace App\Modules\Platform\Services;
 
 use App\Modules\Agencies\Models\Agency;
+use App\Modules\Bookings\Models\Booking;
 use App\Modules\Identity\Models\AgencyMembership;
 use App\Modules\Platform\Models\AgencySubscription;
 use App\Modules\Platform\Models\SubscriptionPlan;
@@ -97,6 +98,21 @@ class SubscriptionService
         $plan = $this->requirePlan($agency);
         if (! $plan->allowsService($serviceKey)) {
             throw ApiException::forbidden("The {$plan->name} plan does not include this service.", 'plan_limit_service');
+        }
+    }
+
+    /** Bookings created this calendar month (agency time zone) against the plan's monthly allowance. */
+    public function assertCanCreateBooking(Agency $agency): void
+    {
+        $plan = $this->requirePlan($agency);
+        if ($plan->max_bookings_per_month === null) {
+            return;
+        }
+        $monthStart = now($agency->timezone ?: 'UTC')->startOfMonth()->utc();
+        $count = $this->context->withoutTenancy(fn () => Booking::withTrashed()
+            ->where('agency_id', $agency->getKey())->where('created_at', '>=', $monthStart)->count());
+        if ($count >= $plan->max_bookings_per_month) {
+            throw ApiException::forbidden("This agency has reached its {$plan->name} plan limit of {$plan->max_bookings_per_month} bookings this month.", 'plan_limit_bookings');
         }
     }
 

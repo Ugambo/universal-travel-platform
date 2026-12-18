@@ -86,24 +86,25 @@ describe('authentication flow', () => {
   it('signs a customer in on the agency portal and opens their account', async () => {
     const server = fakeServer().on('GET /site', [200, { data: agencySite }]).on('GET /auth/me', [401, {}])
       .on('POST /auth/login', [200, { data: customerSession() }])
+      .on('GET /customer/bookings', [200, { data: [], meta: { current_page: 1, last_page: 1, per_page: 20, total: 0 } }])
       .on('GET /customer/profile', [200, { data: { first_name: 'Ada', last_name: 'Customer', email: 'ada@example.test', phone: null, reference: 'CUS-1', country_code: null, city: null, date_of_birth: null, nationality: null, marketing_opt_in: false } }])
     renderApp('/login')
     await userEvent.type(await screen.findByLabelText(/E-mail/), 'ada@example.test')
     await userEvent.type(screen.getByLabelText(/Password/), 'correct-horse1')
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-    await waitFor(() => expect(window.location.pathname).toBe('/account/profile'))
+    await waitFor(() => expect(window.location.pathname).toBe('/account/bookings'))
     const login = server.calls.find((c) => c.url === '/auth/login')!
     expect(login.body).toMatchObject({ email: 'ada@example.test', portal: 'customer' })
   })
 
   it('ignores off-site redirect targets after login', async () => {
     fakeServer().on('GET /site', [200, { data: agencySite }]).on('GET /auth/me', [401, {}])
-      .on('POST /auth/login', [200, { data: customerSession() }]).on('GET /customer/profile', [200, { data: {} }])
+      .on('POST /auth/login', [200, { data: customerSession() }]).on('GET /customer/profile', [200, { data: {} }]).on('GET /customer/bookings', [200, { data: [], meta: { current_page: 1, last_page: 1, per_page: 20, total: 0 } }])
     renderApp('/login?next=//evil.example/steal')
     await userEvent.type(await screen.findByLabelText(/E-mail/), 'ada@example.test')
     await userEvent.type(screen.getByLabelText(/Password/), 'correct-horse1')
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-    await waitFor(() => expect(window.location.pathname).toBe('/account/profile'))
+    await waitFor(() => expect(window.location.pathname).toBe('/account/bookings'))
   })
 })
 

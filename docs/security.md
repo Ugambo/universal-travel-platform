@@ -17,7 +17,16 @@
 - **Authorisation**: permission middleware on every agency/platform route; privilege escalation
   blocked (a role can only grant or be assigned with permissions the actor holds); you cannot change
   your own membership; the last owner cannot be removed or demoted.
-- **Plan limits**: staff count, services and custom domains enforced server-side.
+- **Plan limits**: staff count, services, custom domains and monthly bookings enforced server-side.
+- **Customer e-mail confirmation**: registering with an e-mail that already has a CRM record (for
+  example from a guest booking) does not link the account to that record. The record and its
+  bookings are only shown after the customer opens a signed, 48-hour confirmation link
+  (HMAC-SHA256 with `APP_KEY`, bound to the user, agency and e-mail). This stops someone from
+  claiming another person's bookings by registering with their address.
+- **Bookings**: status changes go through a server-side transition table. Payment states can only be
+  set by the system; `confirmed` needs `bookings.confirm` and is reachable only from `paid`.
+  Quotation acceptance runs in a locked transaction and copies the server-computed totals; client
+  amounts are never trusted. Public booking requests never overwrite an existing customer record.
 - **Personal data**: passport number/expiry encrypted at rest (`encrypted` cast, `APP_KEY`) and
   masked unless `customers.view_sensitive`; never present in public payloads. Internal settings
   (`compliance`) never leave the admin API.

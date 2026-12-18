@@ -5,6 +5,16 @@ use App\Modules\Agencies\Http\Controllers\AgencyAdminController;
 use App\Modules\Agencies\Http\Controllers\AgencyDomainController;
 use App\Modules\Agencies\Http\Controllers\AgencySignupController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
+use App\Modules\Bookings\Http\Controllers\BookingController;
+use App\Modules\Bookings\Http\Controllers\CustomerBookingController;
+use App\Modules\Bookings\Http\Controllers\DashboardController;
+use App\Modules\Bookings\Http\Controllers\PublicBookingController;
+use App\Modules\Bookings\Http\Controllers\QuotationController;
+use App\Modules\Catalogue\Http\Controllers\DestinationController;
+use App\Modules\Catalogue\Http\Controllers\MediaUploadController;
+use App\Modules\Catalogue\Http\Controllers\PackageCategoryController;
+use App\Modules\Catalogue\Http\Controllers\PackageController;
+use App\Modules\Catalogue\Http\Controllers\PublicCatalogueController;
 use App\Modules\Customers\Http\Controllers\CustomerController;
 use App\Modules\Customers\Http\Controllers\CustomerPortalController;
 use App\Modules\Enquiries\Http\Controllers\EnquiryController;
@@ -41,6 +51,16 @@ Route::prefix('v1')->group(function () {
     Route::post('agencies/register', AgencySignupController::class)->middleware('throttle:auth');
     Route::post('contact', [EnquiryController::class, 'submit'])->middleware(['tenant.public', 'throttle:public-forms']);
 
+    // --- Public catalogue (agency resolved from the host) ------------------------
+    Route::middleware('tenant.public')->group(function () {
+        Route::get('destinations', [PublicCatalogueController::class, 'destinations']);
+        Route::get('destinations/{slug}', [PublicCatalogueController::class, 'destination']);
+        Route::get('package-categories', [PublicCatalogueController::class, 'categories']);
+        Route::get('packages', [PublicCatalogueController::class, 'packages']);
+        Route::get('packages/{slug}', [PublicCatalogueController::class, 'package']);
+        Route::post('bookings', PublicBookingController::class)->middleware('throttle:public-forms');
+    });
+
     // --- Authentication -------------------------------------------------------
     Route::prefix('auth')->group(function () {
         Route::middleware('throttle:auth')->group(function () {
@@ -48,12 +68,14 @@ Route::prefix('v1')->group(function () {
             Route::post('forgot-password', [AuthController::class, 'forgotPassword']);
             Route::post('reset-password', [AuthController::class, 'resetPassword']);
             Route::post('register', [AuthController::class, 'register'])->middleware('tenant.public');
+            Route::post('verify-email', [AuthController::class, 'verifyEmail'])->middleware('tenant.public');
         });
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('logout', [AuthController::class, 'logout']);
             Route::get('me', [AuthController::class, 'me']);
             Route::put('profile', [AuthController::class, 'updateProfile']);
             Route::put('password', [AuthController::class, 'changePassword']);
+            Route::post('verify-email/resend', [AuthController::class, 'resendVerification'])->middleware(['tenant.public', 'tenant.customer', 'throttle:auth']);
         });
     });
 
@@ -61,11 +83,16 @@ Route::prefix('v1')->group(function () {
     Route::prefix('customer')->middleware(['tenant.public', 'auth:sanctum', 'tenant.customer'])->group(function () {
         Route::get('profile', [CustomerPortalController::class, 'show']);
         Route::put('profile', [CustomerPortalController::class, 'update']);
+        Route::get('bookings', [CustomerBookingController::class, 'index']);
+        Route::get('bookings/{reference}', [CustomerBookingController::class, 'show']);
+        Route::put('bookings/{reference}/travellers', [CustomerBookingController::class, 'travellers']);
+        Route::post('bookings/{reference}/quotations/{quotation}/respond', [CustomerBookingController::class, 'respond'])->whereNumber('quotation');
     });
 
     // --- Agency administration ------------------------------------------------
     Route::prefix('agency')->middleware(['auth:sanctum', 'tenant.staff'])->group(function () {
         Route::get('context', [AgencyAdminController::class, 'context']);
+        Route::get('dashboard', DashboardController::class)->middleware('agency.can:dashboard.view');
 
         Route::put('profile', [AgencyAdminController::class, 'updateProfile'])->middleware('agency.can:settings.manage');
         Route::get('settings', [AgencyAdminController::class, 'settings'])->middleware('agency.can:settings.manage,appearance.manage,content.manage');
@@ -103,6 +130,49 @@ Route::prefix('v1')->group(function () {
         Route::delete('roles/{role}', [RoleController::class, 'destroy'])->middleware('agency.can:roles.manage');
 
         Route::get('audit-logs', [AuditLogController::class, 'agency'])->middleware('agency.can:audit.view');
+
+        Route::post('media', MediaUploadController::class)->middleware(['agency.can:packages.manage,destinations.manage,content.manage,appearance.manage', 'throttle:uploads']);
+
+        Route::middleware('agency.can:destinations.manage')->group(function () {
+            Route::get('destinations', [DestinationController::class, 'index']);
+            Route::post('destinations', [DestinationController::class, 'store']);
+            Route::get('destinations/{destination}', [DestinationController::class, 'show']);
+            Route::put('destinations/{destination}', [DestinationController::class, 'update']);
+            Route::delete('destinations/{destination}', [DestinationController::class, 'destroy']);
+        });
+        // Package editors pick destinations from this list without needing destinations.manage.
+        Route::get('destination-options', [DestinationController::class, 'options'])
+            ->middleware('agency.can:packages.manage,destinations.manage,bookings.create');
+
+        Route::get('package-categories', [PackageCategoryController::class, 'index'])->middleware('agency.can:packages.manage,bookings.create');
+        Route::middleware('agency.can:packages.manage')->group(function () {
+            Route::post('package-categories', [PackageCategoryController::class, 'store']);
+            Route::put('package-categories/{category}', [PackageCategoryController::class, 'update']);
+            Route::delete('package-categories/{category}', [PackageCategoryController::class, 'destroy']);
+
+            Route::post('packages', [PackageController::class, 'store']);
+            Route::put('packages/{package}', [PackageController::class, 'update']);
+            Route::delete('packages/{package}', [PackageController::class, 'destroy']);
+        });
+        Route::get('packages', [PackageController::class, 'index'])->middleware('agency.can:packages.manage,bookings.create');
+        Route::get('packages/{package}', [PackageController::class, 'show'])->middleware('agency.can:packages.manage,bookings.create');
+
+        Route::get('bookings', [BookingController::class, 'index'])->middleware('agency.can:bookings.view');
+        Route::get('bookings/{booking}', [BookingController::class, 'show'])->middleware('agency.can:bookings.view');
+        Route::post('bookings', [BookingController::class, 'store'])->middleware('agency.can:bookings.create');
+        Route::put('bookings/{booking}', [BookingController::class, 'update'])->middleware('agency.can:bookings.update');
+        Route::delete('bookings/{booking}', [BookingController::class, 'destroy'])->middleware('agency.can:bookings.cancel');
+        // Per-target permission (update / confirm / cancel) is checked in the controller.
+        Route::post('bookings/{booking}/status', [BookingController::class, 'transition'])->middleware('agency.can:bookings.update,bookings.confirm,bookings.cancel');
+        Route::put('bookings/{booking}/travellers', [BookingController::class, 'travellers'])->middleware('agency.can:bookings.update');
+
+        Route::middleware('agency.can:quotations.manage')->group(function () {
+            Route::post('bookings/{booking}/quotations', [QuotationController::class, 'store']);
+            Route::put('quotations/{quotation}', [QuotationController::class, 'update']);
+            Route::delete('quotations/{quotation}', [QuotationController::class, 'destroy']);
+            Route::post('quotations/{quotation}/send', [QuotationController::class, 'send']);
+            Route::post('quotations/{quotation}/respond', [QuotationController::class, 'respond']);
+        });
     });
 
     // --- Platform administration ----------------------------------------------

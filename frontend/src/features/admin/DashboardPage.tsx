@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { CheckCircle2, Circle, Globe2, Inbox, Shapes, UsersRound } from 'lucide-react'
-import { Badge, Card, PageHeader, Spinner, statusTone } from '../../components/ui'
-import { get, getPage } from '../../lib/api'
+import { CheckCircle2, Circle, ClipboardList, FileCheck2, Globe2, Inbox, Luggage, Shapes, UsersRound, Wallet } from 'lucide-react'
+import { Alert, Badge, Card, Input, PageHeader, Select, Spinner, statusTone } from '../../components/ui'
+import { get, getPage, toApiError } from '../../lib/api'
+import { formatDate, formatMoney } from '../../lib/format'
+import { StatusBadge } from '../bookings/shared'
 import type { Customer, Domain } from '../../lib/types'
 import { useAdmin } from './context'
 
@@ -11,11 +14,79 @@ interface EnquiryRow { id: number; reference: string; name: string; subject: str
 function Stat({ label, value, icon: Icon, to, loading }: { label: string; value: number | string | undefined; icon: typeof Inbox; to?: string; loading?: boolean }) {
   const body = (
     <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <span className="rounded-xl bg-brand/10 p-3 text-brand"><Icon className="size-5" aria-hidden /></span>
-      <div><p className="text-sm text-slate-500">{label}</p><p className="text-2xl font-semibold text-slate-900">{loading ? '—' : value ?? '—'}</p></div>
+      <span className="shrink-0 rounded-xl bg-brand/10 p-3 text-brand"><Icon className="size-5" aria-hidden /></span>
+      <div className="min-w-0"><p className="text-sm text-slate-500">{label}</p><p className={`${String(value ?? '').length > 12 ? 'text-lg' : 'text-2xl'} font-semibold tabular-nums text-slate-900 break-words`}>{loading ? '—' : value ?? '—'}</p></div>
     </div>
   )
   return to ? <Link to={to} className="block transition hover:-translate-y-0.5">{body}</Link> : body
+}
+
+interface Count { status: string; label: string; count: number }
+interface DashboardData {
+  range: { from: string; to: string; timezone: string }
+  bookings: { total: number; by_status: Count[]; trend: { date: string; count: number }[] }
+  pipeline: Count[]
+  quotations: { sent: number; accepted: number; acceptance_rate: number | null }
+  customers: { total: number; new: number }
+  enquiries: { new: number; received: number }
+  payments: { collected: { currency: string; amount: string }[]; awaiting: { currency: string; amount: string; bookings: number }[] }
+  popular_destinations: { name: string; bookings: number }[]
+  popular_packages: { name: string; bookings: number }[]
+  upcoming_departures: { reference: string; contact_name: string; destination: string | null; travel_date: string; status: string; status_label: string }[]
+}
+
+const ranges = { today: 'Today', yesterday: 'Yesterday', '7d': 'Last 7 days', '30d': 'Last 30 days', this_month: 'This month', prev_month: 'Previous month', this_year: 'This year', custom: 'Custom range' }
+
+/** Single-hue horizontal bars (magnitude), each labelled with its value; a table view is always available. */
+function BarList({ rows, caption, empty }: { rows: { label: string; value: number; to?: string }[]; caption: string; empty: string }) {
+  const max = Math.max(1, ...rows.map((r) => r.value))
+  if (!rows.length || rows.every((r) => r.value === 0)) return <p className="text-sm text-slate-500">{empty}</p>
+  return (
+    <table className="w-full text-sm">
+      <caption className="sr-only">{caption}</caption>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.label} className="group" title={`${r.label}: ${r.value}`}>
+            <th scope="row" className="w-2/5 py-1.5 pr-3 text-left font-normal text-slate-700">{r.to ? <Link to={r.to} className="hover:underline">{r.label}</Link> : r.label}</th>
+            <td className="py-1.5" aria-hidden><div className="h-2.5 rounded-r bg-brand/80 transition group-hover:bg-brand" style={{ width: `${Math.max(r.value ? 2 : 0, (r.value / max) * 100)}%` }} /></td>
+            <td className="w-10 py-1.5 pl-3 text-right tabular-nums text-slate-900">{r.value}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** Daily bookings: one series, one hue, per-bar hover value; values also listed in the table view. */
+function Trend({ data, from, to }: { data: { date: string; count: number }[]; from: string; to: string }) {
+  const days: { date: string; count: number }[] = []
+  const byDay = new Map(data.map((d) => [d.date, d.count]))
+  const start = new Date(from.slice(0, 10) + 'T00:00:00')
+  const end = new Date(to.slice(0, 10) + 'T00:00:00')
+  for (let d = start; d <= end && days.length < 366; d = new Date(d.getTime() + 86400000)) {
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    days.push({ date: key, count: byDay.get(key) ?? 0 })
+  }
+  const max = Math.max(1, ...days.map((d) => d.count))
+  const [table, setTable] = useState(false)
+  return (
+    <div>
+      <button type="button" className="mb-2 text-xs font-medium text-brand hover:underline" onClick={() => setTable(!table)}>{table ? 'Show chart' : 'Show as table'}</button>
+      {table ? (
+        <div className="max-h-56 overflow-y-auto"><table className="w-full text-sm"><thead><tr className="text-left text-slate-500"><th className="font-medium">Date</th><th className="text-right font-medium">Bookings</th></tr></thead>
+          <tbody>{days.filter((d) => d.count > 0).map((d) => <tr key={d.date}><td>{formatDate(d.date)}</td><td className="text-right tabular-nums">{d.count}</td></tr>)}</tbody></table></div>
+      ) : (
+        <div className="flex h-32 items-end gap-0.5 border-b border-slate-200" role="img" aria-label={`Bookings per day, maximum ${max}`}>
+          {days.map((d) => (
+            <div key={d.date} className="group relative flex h-full flex-1 items-end" title={`${formatDate(d.date)}: ${d.count}`}>
+              <div className="w-full rounded-t-[4px] bg-brand/80 group-hover:bg-brand" style={{ height: d.count ? `${(d.count / max) * 100}%` : '0' }} />
+            </div>
+          ))}
+        </div>
+      )}
+      {!table && <div className="mt-1 flex justify-between text-xs text-slate-500"><span>{formatDate(days[0]?.date)}</span><span>{formatDate(days[days.length - 1]?.date)}</span></div>}
+    </div>
+  )
 }
 
 /** All figures are read from the agency's own records via the API. */
@@ -25,6 +96,11 @@ export default function DashboardPage() {
   const customers = useQuery({ queryKey: ['customers', 'count'], queryFn: () => getPage<Customer>('/agency/customers', { per_page: 1 }), enabled: can('customers.view') })
   const enquiries = useQuery({ queryKey: ['enquiries', 'recent'], queryFn: () => getPage<EnquiryRow, { counts: Record<string, number> }>('/agency/enquiries', { per_page: 5 }), enabled: canEnquiries })
   const domains = useQuery({ queryKey: ['domains'], queryFn: () => get<Domain[]>('/agency/domains'), enabled: can('settings.manage') })
+  const [range, setRange] = useState('30d')
+  const [custom, setCustom] = useState({ from: '', to: '' })
+  const params = range === 'custom' ? { range, ...custom } : { range }
+  const stats = useQuery({ queryKey: ['dashboard', params], queryFn: () => get<DashboardData>('/agency/dashboard', params), enabled: can('dashboard.view') && (range !== 'custom' || (!!custom.from && !!custom.to)) })
+  const d = stats.data
 
   const enabled = services.filter((s) => s.enabled)
   const checklist = [
@@ -37,8 +113,46 @@ export default function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={`Welcome, ${agency.name}`} description="Overview of your agency." />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <PageHeader title={`Welcome, ${agency.name}`} description="Overview of your agency."
+        actions={can('dashboard.view') && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Select aria-label="Date range" className="w-44" value={range} onChange={(e) => setRange(e.target.value)}>{Object.entries(ranges).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
+            {range === 'custom' && <><Input aria-label="From" type="date" className="w-40" value={custom.from} onChange={(e) => setCustom({ ...custom, from: e.target.value })} /><Input aria-label="To" type="date" className="w-40" value={custom.to} min={custom.from} onChange={(e) => setCustom({ ...custom, to: e.target.value })} /></>}
+          </div>
+        )} />
+
+      {can('dashboard.view') && (stats.isError ? <div className="mb-6"><Alert>{toApiError(stats.error).message}</Alert></div> : (
+        <section aria-label="Booking statistics" className="mb-6 space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <Stat label={`Bookings · ${ranges[range as keyof typeof ranges].toLowerCase()}`} value={d?.bookings.total} icon={Luggage} to={can('bookings.view') ? '/admin/bookings' : undefined} loading={stats.isPending} />
+            <Stat label="Open requests" value={d?.pipeline.reduce((n, p) => n + p.count, 0)} icon={ClipboardList} loading={stats.isPending} />
+            <Stat label="Quotations accepted" value={d ? `${d.quotations.accepted} / ${d.quotations.sent}` : undefined} icon={FileCheck2} loading={stats.isPending} />
+            <Stat label="Awaiting payment" value={d ? (d.payments.awaiting.map((a) => formatMoney(a.amount, a.currency)).join(' + ') || '0') : undefined} icon={Wallet} loading={stats.isPending} />
+          </div>
+          {d && (
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <Card title="Bookings per day" className="sm:col-span-2"><Trend data={d.bookings.trend} from={d.range.from} to={d.range.to} /></Card>
+              <Card title="Open pipeline"><BarList caption="Open bookings by status" empty="No open requests." rows={d.pipeline.map((p) => ({ label: p.label, value: p.count, to: `/admin/bookings?status=${p.status}` }))} /></Card>
+              <Card title="Status of bookings in range"><BarList caption="Bookings in range by status" empty="No bookings in this period." rows={d.bookings.by_status.filter((s) => s.count > 0).map((s) => ({ label: s.label, value: s.count }))} /></Card>
+              <Card title="Popular destinations"><BarList caption="Destinations by bookings" empty="No destination data yet." rows={d.popular_destinations.map((p) => ({ label: p.name, value: p.bookings }))} /></Card>
+              <Card title="Popular packages"><BarList caption="Packages by bookings" empty="No package bookings yet." rows={d.popular_packages.map((p) => ({ label: p.name, value: p.bookings }))} /></Card>
+              <Card title="Departures in the next 30 days" className="sm:col-span-2">
+                {!d.upcoming_departures.length ? <p className="text-sm text-slate-500">No upcoming departures.</p> : (
+                  <ul className="divide-y divide-slate-100 text-sm">{d.upcoming_departures.map((u) => (
+                    <li key={u.reference} className="flex items-center justify-between gap-3 py-2"><Link to={`/admin/bookings/${u.reference}`} className="min-w-0 hover:underline"><span className="font-medium text-slate-900">{formatDate(u.travel_date)}</span> · {u.contact_name}{u.destination && ` · ${u.destination}`}</Link><StatusBadge status={u.status} label={u.status_label} /></li>
+                  ))}</ul>
+                )}
+              </Card>
+              <Card title="Payments collected">
+                <p className="text-2xl font-semibold tabular-nums text-slate-900 break-words">{d.payments.collected.map((c) => formatMoney(c.amount, c.currency)).join(' + ') || formatMoney(0, agency.default_currency)}</p>
+                <p className="mt-2 text-xs text-slate-500">Only server-verified payments count here. Online payment processing is not connected yet.</p>
+              </Card>
+            </div>
+          )}
+        </section>
+      ))}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {canEnquiries && <Stat label="New enquiries" value={counts.new ?? 0} icon={Inbox} to="/admin/enquiries" loading={enquiries.isPending} />}
         {can('customers.view') && <Stat label="Customers" value={customers.data?.meta.total} icon={UsersRound} to="/admin/customers" loading={customers.isPending} />}
         <Stat label="Active services" value={enabled.length} icon={Shapes} to="/admin/services" />

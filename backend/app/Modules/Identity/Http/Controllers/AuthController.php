@@ -8,6 +8,7 @@ use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Customers\Services\CustomerService;
 use App\Modules\Identity\Http\Requests\CustomerRegisterRequest;
 use App\Modules\Identity\Http\Requests\LoginRequest;
+use App\Modules\Identity\Services\EmailVerificationService;
 use App\Modules\Identity\Services\PasswordResetService;
 use App\Modules\Identity\Services\SessionPayload;
 use App\Modules\Tenancy\TenantContext;
@@ -56,10 +57,11 @@ class AuthController extends Controller
         return response()->json(['data' => $this->payload->for($user)]);
     }
 
-    public function register(CustomerRegisterRequest $request, CustomerService $customers): JsonResponse
+    public function register(CustomerRegisterRequest $request, CustomerService $customers, EmailVerificationService $verification): JsonResponse
     {
         $agency = $this->context->require();
         $user = $customers->registerPortalAccount($agency, $request->validated());
+        $verification->send($user, $agency);
 
         Auth::guard('web')->login($user);
         if ($request->hasSession()) {
@@ -67,6 +69,22 @@ class AuthController extends Controller
         }
 
         return response()->json(['data' => $this->payload->for($user)], 201);
+    }
+
+    public function verifyEmail(Request $request, EmailVerificationService $verification): JsonResponse
+    {
+        $data = $request->validate(['token' => ['required', 'string', 'max:200']]);
+        $user = $verification->verify($data['token'], $this->context->require())
+            ?? throw new ApiException('This confirmation link is invalid or has expired. Sign in and request a new one.', 'invalid_verification_token');
+
+        return response()->json(['message' => 'E-mail address confirmed.', 'data' => ['email' => $user->email]]);
+    }
+
+    public function resendVerification(Request $request, EmailVerificationService $verification): JsonResponse
+    {
+        $verification->send($request->user(), $this->context->require());
+
+        return response()->json(['message' => 'If your address still needs confirming, a new link is on its way.']);
     }
 
     public function logout(Request $request): JsonResponse
@@ -102,7 +120,7 @@ class AuthController extends Controller
         return response()->json(['message' => 'If an account exists for that e-mail, a reset link has been sent.']);
     }
 
-    public function resetPassword(Request $request, PasswordResetService $passwords): JsonResponse
+    public function resetPassword(Request $request, PasswordResetService $passwords, CustomerService $customers): JsonResponse
     {
         $data = $request->validate([
             'uid' => ['required', 'integer'],
@@ -115,6 +133,10 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['token' => 'This reset link is invalid or has expired.']);
         }
         $this->audit->log('auth.password_reset', $user, agencyId: $user->agency_id, userId: $user->getKey());
+        if ($user->isCustomer() && $user->customerAgency) {
+            // The reset link proved the address: link any CRM record waiting for it.
+            $customers->linkVerifiedAccount($user->customerAgency, $user);
+        }
 
         return response()->json(['message' => 'Your password has been updated. You can now sign in.']);
     }

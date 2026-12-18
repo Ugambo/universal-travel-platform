@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, Outlet } from 'react-router'
-import { Building2, ClipboardList, Globe2, Inbox, LayoutDashboard, Palette, PenSquare, Settings, ShieldCheck, Shapes, Users, UsersRound } from 'lucide-react'
+import { Building2, ClipboardList, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Palette, PenSquare, Settings, ShieldCheck, Shapes, Users, UsersRound } from 'lucide-react'
 import { ConsoleBrand, ConsoleLayout, type NavGroup } from '../../components/layout/ConsoleLayout'
 import { Alert, Badge, FullPageMessage, Select, Spinner } from '../../components/ui'
 import { activeAgency, toApiError } from '../../lib/api'
@@ -43,8 +43,13 @@ export default function AdminLayout() {
   const groups: NavGroup[] = [
     { items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true }] },
     { label: 'Operations', items: [
+      ...(can('bookings.view') ? [{ to: '/admin/bookings', label: 'Bookings', icon: Luggage }] : []),
       ...(can('customers.view') || can('bookings.view') ? [{ to: '/admin/enquiries', label: 'Enquiries', icon: Inbox }] : []),
       ...(can('customers.view') ? [{ to: '/admin/customers', label: 'Customers', icon: UsersRound }] : []),
+    ] },
+    { label: 'Catalogue', items: [
+      ...(can('packages.manage') ? [{ to: '/admin/packages', label: 'Tour packages', icon: Package }] : []),
+      ...(can('destinations.manage') ? [{ to: '/admin/destinations', label: 'Destinations', icon: MapIcon }] : []),
     ] },
     { label: 'Website', items: [
       ...(can('appearance.manage') || can('settings.manage') ? [{ to: '/admin/website/branding', label: 'Appearance', icon: Palette }] : []),

@@ -53,6 +53,24 @@
     },
     {
       "name": "Platform admin"
+    },
+    {
+      "name": "Catalogue (public)"
+    },
+    {
+      "name": "Bookings (public)"
+    },
+    {
+      "name": "Dashboard"
+    },
+    {
+      "name": "Catalogue"
+    },
+    {
+      "name": "Bookings"
+    },
+    {
+      "name": "Quotations"
     }
   ],
   "paths": {
@@ -2706,6 +2724,1999 @@
             "$ref": "#/components/parameters/PerPage"
           }
         ]
+      }
+    },
+    "/auth/verify-email": {
+      "post": {
+        "operationId": "postAuthVerifyEmail",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Confirm a customer's e-mail with the signed link token (48 h). Links the account to an existing CRM record with that address.",
+        "description": "No authentication; requires an active agency resolved from the Host.\n\nRate limited (auth).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/verify-email/resend": {
+      "post": {
+        "operationId": "postAuthVerifyEmailResend",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Send a new e-mail confirmation link",
+        "description": "Authenticated customer of the agency resolved from the Host.\n\nRate limited (auth).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/destinations": {
+      "get": {
+        "operationId": "getDestinations",
+        "tags": [
+          "Catalogue (public)"
+        ],
+        "summary": "Published destinations (search, country, scope, featured) with counts of visible packages",
+        "description": "No authentication; requires an active agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": []
+      }
+    },
+    "/destinations/{slug}": {
+      "get": {
+        "operationId": "getDestinationsBySlug",
+        "tags": [
+          "Catalogue (public)"
+        ],
+        "summary": "Published destination with its visible packages",
+        "description": "No authentication; requires an active agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "URL slug"
+          }
+        ]
+      }
+    },
+    "/package-categories": {
+      "get": {
+        "operationId": "getPackageCategories",
+        "tags": [
+          "Catalogue (public)"
+        ],
+        "summary": "Active package categories",
+        "description": "No authentication; requires an active agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": []
+      }
+    },
+    "/packages": {
+      "get": {
+        "operationId": "getPackages",
+        "tags": [
+          "Catalogue (public)"
+        ],
+        "summary": "Published packages of enabled services. Filters: search, destination, category, service, travel_type, min_price, max_price, min_days, max_days, departure_from, departure_to, featured; sort featured|price|-price|duration|-duration|departure|newest",
+        "description": "No authentication; requires an active agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": []
+      }
+    },
+    "/packages/{slug}": {
+      "get": {
+        "operationId": "getPackagesBySlug",
+        "tags": [
+          "Catalogue (public)"
+        ],
+        "summary": "Published package with itinerary and pricing options",
+        "description": "No authentication; requires an active agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "URL slug"
+          }
+        ]
+      }
+    },
+    "/bookings": {
+      "post": {
+        "operationId": "postBookings",
+        "tags": [
+          "Bookings (public)"
+        ],
+        "summary": "Booking request in enquiry mode (package_slug or service_key). Returns a reference; never a confirmation. Never overwrites an existing customer record.",
+        "description": "No authentication; requires an active agency resolved from the Host.\n\nRate limited (public-forms).",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/bookings": {
+      "get": {
+        "operationId": "getCustomerBookings",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Own bookings (requires a confirmed e-mail)",
+        "description": "Authenticated customer of the agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/customer/bookings/{reference}": {
+      "get": {
+        "operationId": "getCustomerBookingsByReference",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Own booking with travellers (passports masked), sent quotations and status history",
+        "description": "Authenticated customer of the agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference (BK-\u2026), scoped to the agency"
+          }
+        ]
+      }
+    },
+    "/customer/bookings/{reference}/travellers": {
+      "put": {
+        "operationId": "putCustomerBookingsByReferenceTravellers",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Replace traveller details while the booking is open",
+        "description": "Authenticated customer of the agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference (BK-\u2026), scoped to the agency"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/bookings/{reference}/quotations/{quotation}/respond": {
+      "post": {
+        "operationId": "postCustomerBookingsByReferenceQuotationsByQuotationRespond",
+        "tags": [
+          "Customer portal"
+        ],
+        "summary": "Accept (\u2192 awaiting_payment) or decline (\u2192 enquiry) a sent quotation",
+        "description": "Authenticated customer of the agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference (BK-\u2026), scoped to the agency"
+          },
+          {
+            "name": "quotation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/dashboard": {
+      "get": {
+        "operationId": "getAgencyDashboard",
+        "tags": [
+          "Dashboard"
+        ],
+        "summary": "Live metrics for a range (today|yesterday|7d|30d|this_month|prev_month|this_year|custom with from/to)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `dashboard.view`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/media": {
+      "post": {
+        "operationId": "postAgencyMedia",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Upload a catalogue image (multipart: file); returns {id, url}",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage | destinations.manage | content.manage | appearance.manage`.\n\nRate limited (uploads).",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/destinations": {
+      "get": {
+        "operationId": "getAgencyDestinations",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Paginated destinations (search, status, sort)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `destinations.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          },
+          {
+            "$ref": "#/components/parameters/Search"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PerPage"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postAgencyDestinations",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Create destination",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `destinations.manage`.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/destinations/{destination}": {
+      "get": {
+        "operationId": "getAgencyDestinationsByDestination",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Destination",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `destinations.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "destination",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putAgencyDestinationsByDestination",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Update destination",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `destinations.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "destination",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgencyDestinationsByDestination",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Delete destination (packages are unlinked)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `destinations.manage`.",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "destination",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/destination-options": {
+      "get": {
+        "operationId": "getAgencyDestinationOptions",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Id/name list for pickers",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage | destinations.manage | bookings.create`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/package-categories": {
+      "get": {
+        "operationId": "getAgencyPackageCategories",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Package categories",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage | bookings.create`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postAgencyPackageCategories",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Create category",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage`.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/package-categories/{category}": {
+      "put": {
+        "operationId": "putAgencyPackageCategoriesByCategory",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Update category",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgencyPackageCategoriesByCategory",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Delete category",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage`.",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/packages": {
+      "get": {
+        "operationId": "getAgencyPackages",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Paginated packages (search, status, service, destination, sort)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage | bookings.create`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          },
+          {
+            "$ref": "#/components/parameters/Search"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PerPage"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postAgencyPackages",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Create package with itinerary and pricing options. Instant booking mode is refused without a provider.",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage`.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/packages/{package}": {
+      "get": {
+        "operationId": "getAgencyPackagesByPackage",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Package with itinerary and prices",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage | bookings.create`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "package",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putAgencyPackagesByPackage",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Update package (itinerary and prices replaced)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "package",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgencyPackagesByPackage",
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Soft-delete package",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `packages.manage`.",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "package",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/bookings": {
+      "get": {
+        "operationId": "getAgencyBookings",
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Paginated bookings (search, status, service_key, assigned_to=me|none|id, from, to, sort)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `bookings.view`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          },
+          {
+            "$ref": "#/components/parameters/Search"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PerPage"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postAgencyBookings",
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Create a booking for a customer (optionally as draft)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `bookings.create`.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/bookings/{booking}": {
+      "get": {
+        "operationId": "getAgencyBookingsByBooking",
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Booking with travellers, quotations, history and allowed transitions. Passports masked without customers.view_sensitive.",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `bookings.view`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference (BK-\u2026), scoped to the agency"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putAgencyBookingsByBooking",
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Update trip details (open statuses only), assignment and internal notes",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `bookings.update`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference (BK-\u2026), scoped to the agency"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgencyBookingsByBooking",
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Delete a draft or cancelled booking",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `bookings.cancel`.",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference (BK-\u2026), scoped to the agency"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/bookings/{booking}/status": {
+      "post": {
+        "operationId": "postAgencyBookingsByBookingStatus",
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Manual status transition. cancelled needs bookings.cancel and a note; confirmed needs bookings.confirm and is only possible from paid. Payment states are system-only.",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `bookings.update | bookings.cancel | bookings.confirm`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference (BK-\u2026), scoped to the agency"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/bookings/{booking}/travellers": {
+      "put": {
+        "operationId": "putAgencyBookingsByBookingTravellers",
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Replace traveller details (open statuses only; at most the party size)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `bookings.update`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference (BK-\u2026), scoped to the agency"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/bookings/{booking}/quotations": {
+      "post": {
+        "operationId": "postAgencyBookingsByBookingQuotations",
+        "tags": [
+          "Quotations"
+        ],
+        "summary": "Create a draft quotation (next version)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `quotations.manage`.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "booking",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Booking reference (BK-\u2026), scoped to the agency"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/quotations/{quotation}": {
+      "put": {
+        "operationId": "putAgencyQuotationsByQuotation",
+        "tags": [
+          "Quotations"
+        ],
+        "summary": "Update a draft quotation",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `quotations.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "quotation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgencyQuotationsByQuotation",
+        "tags": [
+          "Quotations"
+        ],
+        "summary": "Delete a draft quotation",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `quotations.manage`.",
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "quotation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/quotations/{quotation}/send": {
+      "post": {
+        "operationId": "postAgencyQuotationsByQuotationSend",
+        "tags": [
+          "Quotations"
+        ],
+        "summary": "Send to the customer; earlier sent versions are superseded",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `quotations.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "quotation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/quotations/{quotation}/respond": {
+      "post": {
+        "operationId": "postAgencyQuotationsByQuotationRespond",
+        "tags": [
+          "Quotations"
+        ],
+        "summary": "Record the customer's answer received outside the portal (note required)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `quotations.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "quotation",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
       }
     }
   },

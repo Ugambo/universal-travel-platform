@@ -41,7 +41,9 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // Relative by default so media is served from whichever domain shows it
+            // (each agency's own domain), never from the central platform host.
+            'url' => rtrim((string) env('PUBLIC_MEDIA_URL', '/storage'), '/'),
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

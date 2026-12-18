@@ -4,6 +4,7 @@ import { Mail, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react'
 import { cx } from '../../components/ui'
 import { useAgencySite } from '../site/SiteProvider'
 import { useSession } from '../auth/session'
+import { useHasPackages } from './catalogue'
 
 export function whatsappLink(number: string, text?: string) {
   const digits = number.replace(/[^0-9]/g, '')
@@ -15,8 +16,10 @@ export function PublicLayout() {
   const { agency, settings } = site
   const { data: session } = useSession()
   const [open, setOpen] = useState(false)
+  const hasPackages = useHasPackages()
   const nav = [
     { to: '/', label: 'Home', end: true },
+    ...(hasPackages ? [{ to: '/packages', label: 'Packages' }, { to: '/destinations', label: 'Destinations' }] : []),
     { to: '/services', label: 'Services' },
     ...(settings.website.about_summary ? [{ to: '/about', label: 'About' }] : []),
     { to: '/contact', label: 'Contact' },

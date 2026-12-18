@@ -43,7 +43,14 @@ class CustomerPortalController extends Controller
 
     private function own(Request $request): Customer
     {
-        return Customer::query()->where('user_id', $request->user()->getKey())->first()
-            ?? throw ApiException::notFound('Customer profile not found.');
+        $user = $request->user();
+        $customer = Customer::query()->where('user_id', $user->getKey())->first();
+        if ($customer) {
+            return $customer;
+        }
+        if ($user->email_verified_at === null && Customer::withTrashed()->where('email', strtolower($user->email))->exists()) {
+            throw ApiException::forbidden('Confirm your e-mail address to open your customer record.', 'email_verification_required');
+        }
+        throw ApiException::notFound('Customer profile not found.');
     }
 }

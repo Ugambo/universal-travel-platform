@@ -7,6 +7,7 @@ import { Alert, Button, Card, Checkbox, Field, Input, Spinner, useToast } from '
 import { get, send, toApiError } from '../../lib/api'
 import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
 import type { Customer } from '../../lib/types'
+import { needsVerification, VerifyNotice } from './VerifyNotice'
 
 const optional = z.string().optional()
 const schema = z.object({
@@ -37,7 +38,7 @@ export default function ProfilePage() {
   }, [query.data, reset])
 
   if (query.isPending) return <Spinner />
-  if (query.isError) return <Alert>{toApiError(query.error).message}</Alert>
+  if (query.isError) return needsVerification(query.error) ? <VerifyNotice error={toApiError(query.error)} /> : <Alert>{toApiError(query.error).message}</Alert>
 
   const onSubmit = handleSubmit(async (v) => {
     try {

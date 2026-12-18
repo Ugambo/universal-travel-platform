@@ -47,6 +47,18 @@ class AgencyServiceManager
         return $out;
     }
 
+    /** Enabled by the agency AND allowed by its current plan. */
+    public function isEnabled(Agency $agency, string $serviceKey): bool
+    {
+        foreach ($this->list($agency, true) as $service) {
+            if ($service['key'] === $serviceKey) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @param array{enabled?: bool, booking_mode?: string, display_name?: ?string} $data */
     public function update(Agency $agency, string $serviceKey, array $data): AgencyModule
     {

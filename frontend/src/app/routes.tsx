@@ -12,6 +12,14 @@ const ServiceDetailPage = lazy(() => import('../features/public/ServiceDetailPag
 const AboutPage = lazy(() => import('../features/public/AboutPage'))
 const ContactPage = lazy(() => import('../features/public/ContactPage'))
 const UnavailablePage = lazy(() => import('../features/public/UnavailablePage'))
+const PackagesPage = lazy(() => import('../features/public/PackagesPage'))
+const PackageDetailPage = lazy(() => import('../features/public/PackageDetailPage'))
+const DestinationsPage = lazy(() => import('../features/public/DestinationsPage'))
+const DestinationDetailPage = lazy(() => import('../features/public/DestinationDetailPage'))
+const BookPage = lazy(() => import('../features/public/BookPage'))
+const VerifyEmailPage = lazy(() => import('../features/auth/VerifyEmailPage'))
+const AccountBookingsPage = lazy(() => import('../features/account/BookingsPage'))
+const AccountBookingDetailPage = lazy(() => import('../features/account/BookingDetailPage'))
 
 const LoginPage = lazy(() => import('../features/auth/LoginPage'))
 const RegisterPage = lazy(() => import('../features/auth/RegisterPage'))
@@ -44,6 +52,12 @@ const StaffPage = lazy(() => import('../features/admin/StaffPage'))
 const RolesPage = lazy(() => import('../features/admin/RolesPage'))
 const AgencySettingsPage = lazy(() => import('../features/admin/AgencySettingsPage'))
 const AuditLogPage = lazy(() => import('../features/admin/AuditLogPage'))
+const AdminBookingsPage = lazy(() => import('../features/admin/BookingsPage'))
+const AdminBookingDetailPage = lazy(() => import('../features/admin/BookingDetailPage'))
+const AdminPackagesPage = lazy(() => import('../features/admin/PackagesPage'))
+const PackageEditorPage = lazy(() => import('../features/admin/PackageEditorPage'))
+const PackageCategoriesPage = lazy(() => import('../features/admin/PackageCategoriesPage'))
+const AdminDestinationsPage = lazy(() => import('../features/admin/DestinationsPage'))
 
 const page = (node: ReactNode) => <Suspense fallback={<FullPageMessage><Spinner /></FullPageMessage>}>{node}</Suspense>
 
@@ -59,6 +73,13 @@ const adminRoutes: RouteObject = {
   element: <RequireAuth type="staff">{page(<AdminLayout />)}</RequireAuth>,
   children: [
     { index: true, element: page(<DashboardPage />) },
+    { path: 'bookings', element: page(<AdminBookingsPage />) },
+    { path: 'bookings/:reference', element: page(<AdminBookingDetailPage />) },
+    { path: 'packages', element: page(<AdminPackagesPage />) },
+    { path: 'packages/new', element: page(<PackageEditorPage />) },
+    { path: 'packages/:id', element: page(<PackageEditorPage />) },
+    { path: 'package-categories', element: page(<PackageCategoriesPage />) },
+    { path: 'destinations', element: page(<AdminDestinationsPage />) },
     { path: 'enquiries', element: page(<EnquiriesPage />) },
     { path: 'customers', element: page(<CustomersPage />) },
     { path: 'website/branding', element: page(<BrandingPage />) },
@@ -109,13 +130,21 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
         { path: 'services/:key', element: page(<ServiceDetailPage />) },
         { path: 'about', element: page(<AboutPage />) },
         { path: 'contact', element: page(<ContactPage />) },
+        { path: 'packages', element: page(<PackagesPage />) },
+        { path: 'packages/:slug', element: page(<PackageDetailPage />) },
+        { path: 'destinations', element: page(<DestinationsPage />) },
+        { path: 'destinations/:slug', element: page(<DestinationDetailPage />) },
+        { path: 'book', element: page(<BookPage />) },
         ...authRoutes,
         { path: 'register', element: page(<RegisterPage />) },
+        { path: 'verify-email', element: page(<VerifyEmailPage />) },
         {
           path: 'account',
           element: <RequireAuth type="customer">{page(<AccountLayout />)}</RequireAuth>,
           children: [
-            { index: true, element: <Navigate to="profile" replace /> },
+            { index: true, element: <Navigate to="bookings" replace /> },
+            { path: 'bookings', element: page(<AccountBookingsPage />) },
+            { path: 'bookings/:reference', element: page(<AccountBookingDetailPage />) },
             { path: 'profile', element: page(<AccountProfilePage />) },
             { path: 'security', element: page(<AccountSecurityPage />) },
           ],

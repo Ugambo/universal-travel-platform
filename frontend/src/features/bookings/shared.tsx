@@ -1,0 +1,161 @@
+import { useState } from 'react'
+import { useFieldArray, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { Plus, Trash2 } from 'lucide-react'
+import { Alert, Badge, Button, Field, Input, Select } from '../../components/ui'
+import { send } from '../../lib/api'
+import { applyServerErrors } from '../../lib/forms'
+import { bookingTone, formatDate, formatDateTime, formatMoney, humanize } from '../../lib/format'
+import type { Booking, BookingHistoryEntry, BookingTraveller, Quotation } from '../../lib/types'
+
+export function StatusBadge({ status, label }: { status: string; label?: string }) {
+  return <Badge tone={bookingTone(status)}>{label ?? humanize(status)}</Badge>
+}
+
+export function travellerSummary(b: Pick<Booking, 'adults' | 'children' | 'infants'>): string {
+  return [`${b.adults} adult${b.adults === 1 ? '' : 's'}`, b.children ? `${b.children} child${b.children === 1 ? '' : 'ren'}` : null, b.infants ? `${b.infants} infant${b.infants === 1 ? '' : 's'}` : null].filter(Boolean).join(', ')
+}
+
+export function QuotationView({ q }: { q: Quotation }) {
+  return (
+    <div>
+      <table className="w-full text-sm">
+        <caption className="sr-only">Quotation {q.reference}</caption>
+        <thead><tr className="text-left text-slate-500"><th className="py-2 font-medium">Item</th><th className="py-2 text-right font-medium">Qty</th><th className="py-2 text-right font-medium">Unit</th><th className="py-2 text-right font-medium">Amount</th></tr></thead>
+        <tbody className="divide-y divide-slate-100">
+          {q.items.map((i, n) => (
+            <tr key={i.id ?? n}><td className="py-2 text-slate-800">{i.description}</td><td className="py-2 text-right">{i.quantity}</td><td className="py-2 text-right">{formatMoney(i.unit_price, q.currency)}</td><td className="py-2 text-right">{formatMoney(i.amount ?? null, q.currency)}</td></tr>
+          ))}
+        </tbody>
+        <tfoot className="text-slate-600">
+          <tr><td colSpan={3} className="pt-3 text-right">Subtotal</td><td className="pt-3 text-right">{formatMoney(q.subtotal, q.currency)}</td></tr>
+          {Number(q.taxes) > 0 && <tr><td colSpan={3} className="text-right">Taxes</td><td className="text-right">{formatMoney(q.taxes, q.currency)}</td></tr>}
+          {Number(q.fees) > 0 && <tr><td colSpan={3} className="text-right">Fees</td><td className="text-right">{formatMoney(q.fees, q.currency)}</td></tr>}
+          {Number(q.discount) > 0 && <tr><td colSpan={3} className="text-right">Discount</td><td className="text-right">−{formatMoney(q.discount, q.currency)}</td></tr>}
+          <tr className="text-base font-semibold text-slate-900"><td colSpan={3} className="pt-2 text-right">Total</td><td className="pt-2 text-right">{formatMoney(q.total, q.currency)}</td></tr>
+        </tfoot>
+      </table>
+      {q.valid_until && <p className="mt-3 text-sm text-slate-500">Valid until {formatDate(q.valid_until)}{q.is_expired && ' (expired)'}</p>}
+      {q.notes && <p className="mt-3 whitespace-pre-line text-sm text-slate-700">{q.notes}</p>}
+      {q.terms && <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium text-slate-700">Terms</summary><p className="mt-2 whitespace-pre-line text-slate-600">{q.terms}</p></details>}
+      {q.response_note && <p className="mt-3 text-sm text-slate-600">Response note: {q.response_note}</p>}
+    </div>
+  )
+}
+
+export function HistoryList({ items, statusLabels }: { items: BookingHistoryEntry[]; statusLabels?: Record<string, string> }) {
+  return (
+    <ol className="space-y-4">
+      {[...items].reverse().map((h, i) => (
+        <li key={i} className="flex gap-3 text-sm">
+          <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" aria-hidden />
+          <div>
+            <p className="font-medium text-slate-900">{statusLabels?.[h.to_status] ?? humanize(h.to_status)}</p>
+            <p className="text-xs text-slate-500">{formatDateTime(h.created_at)}{h.actor ? ` · ${h.actor}` : h.actor_type ? ` · ${h.actor_type}` : ''}</p>
+            {h.note && <p className="mt-1 text-slate-600">{h.note}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+const iso2 = z.string().regex(/^([A-Za-z]{2})?$/, '2 letters').optional()
+const travellerSchema = z.object({
+  travellers: z.array(z.object({
+    id: z.number().optional(),
+    traveller_type: z.enum(['adult', 'child', 'infant']),
+    title: z.string().optional(),
+    first_name: z.string().trim().min(1, 'Required').max(100),
+    last_name: z.string().trim().min(1, 'Required').max(100),
+    date_of_birth: z.string().optional(),
+    gender: z.string().optional(),
+    nationality: iso2,
+    passport_number: z.string().regex(/^[A-Za-z0-9]*$/, 'Letters and numbers only').max(30).optional(),
+    passport_expiry: z.string().optional(),
+    masked: z.string().optional(),
+  })),
+})
+type TravellerValues = z.infer<typeof travellerSchema>
+
+/**
+ * Traveller list editor. A stored passport number is shown masked as a
+ * placeholder; leaving the field empty keeps it (the key is not sent).
+ */
+export function TravellersEditor({ booking, endpoint, showFullPassport, onSaved, onCancel }: {
+  booking: Booking; endpoint: string; showFullPassport: boolean; onSaved: (b: Booking) => void; onCancel: () => void
+}) {
+  const [formError, setFormError] = useState<string | null>(null)
+  const max = booking.adults + booking.children + booking.infants
+  const initial = (booking.travellers ?? []).map((t) => ({
+    id: t.id, traveller_type: t.traveller_type, title: t.title ?? '', first_name: t.first_name, last_name: t.last_name,
+    date_of_birth: t.date_of_birth ?? '', gender: t.gender ?? '', nationality: t.nationality ?? '',
+    passport_number: showFullPassport ? t.passport_number ?? '' : '', passport_expiry: t.passport_expiry ?? '', masked: showFullPassport ? '' : t.passport_number ?? '',
+  }))
+  const { register, control, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<TravellerValues>({
+    resolver: zodResolver(travellerSchema),
+    defaultValues: { travellers: initial.length ? initial : [{ traveller_type: 'adult', first_name: '', last_name: '' }] },
+  })
+  const { fields, append, remove } = useFieldArray({ control, name: 'travellers' })
+
+  const onSubmit = handleSubmit(async (v) => {
+    setFormError(null)
+    const travellers = v.travellers.map(({ masked, passport_number, ...t }) => {
+      const row: Record<string, unknown> = Object.fromEntries(Object.entries(t).map(([k, val]) => [k, val === '' ? null : val]))
+      if (passport_number || showFullPassport || !masked) row.passport_number = passport_number || null
+      return row
+    })
+    try {
+      onSaved(await send<Booking>('put', endpoint, { travellers }))
+    } catch (e) {
+      const err = applyServerErrors(e, setError as never)
+      setFormError(err.message)
+    }
+  })
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
+      {formError && <Alert>{formError}</Alert>}
+      {fields.map((f, i) => {
+        const e = errors.travellers?.[i]
+        return (
+          <fieldset key={f.id} className="rounded-xl border border-slate-200 p-4">
+            <legend className="px-1 text-sm font-semibold text-slate-700">Traveller {i + 1}{i === 0 && ' (lead)'}</legend>
+            <div className="grid gap-3 sm:grid-cols-4">
+              <Field label="Type">{(p) => <Select {...p} {...register(`travellers.${i}.traveller_type`)}><option value="adult">Adult</option><option value="child">Child</option><option value="infant">Infant</option></Select>}</Field>
+              <Field label="Title">{(p) => <Select {...p} {...register(`travellers.${i}.title`)}><option value="">—</option>{['Mr', 'Mrs', 'Ms', 'Miss', 'Mstr', 'Dr', 'Prof', 'Alhaji', 'Hajia'].map((t) => <option key={t}>{t}</option>)}</Select>}</Field>
+              <Field label="First name" error={e?.first_name?.message} required>{(p) => <Input {...p} {...register(`travellers.${i}.first_name`)} />}</Field>
+              <Field label="Last name" error={e?.last_name?.message} required>{(p) => <Input {...p} {...register(`travellers.${i}.last_name`)} />}</Field>
+              <Field label="Date of birth">{(p) => <Input {...p} type="date" {...register(`travellers.${i}.date_of_birth`)} />}</Field>
+              <Field label="Gender">{(p) => <Select {...p} {...register(`travellers.${i}.gender`)}><option value="">—</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option><option value="unspecified">Prefer not to say</option></Select>}</Field>
+              <Field label="Nationality" error={e?.nationality?.message} hint="2-letter code">{(p) => <Input {...p} maxLength={2} {...register(`travellers.${i}.nationality`)} />}</Field>
+              <Field label="Passport number" error={e?.passport_number?.message} hint={fields[i].masked ? 'Leave empty to keep the saved number' : undefined}>{(p) => <Input {...p} autoComplete="off" placeholder={fields[i].masked || ''} {...register(`travellers.${i}.passport_number`)} />}</Field>
+              <Field label="Passport expiry">{(p) => <Input {...p} type="date" {...register(`travellers.${i}.passport_expiry`)} />}</Field>
+            </div>
+            {fields.length > 1 && <div className="mt-3 text-right"><Button size="sm" variant="ghost" onClick={() => remove(i)} icon={<Trash2 className="size-4 text-red-600" />}>Remove</Button></div>}
+          </fieldset>
+        )
+      })}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button variant="secondary" disabled={fields.length >= max} onClick={() => append({ traveller_type: 'adult', first_name: '', last_name: '' })} icon={<Plus className="size-4" />}>Add traveller</Button>
+        <div className="flex gap-2"><Button variant="secondary" onClick={onCancel}>Cancel</Button><Button type="submit" loading={isSubmitting}>Save travellers</Button></div>
+      </div>
+      <p className="text-xs text-slate-500">Up to {max} traveller{max === 1 ? '' : 's'} for this booking. Passport numbers are encrypted when stored.</p>
+    </form>
+  )
+}
+
+export function TravellersTable({ travellers }: { travellers: BookingTraveller[] }) {
+  if (!travellers.length) return <p className="text-sm text-slate-500">No traveller details yet.</p>
+  return (
+    <ul className="divide-y divide-slate-100 text-sm">
+      {travellers.map((t) => (
+        <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <span className="font-medium text-slate-900">{[t.title, t.first_name, t.last_name].filter(Boolean).join(' ')} {t.is_lead && <Badge tone="blue">lead</Badge>}</span>
+          <span className="text-slate-500">{humanize(t.traveller_type)}{t.date_of_birth && ` · born ${formatDate(t.date_of_birth)}`}{t.passport_number && ` · passport ${t.passport_number}`}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}

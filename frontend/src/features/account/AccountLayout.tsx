@@ -1,11 +1,12 @@
 import { NavLink, Outlet } from 'react-router'
-import { KeyRound, UserRound } from 'lucide-react'
+import { KeyRound, Luggage, UserRound } from 'lucide-react'
 import { cx } from '../../components/ui'
 import { useSession } from '../auth/session'
 
 export default function AccountLayout() {
   const { data: session } = useSession()
   const items = [
+    { to: '/account/bookings', label: 'Bookings', icon: Luggage },
     { to: '/account/profile', label: 'Profile', icon: UserRound },
     { to: '/account/security', label: 'Password', icon: KeyRound },
   ]

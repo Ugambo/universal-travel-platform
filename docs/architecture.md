@@ -29,6 +29,8 @@ Code is grouped by business module under `backend/app/Modules`:
 | `Media` | Validated uploads with per-agency storage prefixes |
 | `Audit` | Append-only audit log |
 | `Website` | Site bootstrap payload for the SPA |
+| `Catalogue` | Destinations, package categories, packages, itineraries, pricing options, public catalogue |
+| `Bookings` | Bookings, travellers, status history, quotations, notifications, dashboard metrics |
 
 Each module holds its own `Models`, `Services`, `Http/Controllers`, `Http/Requests` and `Http/Resources`.
 Controllers stay thin: validation is in requests, business rules in services, authorisation in
@@ -70,7 +72,9 @@ Branding is applied through CSS custom properties (`--brand-primary`, `--brand-s
 `agencies`, `agency_domains`, `agency_settings`, `agency_modules`, `subscription_plans`,
 `agency_subscriptions`, `platform_settings`, `users`, `roles`, `permissions`, `role_permissions`,
 `agency_user` (memberships), `user_password_resets`, `sessions`, `media`, `audit_logs`, `customers`,
-`travellers`, `contact_enquiries`, plus Laravel's `cache`, `jobs` and `personal_access_tokens` tables.
+`travellers`, `contact_enquiries`, `destinations`, `package_categories`, `tour_packages`,
+`package_itinerary_days`, `package_prices`, `bookings`, `booking_travellers`,
+`booking_status_history`, `quotations`, `quotation_items`, plus Laravel's `cache`, `jobs` and `personal_access_tokens` tables.
 
 All tenant-owned tables carry `agency_id` with an index. Child tables reference their parent through
 a composite foreign key `(agency_id, parent_id)`, so the database itself rejects cross-agency links.

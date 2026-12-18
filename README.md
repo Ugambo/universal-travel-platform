@@ -9,9 +9,11 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 - **Ops:** Docker Compose (nginx + PHP-FPM + queue worker + scheduler + MySQL)
 
 > **Status:** Phases 1–2 (foundation, multi-tenant core) are complete, plus authentication, RBAC,
-> agency configuration, branding, public agency website, contact enquiries, customer records and
-> the platform console. Bookings, payments, packages, PDFs and the flight/hotel/visa modules are
-> **not built yet**. See [docs/roadmap.md](docs/roadmap.md). No external integration is simulated.
+> agency configuration, branding, public agency website, contact enquiries, customer records, the
+> platform console, the **package catalogue** and the **enquiry-mode booking workflow** (request →
+> quotation → customer acceptance). **Payments are not built**, so an accepted booking stops at
+> *awaiting payment* and cannot be paid or confirmed yet. PDFs and the flight/hotel/visa provider
+> modules are not built. See [docs/roadmap.md](docs/roadmap.md). No external integration is simulated.
 
 ## What works today
 
@@ -23,7 +25,9 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 | Agencies | Self-registration (pending verification), platform verification/suspension, plans with server-enforced limits |
 | Website | Per-agency branding (logo, colours, font), content, SEO, services; public site with contact form |
 | Domains | Platform subdomains + custom domains verified via DNS TXT record |
-| CRM | Customer records (traveller table ready, no UI yet); passport fields encrypted at rest and masked without permission |
+| CRM | Customer records; passport fields encrypted at rest and masked without permission |
+| Catalogue | Destinations, package categories, tour/holiday packages with itinerary builder, pricing options and galleries; public listing with filters |
+| Bookings | Website/staff booking requests with unique references, controlled status transitions and history, travellers, versioned quotations, customer accept/decline in the portal, e-mail notifications, live dashboard metrics |
 | Enquiries | Website enquiries → agency inbox with status, assignee and internal notes |
 | Audit | Append-only audit log with sensitive-value redaction |
 | Installer | `php artisan platform:install` (prompted password) or a token-protected web installer that disables itself |
@@ -67,8 +71,8 @@ and `php artisan platform:initial-agency --owner-name="…" --owner-email=…`.
 ## Tests
 
 ```bash
-cd backend && php artisan test        # 65 tests, MySQL database utp_testing
-cd frontend && npm test               # 21 tests (Vitest + Testing Library)
+cd backend && php artisan test        # 93 tests, MySQL database utp_testing
+cd frontend && npm test               # 28 tests (Vitest + Testing Library)
 cd frontend && npm run typecheck && npm run lint && npm run build
 ```
 
