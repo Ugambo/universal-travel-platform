@@ -4,7 +4,9 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use App\Modules\Identity\Notifications\ResetPassword;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -21,6 +23,28 @@ class AuthenticationTest extends TestCase
             ->assertJsonPath('data.platform_permissions', []);
 
         $this->getJson('/api/v1/auth/me')->assertOk()->assertJsonPath('data.user.email', 'owner@alpha-travel.test');
+    }
+
+    public function test_every_agency_host_is_a_first_party_spa_origin_for_itself_only(): void
+    {
+        $agency = $this->createAgency('alpha-travel');
+        $host = $this->hostOf($agency);
+        $request = fn (string $referer) => Request::create("http://{$host}/api/v1/auth/me", server: ['HTTP_HOST' => $host, 'HTTP_REFERER' => $referer]);
+
+        $this->assertTrue(EnsureFrontendRequestsAreStateful::fromFrontend($request("http://{$host}/admin")));
+        $this->assertFalse(EnsureFrontendRequestsAreStateful::fromFrontend($request('http://attacker.example/admin')));
+        $this->assertFalse(EnsureFrontendRequestsAreStateful::fromFrontend($request("http://{$host}.attacker.example/")));
+    }
+
+    public function test_spa_login_on_an_agency_host_issues_a_session_cookie(): void
+    {
+        $agency = $this->createAgency('alpha-travel');
+        $host = $this->hostOf($agency);
+
+        $this->withHeaders(['Referer' => "http://{$host}/login"])
+            ->postJson($this->onAgency($agency, 'auth/login'), ['email' => 'owner@alpha-travel.test', 'password' => self::PASSWORD, 'portal' => 'staff'])
+            ->assertOk()
+            ->assertCookie(config('session.cookie'));
     }
 
     public function test_login_rejects_bad_credentials_without_revealing_which_part_is_wrong(): void

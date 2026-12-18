@@ -1,0 +1,77 @@
+import { useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Alert, Button, Card, Checkbox, Field, Input, Spinner, useToast } from '../../components/ui'
+import { get, send, toApiError } from '../../lib/api'
+import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
+import type { Customer } from '../../lib/types'
+
+const optional = z.string().optional()
+const schema = z.object({
+  first_name: z.string().trim().min(1, 'Required').max(100),
+  last_name: z.string().trim().min(1, 'Required').max(100),
+  phone: optional,
+  city: optional,
+  country_code: z.string().regex(/^([A-Za-z]{2})?$/, 'Use a 2-letter country code').optional(),
+  nationality: z.string().regex(/^([A-Za-z]{2})?$/, 'Use a 2-letter country code').optional(),
+  date_of_birth: optional,
+  passport_number: z.string().regex(/^[A-Za-z0-9]*$/, 'Letters and numbers only').max(30).optional(),
+  passport_expiry: optional,
+  marketing_opt_in: z.boolean().optional(),
+})
+type Values = z.infer<typeof schema>
+
+export default function ProfilePage() {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const query = useQuery({ queryKey: ['customer-profile'], queryFn: () => get<Customer>('/customer/profile') })
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting, isDirty } } = useForm<Values>({ resolver: zodResolver(schema) })
+
+  useEffect(() => {
+    if (query.data) {
+      const c = query.data
+      reset({ first_name: c.first_name, last_name: c.last_name, phone: c.phone ?? '', city: c.city ?? '', country_code: c.country_code ?? '', nationality: c.nationality ?? '', date_of_birth: c.date_of_birth ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '', marketing_opt_in: c.marketing_opt_in })
+    }
+  }, [query.data, reset])
+
+  if (query.isPending) return <Spinner />
+  if (query.isError) return <Alert>{toApiError(query.error).message}</Alert>
+
+  const onSubmit = handleSubmit(async (v) => {
+    try {
+      const updated = await send<Customer>('put', '/customer/profile', nullifyEmpty(v))
+      qc.setQueryData(['customer-profile'], updated)
+      toast.success('Profile saved')
+    } catch (e) {
+      toast.error(applyServerErrors(e, setError).message)
+    }
+  })
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="space-y-6">
+      <Card title="Personal details">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="First name" error={errors.first_name?.message} required>{(p) => <Input {...p} {...register('first_name')} />}</Field>
+          <Field label="Last name" error={errors.last_name?.message} required>{(p) => <Input {...p} {...register('last_name')} />}</Field>
+          <Field label="E-mail" hint="Contact the agency to change your e-mail.">{(p) => <Input {...p} value={query.data.email ?? ''} disabled />}</Field>
+          <Field label="Phone" error={errors.phone?.message}>{(p) => <Input {...p} type="tel" {...register('phone')} />}</Field>
+          <Field label="City" error={errors.city?.message}>{(p) => <Input {...p} {...register('city')} />}</Field>
+          <Field label="Country (ISO code)" error={errors.country_code?.message}>{(p) => <Input {...p} maxLength={2} {...register('country_code')} />}</Field>
+          <Field label="Date of birth" error={errors.date_of_birth?.message}>{(p) => <Input {...p} type="date" {...register('date_of_birth')} />}</Field>
+        </div>
+      </Card>
+      <Card title="Travel document">
+        <p className="mb-4 text-sm text-slate-500">Stored encrypted and only visible to you and authorised agency staff.</p>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Nationality (ISO code)" error={errors.nationality?.message}>{(p) => <Input {...p} maxLength={2} {...register('nationality')} />}</Field>
+          <Field label="Passport number" error={errors.passport_number?.message}>{(p) => <Input {...p} autoComplete="off" {...register('passport_number')} />}</Field>
+          <Field label="Passport expiry" error={errors.passport_expiry?.message}>{(p) => <Input {...p} type="date" {...register('passport_expiry')} />}</Field>
+        </div>
+      </Card>
+      <Card><Checkbox label="Send me travel offers and news" {...register('marketing_opt_in')} /></Card>
+      <Button type="submit" loading={isSubmitting} disabled={!isDirty}>Save changes</Button>
+    </form>
+  )
+}

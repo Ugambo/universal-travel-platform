@@ -54,7 +54,7 @@ class TenantIsolationTest extends TestCase
             ->assertJsonPath('data.0.id', $this->customerA->id);
 
         // Same result when the tenant comes from the agency's own domain.
-        $this->actingAs($this->ownerOf($this->b))->getJson($this->onAgency($this->b, 'agency/customers'))
+        $this->flushHeaders()->actingAs($this->ownerOf($this->b))->getJson($this->onAgency($this->b, 'agency/customers'))
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $this->customerB->id);
@@ -92,6 +92,12 @@ class TenantIsolationTest extends TestCase
         // The header cannot override a domain-resolved tenant.
         $this->actingAs($this->ownerOf($this->a))->withHeader('X-Agency-Id', $this->a->uuid)
             ->getJson($this->onAgency($this->b, 'agency/customers'))->assertForbidden();
+
+        // On its own domain, a header naming any other agency is refused, not ignored.
+        $this->actingAs($this->ownerOf($this->a))->withHeader('X-Agency-Id', $this->b->uuid)
+            ->getJson($this->onAgency($this->a, 'agency/customers'))->assertForbidden()->assertJsonPath('code', 'not_a_member');
+        $this->actingAs($this->ownerOf($this->a))->withHeader('X-Agency-Id', $this->a->uuid)
+            ->getJson($this->onAgency($this->a, 'agency/customers'))->assertOk();
     }
 
     public function test_search_filters_cannot_reach_other_agencies(): void

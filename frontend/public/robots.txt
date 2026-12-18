@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /platform
+Disallow: /account
+Disallow: /setup

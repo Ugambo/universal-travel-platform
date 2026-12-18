@@ -98,6 +98,7 @@ class RolesAndPlanLimitsTest extends TestCase
         $this->asStaffOf($owner, $agency)->putJson('/api/v1/agency/services/flights', ['enabled' => true])->assertForbidden()->assertJsonPath('code', 'plan_limit_service');
         $this->asStaffOf($owner, $agency)->putJson('/api/v1/agency/services/visa_assistance', ['enabled' => true])->assertOk();
         $this->asStaffOf($owner, $agency)->putJson('/api/v1/agency/services/visa_assistance', ['booking_mode' => 'instant'])->assertUnprocessable()->assertJsonPath('code', 'instant_not_supported');
+        $this->asStaffOf($owner, $agency)->putJson('/api/v1/agency/services/tour_packages', ['booking_mode' => 'instant'])->assertUnprocessable()->assertJsonPath('code', 'instant_requires_integration');
         $this->asStaffOf($owner, $agency)->putJson('/api/v1/agency/services/teleportation', ['enabled' => true])->assertNotFound();
 
         $this->asStaffOf($owner, $agency)->postJson('/api/v1/agency/domains', ['domain' => 'www.alpha.com'])->assertForbidden()->assertJsonPath('code', 'plan_limit_custom_domain');

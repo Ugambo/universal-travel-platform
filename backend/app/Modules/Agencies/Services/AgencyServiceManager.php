@@ -56,8 +56,13 @@ class AgencyServiceManager
         if (($data['enabled'] ?? false) === true) {
             $this->subscriptions->assertServiceAllowed($agency, $serviceKey);
         }
-        if (($data['booking_mode'] ?? null) === AgencyModule::MODE_INSTANT && ! ServiceCatalog::all()[$serviceKey]['instant_capable']) {
-            throw new ApiException('This service only supports enquiry-based booking.', 'instant_not_supported');
+        if (($data['booking_mode'] ?? null) === AgencyModule::MODE_INSTANT) {
+            if (! ServiceCatalog::all()[$serviceKey]['instant_capable']) {
+                throw new ApiException('This service only supports enquiry-based booking.', 'instant_not_supported');
+            }
+            // Instant booking needs a connected inventory provider + payment gateway (Phases 8–9).
+            // Until one exists, never let the website advertise bookings that cannot be fulfilled.
+            throw new ApiException('Instant booking becomes available once an inventory provider and a payment gateway are connected for this service.', 'instant_requires_integration');
         }
 
         return $this->context->runAs($agency, function () use ($serviceKey, $data) {

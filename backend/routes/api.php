@@ -7,6 +7,7 @@ use App\Modules\Agencies\Http\Controllers\AgencySignupController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Customers\Http\Controllers\CustomerController;
 use App\Modules\Customers\Http\Controllers\CustomerPortalController;
+use App\Modules\Enquiries\Http\Controllers\EnquiryController;
 use App\Modules\Identity\Http\Controllers\AuthController;
 use App\Modules\Identity\Http\Controllers\RoleController;
 use App\Modules\Identity\Http\Controllers\StaffController;
@@ -38,6 +39,7 @@ Route::prefix('v1')->group(function () {
     Route::post('setup', [SetupController::class, 'install'])->middleware('throttle:auth');
 
     Route::post('agencies/register', AgencySignupController::class)->middleware('throttle:auth');
+    Route::post('contact', [EnquiryController::class, 'submit'])->middleware(['tenant.public', 'throttle:public-forms']);
 
     // --- Authentication -------------------------------------------------------
     Route::prefix('auth')->group(function () {
@@ -86,6 +88,9 @@ Route::prefix('v1')->group(function () {
         Route::post('customers', [CustomerController::class, 'store'])->middleware('agency.can:customers.manage');
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('agency.can:customers.manage');
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('agency.can:customers.manage');
+
+        Route::get('enquiries', [EnquiryController::class, 'index'])->middleware('agency.can:customers.view,bookings.view');
+        Route::put('enquiries/{enquiry}', [EnquiryController::class, 'update'])->middleware('agency.can:customers.manage,bookings.update');
 
         Route::get('staff', [StaffController::class, 'index'])->middleware('agency.can:staff.view,staff.manage');
         Route::post('staff', [StaffController::class, 'store'])->middleware('agency.can:staff.manage');

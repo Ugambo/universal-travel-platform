@@ -1,0 +1,32 @@
+import { Link, useParams } from 'react-router'
+import { useAgencySite } from '../site/SiteProvider'
+import { NotFoundPage } from './NotFoundPage'
+import { PageHero } from './ServicesPage'
+import { ServiceIcon } from './serviceIcons'
+
+export default function ServiceDetailPage() {
+  const { key } = useParams()
+  const { services, agency } = useAgencySite()
+  const service = services.find((s) => s.key === key)
+  if (!service) return <NotFoundPage />
+  return (
+    <>
+      <PageHero title={service.name} subtitle={service.description} />
+      <div className="mx-auto grid max-w-5xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-3">
+        <div className="md:col-span-2">
+          <ServiceIcon k={service.key} className="size-10 text-brand" />
+          <h2 className="mt-4 text-2xl font-semibold text-slate-900">How it works</h2>
+          <p className="mt-3 text-slate-600">
+            Send us your requirements and the {agency.name} team will review them and reply with suitable options and a quotation.
+            {service.key === 'visa_assistance' && ' Please note: visa decisions are made solely by the relevant government authorities, not by the travel agency.'}
+          </p>
+        </div>
+        <aside className="rounded-2xl border border-slate-200 bg-white p-6">
+          <p className="font-semibold text-slate-900">Interested?</p>
+          <p className="mt-1 text-sm text-slate-600">Tell us about your plans and we'll be in touch.</p>
+          <Link to={`/contact?service=${service.key}`} className="mt-4 block rounded-lg bg-brand px-4 py-2.5 text-center font-medium text-on-brand hover:brightness-110">Send an enquiry</Link>
+        </aside>
+      </div>
+    </>
+  )
+}

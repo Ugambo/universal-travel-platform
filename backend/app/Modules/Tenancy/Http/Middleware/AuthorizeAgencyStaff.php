@@ -35,9 +35,16 @@ class AuthorizeAgencyStaff
         }
 
         $agency = $this->context->agency();
+        $requested = (string) $request->headers->get(self::HEADER, '');
+
+        // On an agency's own domain the host decides. A header naming a different
+        // agency is contradictory client state: refuse rather than silently ignore it.
+        if ($agency !== null && $requested !== '' && ! hash_equals($agency->uuid, $requested)) {
+            throw ApiException::forbidden('You do not have access to this agency.', 'not_a_member');
+        }
 
         if ($agency === null) {
-            $uuid = (string) $request->headers->get(self::HEADER, '');
+            $uuid = $requested;
             if ($uuid === '') {
                 throw new ApiException('Select an agency (X-Agency-Id header).', 'agency_required', 400);
             }

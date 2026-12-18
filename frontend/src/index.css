@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/*
+ * White-label theme. Brand values are CSS variables set at runtime from the
+ * agency's branding settings (see lib/branding.ts); Tailwind utilities such as
+ * bg-brand, text-brand-accent map onto them.
+ */
+:root {
+  --brand-primary: #0f4c81;
+  --brand-secondary: #0b2540;
+  --brand-accent: #f2a541;
+  --brand-background: #ffffff;
+  --brand-text: #0f172a;
+  --brand-on-primary: #ffffff;
+  --brand-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-bg: var(--brand-background);
+  --color-brand-text: var(--brand-text);
+  --color-on-brand: var(--brand-on-primary);
+  --font-brand: var(--brand-font);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--brand-font);
+  color: var(--brand-text);
+  background: var(--brand-background);
+}
+
+:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.hero-pattern {
+  background-image:
+    radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--brand-accent) 35%, transparent) 0, transparent 40%),
+    radial-gradient(circle at 80% 30%, color-mix(in srgb, var(--brand-primary) 60%, transparent) 0, transparent 45%),
+    linear-gradient(135deg, var(--brand-secondary), color-mix(in srgb, var(--brand-primary) 85%, black));
+}

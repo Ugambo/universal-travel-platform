@@ -1,0 +1,132 @@
+import { lazy, Suspense, type ReactNode } from 'react'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import type { Site } from '../lib/types'
+import { FullPageMessage, Spinner } from '../components/ui'
+import { RequireAuth } from '../features/auth/RequireAuth'
+import { PublicLayout } from '../features/public/PublicLayout'
+import { NotFoundPage } from '../features/public/NotFoundPage'
+
+const HomePage = lazy(() => import('../features/public/HomePage'))
+const ServicesPage = lazy(() => import('../features/public/ServicesPage'))
+const ServiceDetailPage = lazy(() => import('../features/public/ServiceDetailPage'))
+const AboutPage = lazy(() => import('../features/public/AboutPage'))
+const ContactPage = lazy(() => import('../features/public/ContactPage'))
+const UnavailablePage = lazy(() => import('../features/public/UnavailablePage'))
+
+const LoginPage = lazy(() => import('../features/auth/LoginPage'))
+const RegisterPage = lazy(() => import('../features/auth/RegisterPage'))
+const ForgotPasswordPage = lazy(() => import('../features/auth/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('../features/auth/ResetPasswordPage'))
+
+const AccountLayout = lazy(() => import('../features/account/AccountLayout'))
+const AccountProfilePage = lazy(() => import('../features/account/ProfilePage'))
+const AccountSecurityPage = lazy(() => import('../features/account/SecurityPage'))
+
+const PlatformHomePage = lazy(() => import('../features/platform/PlatformHomePage'))
+const SignupPage = lazy(() => import('../features/platform/SignupPage'))
+const SetupPage = lazy(() => import('../features/platform/SetupPage'))
+const PlatformLayout = lazy(() => import('../features/platform/PlatformLayout'))
+const PlatformOverviewPage = lazy(() => import('../features/platform/OverviewPage'))
+const PlatformAgenciesPage = lazy(() => import('../features/platform/AgenciesPage'))
+const PlatformAgencyDetailPage = lazy(() => import('../features/platform/AgencyDetailPage'))
+const PlatformPlansPage = lazy(() => import('../features/platform/PlansPage'))
+const PlatformAuditPage = lazy(() => import('../features/platform/AuditPage'))
+
+const AdminLayout = lazy(() => import('../features/admin/AdminLayout'))
+const DashboardPage = lazy(() => import('../features/admin/DashboardPage'))
+const EnquiriesPage = lazy(() => import('../features/admin/EnquiriesPage'))
+const CustomersPage = lazy(() => import('../features/admin/CustomersPage'))
+const BrandingPage = lazy(() => import('../features/admin/BrandingPage'))
+const ContentPage = lazy(() => import('../features/admin/ContentPage'))
+const ServicesSettingsPage = lazy(() => import('../features/admin/ServicesSettingsPage'))
+const DomainsPage = lazy(() => import('../features/admin/DomainsPage'))
+const StaffPage = lazy(() => import('../features/admin/StaffPage'))
+const RolesPage = lazy(() => import('../features/admin/RolesPage'))
+const AgencySettingsPage = lazy(() => import('../features/admin/AgencySettingsPage'))
+const AuditLogPage = lazy(() => import('../features/admin/AuditLogPage'))
+
+const page = (node: ReactNode) => <Suspense fallback={<FullPageMessage><Spinner /></FullPageMessage>}>{node}</Suspense>
+
+const authRoutes: RouteObject[] = [
+  { path: 'login', element: page(<LoginPage />) },
+  { path: 'forgot-password', element: page(<ForgotPasswordPage />) },
+  { path: 'reset-password', element: page(<ResetPasswordPage mode="reset" />) },
+  { path: 'set-password', element: page(<ResetPasswordPage mode="set" />) },
+]
+
+const adminRoutes: RouteObject = {
+  path: 'admin',
+  element: <RequireAuth type="staff">{page(<AdminLayout />)}</RequireAuth>,
+  children: [
+    { index: true, element: page(<DashboardPage />) },
+    { path: 'enquiries', element: page(<EnquiriesPage />) },
+    { path: 'customers', element: page(<CustomersPage />) },
+    { path: 'website/branding', element: page(<BrandingPage />) },
+    { path: 'website/content', element: page(<ContentPage />) },
+    { path: 'services', element: page(<ServicesSettingsPage />) },
+    { path: 'domains', element: page(<DomainsPage />) },
+    { path: 'staff', element: page(<StaffPage />) },
+    { path: 'roles', element: page(<RolesPage />) },
+    { path: 'settings', element: page(<AgencySettingsPage />) },
+    { path: 'audit-log', element: page(<AuditLogPage />) },
+  ],
+}
+
+export function routesFor(kind: Site['kind']): RouteObject[] {
+  if (kind === 'agency_unavailable') {
+    return [adminRoutes, ...authRoutes.map((r) => ({ ...r })), { path: '*', element: page(<UnavailablePage />) }]
+  }
+
+  if (kind === 'platform') {
+    return [
+      { path: '/', element: page(<PlatformHomePage />) },
+      { path: 'signup', element: page(<SignupPage />) },
+      { path: 'setup', element: page(<SetupPage />) },
+      ...authRoutes,
+      {
+        path: 'platform',
+        element: <RequireAuth type="platform">{page(<PlatformLayout />)}</RequireAuth>,
+        children: [
+          { index: true, element: page(<PlatformOverviewPage />) },
+          { path: 'agencies', element: page(<PlatformAgenciesPage />) },
+          { path: 'agencies/:uuid', element: page(<PlatformAgencyDetailPage />) },
+          { path: 'plans', element: page(<PlatformPlansPage />) },
+          { path: 'audit-log', element: page(<PlatformAuditPage />) },
+        ],
+      },
+      adminRoutes,
+      { path: '*', element: <NotFoundPage /> },
+    ]
+  }
+
+  return [
+    {
+      path: '/',
+      element: <PublicLayout />,
+      children: [
+        { index: true, element: page(<HomePage />) },
+        { path: 'services', element: page(<ServicesPage />) },
+        { path: 'services/:key', element: page(<ServiceDetailPage />) },
+        { path: 'about', element: page(<AboutPage />) },
+        { path: 'contact', element: page(<ContactPage />) },
+        ...authRoutes,
+        { path: 'register', element: page(<RegisterPage />) },
+        {
+          path: 'account',
+          element: <RequireAuth type="customer">{page(<AccountLayout />)}</RequireAuth>,
+          children: [
+            { index: true, element: <Navigate to="profile" replace /> },
+            { path: 'profile', element: page(<AccountProfilePage />) },
+            { path: 'security', element: page(<AccountSecurityPage />) },
+          ],
+        },
+        { path: '*', element: <NotFoundPage /> },
+      ],
+    },
+    adminRoutes,
+  ]
+}
+
+export function createAppRouter(kind: Site['kind']) {
+  return createBrowserRouter(routesFor(kind))
+}

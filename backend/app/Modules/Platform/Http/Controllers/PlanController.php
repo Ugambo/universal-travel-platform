@@ -22,7 +22,10 @@ class PlanController extends Controller
 
     public function index(): JsonResponse
     {
-        return response()->json(['data' => SubscriptionPlan::query()->orderBy('sort_order')->get()->map(fn ($p) => $this->present($p))]);
+        return response()->json([
+            'data' => SubscriptionPlan::query()->orderBy('sort_order')->get()->map(fn ($p) => $this->present($p)),
+            'meta' => ['services' => collect(ServiceCatalog::all())->map(fn ($s, $key) => ['key' => $key] + $s)->values()],
+        ]);
     }
 
     public function store(Request $request): JsonResponse
