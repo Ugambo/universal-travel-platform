@@ -1,0 +1,103 @@
+# Universal Travel Platform
+
+A multi-tenant, white-label platform for travel agencies. One codebase runs either as a
+**SaaS** (many agencies, each on its own subdomain or verified custom domain) or as a
+**standalone** install for a single agency.
+
+- **Backend:** Laravel 13 · PHP 8.3 · MySQL 8 · Sanctum SPA auth · queues and scheduler
+- **Frontend:** React 19 · TypeScript · Vite · Tailwind CSS 4 · React Router · TanStack Query · React Hook Form · Zod
+- **Ops:** Docker Compose (nginx + PHP-FPM + queue worker + scheduler + MySQL)
+
+> **Status:** Phases 1–2 (foundation, multi-tenant core) are complete, plus authentication, RBAC,
+> agency configuration, branding, public agency website, contact enquiries, customer records and
+> the platform console. Bookings, payments, packages, PDFs and the flight/hotel/visa modules are
+> **not built yet**. See [docs/roadmap.md](docs/roadmap.md). No external integration is simulated.
+
+## What works today
+
+| Area | Highlights |
+|---|---|
+| Tenancy | Agency resolved from the verified Host only; fail-closed model scope; cross-tenant writes refused; composite FKs; tenant context carried into queued jobs |
+| Auth | Staff, customer and platform accounts; SPA cookie sessions (host-only); password reset and invitations linked to the agency's own domain; rate limits |
+| RBAC | 9 system roles + custom roles; privilege-escalation guards; last-owner protection |
+| Agencies | Self-registration (pending verification), platform verification/suspension, plans with server-enforced limits |
+| Website | Per-agency branding (logo, colours, font), content, SEO, services; public site with contact form |
+| Domains | Platform subdomains + custom domains verified via DNS TXT record |
+| CRM | Customer records (traveller table ready, no UI yet); passport fields encrypted at rest and masked without permission |
+| Enquiries | Website enquiries → agency inbox with status, assignee and internal notes |
+| Audit | Append-only audit log with sensitive-value redaction |
+| Installer | `php artisan platform:install` (prompted password) or a token-protected web installer that disables itself |
+
+## Quick start (development)
+
+Requirements: PHP 8.3 with `pdo_mysql intl gd zip mbstring`, Composer, Node 22, MySQL 8.
+
+```bash
+# 1. Database
+mysql -uroot -e "CREATE DATABASE utp; CREATE DATABASE utp_testing; CREATE USER 'utp'@'localhost' IDENTIFIED BY 'choose-a-password'; GRANT ALL ON utp.* TO 'utp'@'localhost'; GRANT ALL ON utp_testing.* TO 'utp'@'localhost';"
+
+# 2. Backend
+cd backend
+cp .env.example .env            # set DB_PASSWORD
+composer install
+php artisan key:generate
+php artisan migrate --seed      # dev data: prints one-time random passwords
+php artisan serve --host=127.0.0.1 --port=8000
+
+# 3. Frontend (second terminal)
+cd frontend
+npm ci
+npm run dev                     # http://localhost:5173
+```
+
+Development seeding creates a platform admin, the HJS GLOBAL BRIDGE LTD agency and a "Demo Voyages"
+agency, and prints their credentials once. Open:
+
+- Platform: <http://localhost:5173> (console at `/platform`)
+- HJS website: <http://hjs-global-bridge.localhost:5173> (admin at `/admin`)
+- Demo Voyages: <http://demo-voyages.localhost:5173>
+
+`*.localhost` resolves to 127.0.0.1 in Chromium and Firefox. Elsewhere, set
+`TENANCY_TRUST_TENANT_HEADER=true` (development only) and open
+`http://localhost:5173/?tenant=hjs-global-bridge.localhost`.
+
+For a clean install without demo data, run `php artisan migrate`, then `php artisan platform:install`
+and `php artisan platform:initial-agency --owner-name="…" --owner-email=…`.
+
+## Tests
+
+```bash
+cd backend && php artisan test        # 65 tests, MySQL database utp_testing
+cd frontend && npm test               # 21 tests (Vitest + Testing Library)
+cd frontend && npm run typecheck && npm run lint && npm run build
+```
+
+## Docker
+
+```bash
+cp .env.docker.example .env           # fill APP_KEY, DB passwords, domains, SMTP
+docker compose up -d --build
+docker compose exec app php artisan platform:install
+```
+
+See [docs/deployment.md](docs/deployment.md) for DNS, TLS, custom domains and standalone mode.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Multi-tenancy and isolation](docs/tenancy.md)
+- [Security](docs/security.md)
+- [Deployment](docs/deployment.md) · [Backup and restore](docs/backup-restore.md)
+- [Environment variables](docs/environment.md)
+- [API](docs/api.md) · [OpenAPI spec](docs/openapi.json)
+- [Initial agency and content compliance](docs/compliance.md)
+- [Roadmap and incomplete functionality](docs/roadmap.md)
+
+## Repository layout
+
+```
+backend/    Laravel API (app/Modules/<Module>/…), migrations, tests
+frontend/   React SPA (src/features/<area>/…), Vitest tests
+docker/     nginx and PHP-FPM configuration for the container images
+docs/       Documentation and OpenAPI specification
+```

@@ -1,0 +1,52 @@
+# Security
+
+## Implemented controls
+
+- **Tenant isolation**: see [tenancy.md](tenancy.md). Fail-closed by default and tested.
+- **Authentication**: Sanctum SPA sessions (httpOnly, host-only, SameSite=Lax; set
+  `SESSION_SECURE_COOKIE=true` in production), CSRF via `XSRF-TOKEN`, session regeneration on login,
+  constant-time login (dummy hash for unknown users), identical errors for wrong e-mail or password.
+- **Rate limiting**: login/registration/reset 10/min per IP and 5/min per e-mail+IP; public forms
+  10/min; uploads; global API 180/min.
+- **Passwords**: bcrypt; minimum 10 characters with letters and numbers (12 with mixed case, number
+  and symbol for platform administrators). No default administrator passwords: the installer prompts
+  for one, and the dev seeder generates random ones.
+- **Password reset / invitations**: random tokens stored as SHA-256 hashes, single use, 60-minute
+  expiry; links are built from the agency's stored primary domain, never from the request Host
+  (prevents host-header poisoning).
+- **Authorisation**: permission middleware on every agency/platform route; privilege escalation
+  blocked (a role can only grant or be assigned with permissions the actor holds); you cannot change
+  your own membership; the last owner cannot be removed or demoted.
+- **Plan limits**: staff count, services and custom domains enforced server-side.
+- **Personal data**: passport number/expiry encrypted at rest (`encrypted` cast, `APP_KEY`) and
+  masked unless `customers.view_sensitive`; never present in public payloads. Internal settings
+  (`compliance`) never leave the admin API.
+- **Uploads**: MIME and extension allow-list, size limit, random filenames, per-agency directories,
+  SVG sanitised (scripts, event handlers, external references removed). nginx serves `/storage` with
+  `nosniff` and a sandboxing CSP.
+- **Audit**: append-only log of administrative actions; secrets and sensitive fields redacted.
+- **Installer**: CLI by default; web installer only with a ≥ 32-character `SETUP_TOKEN`, compared in
+  constant time, and permanently disabled (410) once installed.
+- **Error handling**: JSON errors without stack traces or model names in production
+  (`APP_DEBUG=false`).
+- **Headers** (nginx): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy`; `server_tokens off`.
+- **CSV export**: cells starting with `= + - @` are neutralised against formula injection.
+
+## Rules for future modules
+
+- Payments: never store card numbers or CVV; verify every transaction server-side with the gateway;
+  verify webhook signatures; make webhook handling idempotent; never trust a frontend "success".
+- Integration credentials (payment gateways, inventory APIs, SMS) must be stored encrypted and never
+  returned to the browser.
+- No simulated bookings, confirmations or payments: if a provider is not connected, the feature must
+  say so. Instant booking is refused today for exactly this reason.
+
+## Production checklist
+
+- `APP_ENV=production`, `APP_DEBUG=false`, strong unique `APP_KEY` (back it up: it decrypts passport data).
+- HTTPS everywhere; `SESSION_SECURE_COOKIE=true`; HSTS at the TLS terminator.
+- `TENANCY_TRUST_TENANT_HEADER=false`; `SETUP_TOKEN` empty after installation.
+- Real SMTP configured (`MAIL_MAILER=smtp`), or invitations and resets will not be delivered.
+- Trusted proxies: set only your load balancer's addresses if you restrict `trustProxies`.
+- Database user limited to the application schema; backups encrypted (see backup-restore.md).
