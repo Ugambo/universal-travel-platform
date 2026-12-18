@@ -92,6 +92,7 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | Public forms | `/contact`, `/bookings` |
 | Public catalogue | `/destinations`, `/package-categories`, `/packages` |
 | Flights | `/airports`, `/flights/availability`, `/flights/search` (public); `/agency/airports`, `/agency/flights/*` (staff) |
+| Hotels | `/hotels`, `/hotels/{slug}` (public); `/agency/hotels`, `/agency/hotel-options` (staff) |
 | Integrations | `/agency/integrations`, `/agency/integrations/{provider}` (+ `/check`) |
 | Customer portal | `/customer/*` (payments: `/customer/bookings/{ref}/payment-options`, `…/payments`, `…/payments/{pay}/verify`, `…/refund-requests`; PDFs: `…/quotations/{id}/pdf`, `…/invoice`, `…/payments/{pay}/receipt`) |
 | Agency admin | `/agency/*` (payments: `/agency/payment-gateways`, `/agency/payments`, `/agency/refunds`, `/agency/bookings/{ref}/payments`, `/agency/bookings/{ref}/payment-request`; PDFs: `/agency/quotations/{id}/pdf`, `/agency/bookings/{ref}/invoice`, `/agency/payments/{pay}/receipt`) |
@@ -132,4 +133,11 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
   nothing is held, ticketed or charged, and the agency quotes the final price.
 - Integration credentials are write-only: responses show `configured`, a 4-character `saved_hint`
   for secret fields and the last connection check, never the values.
+- A hotel request is a booking request with `service_key: "hotels"` and `details`: `check_in`,
+  `check_out` (at most 60 nights), `rooms` (1–9, each with at least one adult), and either
+  `hotel_slug` (a published hotel of the agency) with an optional `room_id`, or `destination` with
+  optional `star_rating` and `board_basis` preferences. A chosen room must be active, not sold out
+  and able to sleep the party (infants are not counted). The stored details include the hotel and
+  room names and, when the room has a listed rate, an `indicative` total (rate × nights × rooms)
+  computed by the server; the booking total stays 0 until the agency sends a quotation.
 

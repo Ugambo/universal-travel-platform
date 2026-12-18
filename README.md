@@ -33,6 +33,7 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 | Bookings | Website/staff booking requests with unique references, controlled status transitions and history, travellers, versioned quotations, customer accept/decline in the portal, e-mail notifications, live dashboard metrics |
 | Payments | Per-agency gateway keys (encrypted, write-only), hosted checkout, verification by API/webhook/reconcile job, manual payments, deposits, refunds, payment dashboard and history |
 | Flights | Flight request form (one-way, round trip, multi-city; airport lookup; passengers and class) handled as an enquiry; optional live fare search through the agency's own Duffel account; flight request dashboard and itinerary editing for staff |
+| Hotels | Agency-managed hotel listings with room types, images, amenities, indicative nightly rates and availability status; public search by destination, dates and party; stay requests for a listed hotel/room or any hotel in a destination |
 | Integrations | Per-agency provider connections with encrypted, write-only credentials, sandbox/production modes and connection tests |
 | Documents | Branded quotation, invoice and receipt PDFs with sequential numbers per agency |
 | Enquiries | Website enquiries → agency inbox with status, assignee and internal notes |

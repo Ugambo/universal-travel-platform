@@ -62,7 +62,9 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Flight requests (enquiry mode) | ✅ | One-way, round trip and multi-city (up to 6 legs), airport lookup over 3,244 airports with scheduled service (OurAirports), passengers and cabin class, flexible dates and airline preference; staff dashboard, itinerary editing, itinerary on admin and customer booking pages |
 | Live fare search (Duffel) | 🟡 | Public search only with a production connection; sandbox results are staff-only and labelled. A chosen fare is re-fetched from the provider and attached to the request; the agency still quotes. **Not exercised against a real Duffel account**: the adapter follows Duffel's documented v2 API and is tested with HTTP fakes, because this build environment cannot reach api.duffel.com and has no token. |
 | Instant flight booking (order creation, ticketing) | ❌ | Deliberately not built: it needs the agency's Duffel balance or payment set-up and must be verified against a real account first. Flights stay enquiry → quotation → payment → manual confirmation. |
-| Hotels, visa assistance, travel insurance | ❌ | Next sub-milestones |
+| Hotels (agency listings) | ✅ | Hotels with room types (capacity, bed, size, board, amenities, images, indicative nightly rate, availability status, visibility), public search by destination/standard/amenities and party size, hotel pages, stay requests for a listed room or any hotel in a destination, stay card for staff and customers. Availability is a status the agency maintains, not a live allotment: every request is confirmed with the hotel by staff. |
+| External hotel inventory | ❌ | Contract defined (`HotelProvider`), no adapter: hotel APIs (e.g. wholesalers, channel managers) need commercial agreements and credentials that are not available here. |
+| Visa assistance, travel insurance | ❌ | Next sub-milestones |
 
 ## Not started (later phases from the specification)
 

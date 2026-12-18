@@ -4,14 +4,18 @@ import { setDocumentMeta } from '../../lib/branding'
 import { useAgencySite } from '../site/SiteProvider'
 import { BookingRequestForm } from './catalogue'
 import { PageHero } from './ServicesPage'
+import { ownForms } from '../../lib/serviceForms'
 
 /** General booking request for any enabled service (enquiry mode). */
 export default function BookPage() {
   const { agency, services } = useAgencySite()
   const [params] = useSearchParams()
   useEffect(() => { setDocumentMeta({ title: `Request a booking · ${agency.name}` }) }, [agency.name])
-  // Flights need an itinerary, which has its own form.
-  if (services.some((s) => s.key === 'flights') && (params.get('service') === 'flights' || services.every((s) => s.key === 'flights'))) return <Navigate to="/flights" replace />
+  // Flights and hotels have their own request pages.
+  const requested = params.get('service') ?? ''
+  const own = services.filter((s) => s.key in ownForms)
+  if (requested in ownForms && own.some((s) => s.key === requested)) return <Navigate to={ownForms[requested]} replace />
+  if (own.length === 1 && services.length === 1) return <Navigate to={ownForms[own[0].key]} replace />
   const defaults = { service: params.get('service') ?? undefined, destination: params.get('destination') ?? undefined, date: params.get('date') ?? undefined, travellers: params.get('travellers') ?? undefined }
 
   return (

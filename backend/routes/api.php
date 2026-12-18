@@ -19,6 +19,8 @@ use App\Modules\Customers\Http\Controllers\CustomerController;
 use App\Modules\Customers\Http\Controllers\CustomerPortalController;
 use App\Modules\Enquiries\Http\Controllers\EnquiryController;
 use App\Modules\Flights\Http\Controllers\FlightController;
+use App\Modules\Hotels\Http\Controllers\HotelController;
+use App\Modules\Hotels\Http\Controllers\PublicHotelController;
 use App\Modules\Identity\Http\Controllers\AuthController;
 use App\Modules\Identity\Http\Controllers\RoleController;
 use App\Modules\Identity\Http\Controllers\StaffController;
@@ -73,6 +75,8 @@ Route::prefix('v1')->group(function () {
         Route::get('airports', [FlightController::class, 'airports'])->middleware('throttle:60,1');
         Route::get('flights/availability', [FlightController::class, 'availability']);
         Route::post('flights/search', [FlightController::class, 'search'])->middleware('throttle:flight-search');
+        Route::get('hotels', [PublicHotelController::class, 'index']);
+        Route::get('hotels/{slug}', [PublicHotelController::class, 'show']);
     });
 
     // --- Authentication -------------------------------------------------------
@@ -154,7 +158,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('audit-logs', [AuditLogController::class, 'agency'])->middleware('agency.can:audit.view');
 
-        Route::post('media', MediaUploadController::class)->middleware(['agency.can:packages.manage,destinations.manage,content.manage,appearance.manage', 'throttle:uploads']);
+        Route::post('media', MediaUploadController::class)->middleware(['agency.can:packages.manage,destinations.manage,content.manage,appearance.manage,services.manage', 'throttle:uploads']);
 
         Route::middleware('agency.can:destinations.manage')->group(function () {
             Route::get('destinations', [DestinationController::class, 'index']);
@@ -165,7 +169,7 @@ Route::prefix('v1')->group(function () {
         });
         // Package editors pick destinations from this list without needing destinations.manage.
         Route::get('destination-options', [DestinationController::class, 'options'])
-            ->middleware('agency.can:packages.manage,destinations.manage,bookings.create');
+            ->middleware('agency.can:packages.manage,destinations.manage,bookings.create,services.manage');
 
         Route::get('package-categories', [PackageCategoryController::class, 'index'])->middleware('agency.can:packages.manage,bookings.create');
         Route::middleware('agency.can:packages.manage')->group(function () {
@@ -225,6 +229,14 @@ Route::prefix('v1')->group(function () {
             Route::delete('integrations/{provider}', [IntegrationController::class, 'destroy']);
         });
         Route::get('airports', [FlightController::class, 'airports'])->middleware('throttle:60,1');
+        Route::get('hotel-options', [HotelController::class, 'options'])->middleware('agency.can:services.manage,bookings.view');
+        Route::get('hotels', [HotelController::class, 'index'])->middleware('agency.can:services.manage,bookings.view');
+        Route::get('hotels/{hotel}', [HotelController::class, 'show'])->middleware('agency.can:services.manage,bookings.view');
+        Route::middleware('agency.can:services.manage')->group(function () {
+            Route::post('hotels', [HotelController::class, 'store']);
+            Route::put('hotels/{hotel}', [HotelController::class, 'update']);
+            Route::delete('hotels/{hotel}', [HotelController::class, 'destroy']);
+        });
         Route::get('flights/availability', [FlightController::class, 'staffAvailability'])->middleware('agency.can:bookings.view,quotations.manage');
         Route::post('flights/search', [FlightController::class, 'staffSearch'])->middleware(['agency.can:bookings.view,quotations.manage', 'throttle:flight-search']);
 

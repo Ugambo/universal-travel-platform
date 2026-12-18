@@ -18,6 +18,8 @@ const DestinationsPage = lazy(() => import('../features/public/DestinationsPage'
 const DestinationDetailPage = lazy(() => import('../features/public/DestinationDetailPage'))
 const BookPage = lazy(() => import('../features/public/BookPage'))
 const FlightsPage = lazy(() => import('../features/public/FlightsPage'))
+const HotelsPage = lazy(() => import('../features/public/HotelsPage'))
+const HotelDetailPage = lazy(() => import('../features/public/HotelDetailPage'))
 const VerifyEmailPage = lazy(() => import('../features/auth/VerifyEmailPage'))
 const AccountBookingsPage = lazy(() => import('../features/account/BookingsPage'))
 const AccountBookingDetailPage = lazy(() => import('../features/account/BookingDetailPage'))
@@ -64,6 +66,8 @@ const AdminPaymentsPage = lazy(() => import('../features/admin/PaymentsPage'))
 const PaymentGatewaysPage = lazy(() => import('../features/admin/PaymentGatewaysPage'))
 const IntegrationsPage = lazy(() => import('../features/admin/IntegrationsPage'))
 const FlightRequestsPage = lazy(() => import('../features/admin/FlightRequestsPage'))
+const AdminHotelsPage = lazy(() => import('../features/admin/HotelsPage'))
+const HotelEditorPage = lazy(() => import('../features/admin/HotelEditorPage'))
 
 const page = (node: ReactNode) => <Suspense fallback={<FullPageMessage><Spinner /></FullPageMessage>}>{node}</Suspense>
 
@@ -85,6 +89,9 @@ const adminRoutes: RouteObject = {
     { path: 'payment-settings', element: page(<PaymentGatewaysPage />) },
     { path: 'integrations', element: page(<IntegrationsPage />) },
     { path: 'flights', element: page(<FlightRequestsPage />) },
+    { path: 'hotels', element: page(<AdminHotelsPage />) },
+    { path: 'hotels/new', element: page(<HotelEditorPage />) },
+    { path: 'hotels/:id', element: page(<HotelEditorPage />) },
     { path: 'packages', element: page(<AdminPackagesPage />) },
     { path: 'packages/new', element: page(<PackageEditorPage />) },
     { path: 'packages/:id', element: page(<PackageEditorPage />) },
@@ -146,6 +153,8 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
         { path: 'destinations/:slug', element: page(<DestinationDetailPage />) },
         { path: 'book', element: page(<BookPage />) },
         { path: 'flights', element: page(<FlightsPage />) },
+        { path: 'hotels', element: page(<HotelsPage />) },
+        { path: 'hotels/:slug', element: page(<HotelDetailPage />) },
         ...authRoutes,
         { path: 'register', element: page(<RegisterPage />) },
         { path: 'verify-email', element: page(<VerifyEmailPage />) },

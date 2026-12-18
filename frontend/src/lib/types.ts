@@ -549,3 +549,75 @@ export interface Integration {
   fields: IntegrationField[]
   last_checked_at: string | null; last_check_ok: boolean | null; last_check_message: string | null
 }
+
+// ---- Hotels ----
+export type RoomAvailability = 'available' | 'limited' | 'on_request' | 'sold_out'
+export interface HotelRoom {
+  id?: number
+  name: string
+  description: string | null
+  max_adults: number
+  max_children: number
+  bed_type: string | null
+  size_sqm: number | null
+  board_basis: string
+  board_basis_label?: string
+  amenities: string[]
+  images: string[]
+  price_per_night: string | null
+  availability: RoomAvailability
+  availability_label?: string
+  is_active: boolean
+}
+export interface Hotel {
+  id: number
+  name: string
+  slug: string
+  property_type: string
+  property_type_label: string
+  star_rating: number | null
+  address: string | null
+  city: string
+  country_code: string
+  destination?: { id: number; name: string; slug: string } | null
+  destination_id?: number | null
+  short_description: string | null
+  description: string | null
+  featured_image_url: string | null
+  gallery: string[]
+  amenities: string[]
+  check_in_time: string | null
+  check_out_time: string | null
+  policies: string | null
+  cancellation_policy: string | null
+  currency: string
+  price_from?: string | null
+  matching_rooms?: number
+  is_featured: boolean
+  seo_title: string | null
+  seo_description: string | null
+  rooms?: HotelRoom[]
+  rooms_count?: number
+  status?: 'draft' | 'published' | 'archived'
+  sort_order?: number
+  updated_at?: string
+}
+export interface HotelOptions {
+  property_types: Record<string, string>
+  board_basis: Record<string, string>
+  availability: Record<RoomAvailability, string>
+  amenities: Record<string, string>
+  mode: 'listings'
+}
+export interface HotelStayDetails {
+  check_in: string
+  check_out: string
+  nights: number
+  rooms: number
+  hotel: { id: number; slug: string; name: string; city: string; country_code: string; star_rating: number | null } | null
+  room: { id: number; name: string; board_basis: string } | null
+  destination: string | null
+  star_rating: number | null
+  board_basis: string | null
+  indicative: { currency: string; price_per_night: string; total: string } | null
+}
