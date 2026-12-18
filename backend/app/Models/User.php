@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Models;
+
+use App\Modules\Agencies\Models\Agency;
+use App\Modules\Identity\Models\AgencyMembership;
+use App\Modules\Identity\Models\Role;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+/**
+ * An authenticatable identity.
+ *
+ *  - platform: operates the SaaS platform (super admin / support).
+ *  - staff:    works for one or more agencies through agency_user memberships.
+ *  - customer: belongs to exactly one agency (agency_id) and uses its portal.
+ */
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+
+    public const TYPE_PLATFORM = 'platform';
+
+    public const TYPE_STAFF = 'staff';
+
+    public const TYPE_CUSTOMER = 'customer';
+
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_SUSPENDED = 'suspended';
+
+    protected $fillable = ['name', 'email', 'phone', 'password'];
+
+    protected $hidden = ['password', 'remember_token', 'agency_scope'];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+    public function isPlatformUser(): bool
+    {
+        return $this->type === self::TYPE_PLATFORM;
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->type === self::TYPE_STAFF;
+    }
+
+    public function isCustomer(): bool
+    {
+        return $this->type === self::TYPE_CUSTOMER;
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === self::STATUS_ACTIVE;
+    }
+
+    /** The agency a customer account belongs to. */
+    public function customerAgency(): BelongsTo
+    {
+        return $this->belongsTo(Agency::class, 'agency_id');
+    }
+
+    public function platformRole(): BelongsTo
+    {
+        return $this->belongsTo(Role::class, 'platform_role_id');
+    }
+
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(AgencyMembership::class);
+    }
+
+    public function agencies(): BelongsToMany
+    {
+        return $this->belongsToMany(Agency::class, 'agency_user')
+            ->using(AgencyMembership::class)
+            ->withPivot(['id', 'role_id', 'status', 'job_title', 'joined_at'])
+            ->withTimestamps();
+    }
+
+    public function membershipFor(Agency|int $agency): ?AgencyMembership
+    {
+        $agencyId = $agency instanceof Agency ? $agency->getKey() : $agency;
+
+        return $this->memberships()->where('agency_id', $agencyId)->with('role.permissions')->first();
+    }
+}

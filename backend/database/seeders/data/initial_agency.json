@@ -1,0 +1,36 @@
+{
+  "_comment": "Initial agency profile. Edited through the agency dashboard after installation; not referenced by application code.",
+  "agency": {
+    "slug": "hjs-global-bridge",
+    "name": "HJS GLOBAL BRIDGE LTD",
+    "legal_name": "HJS GLOBAL BRIDGE LTD",
+    "registration_number": "RC 9941965",
+    "country_code": "NG",
+    "default_currency": "NGN",
+    "timezone": "Africa/Lagos",
+    "locale": "en",
+    "email": "hjsglobalbridge@gmail.com",
+    "address_line1": "No. 302, Yahaya Madaki Way",
+    "city": "Katsina",
+    "state": "Katsina State"
+  },
+  "status": "active",
+  "plan_key": "professional",
+  "billing_cycle": "custom",
+  "services": ["tour_packages", "holiday_packages", "flights", "hotels", "visa_assistance", "travel_consultation", "pilgrimage_travel", "educational_travel"],
+  "settings": {
+    "website": {
+      "title": "HJS GLOBAL BRIDGE LTD",
+      "about_summary": null
+    },
+    "localization": {
+      "supported_currencies": ["NGN", "USD"],
+      "supported_languages": ["en"]
+    },
+    "compliance": {
+      "business_description_approved": false,
+      "travel_services_authorised": false,
+      "notes": "CAC status report (RC 9941965, ACTIVE) lists educational support, academic assistance, tutoring, training, workshops and seminars as the principal business activity. Travel services must not be presented as registered/authorised activities until the agency owner supplies an approved business description and any required regulatory documentation."
+    }
+  }
+}

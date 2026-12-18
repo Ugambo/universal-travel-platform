@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Modules\Customers\Models;
+
+use App\Models\User;
+use App\Modules\Tenancy\Concerns\BelongsToAgency;
+use Database\Factories\CustomerFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Customer extends Model
+{
+    /** @use HasFactory<CustomerFactory> */
+    use BelongsToAgency, HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'user_id', 'first_name', 'last_name', 'email', 'phone', 'country_code', 'city', 'date_of_birth',
+        'nationality', 'passport_number', 'passport_expiry', 'source', 'status', 'notes', 'marketing_opt_in',
+    ];
+
+    protected $hidden = ['passport_number'];
+
+    protected function casts(): array
+    {
+        return [
+            'date_of_birth' => 'date',
+            'passport_expiry' => 'date',
+            'passport_number' => 'encrypted',
+            'marketing_opt_in' => 'boolean',
+        ];
+    }
+
+    protected static function newFactory(): CustomerFactory
+    {
+        return CustomerFactory::new();
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function travellers(): HasMany
+    {
+        return $this->hasMany(Traveller::class);
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        return trim($this->first_name.' '.$this->last_name);
+    }
+}

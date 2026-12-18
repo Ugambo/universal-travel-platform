@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Modules\Customers\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Customers\Http\Resources\CustomerResource;
+use App\Modules\Customers\Models\Customer;
+use App\Modules\Customers\Services\CustomerService;
+use App\Support\Http\ApiException;
+use Illuminate\Http\Request;
+
+/** The signed-in customer's own CRM record. Only ever their own row. */
+class CustomerPortalController extends Controller
+{
+    public function __construct(private readonly CustomerService $customers) {}
+
+    public function show(Request $request): CustomerResource
+    {
+        return (new CustomerResource($this->own($request)))->withSensitive();
+    }
+
+    public function update(Request $request): CustomerResource
+    {
+        $data = $request->validate([
+            'first_name' => ['sometimes', 'string', 'max:100'],
+            'last_name' => ['sometimes', 'string', 'max:100'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'country_code' => ['nullable', 'string', 'size:2', 'alpha'],
+            'city' => ['nullable', 'string', 'max:120'],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'nationality' => ['nullable', 'string', 'size:2', 'alpha'],
+            'passport_number' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9]+$/'],
+            'passport_expiry' => ['nullable', 'date'],
+            'marketing_opt_in' => ['sometimes', 'boolean'],
+        ]);
+        $customer = $this->customers->update($this->own($request), $data);
+        if (isset($data['first_name']) || isset($data['last_name'])) {
+            $request->user()->forceFill(['name' => $customer->full_name])->save();
+        }
+
+        return (new CustomerResource($customer))->withSensitive();
+    }
+
+    private function own(Request $request): Customer
+    {
+        return Customer::query()->where('user_id', $request->user()->getKey())->first()
+            ?? throw ApiException::notFound('Customer profile not found.');
+    }
+}
