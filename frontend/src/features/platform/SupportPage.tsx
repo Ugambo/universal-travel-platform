@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Alert, Badge, DataTable, EmptyState, Input, PageHeader, Pagination, Select, type Column } from '../../components/ui'
 import { getPage, toApiError } from '../../lib/api'
 import { formatDateTime } from '../../lib/format'
@@ -10,7 +10,9 @@ import { SupportStatusBadge } from '../support/shared'
 
 export default function SupportPage() {
   const navigate = useNavigate()
-  const [f, setF] = useState({ status: 'active', priority: '', category: '', assigned: '', search: '', page: 1 })
+  const [params] = useSearchParams()
+  // Filters can be preset by a link (e.g. from the overview): ?priority=urgent, ?assigned=none.
+  const [f, setF] = useState(() => ({ status: params.get('status') ?? 'active', priority: params.get('priority') ?? '', category: params.get('category') ?? '', assigned: params.get('assigned') ?? '', search: '', page: 1 }))
   const q = useQuery({
     queryKey: ['platform-support', f],
     queryFn: () => getPage<SupportTicket, SupportMeta>('/admin/support-requests', Object.fromEntries(Object.entries(f).filter(([, v]) => v !== ''))),

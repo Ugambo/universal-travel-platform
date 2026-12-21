@@ -3,7 +3,8 @@ import { api } from '../lib/api'
 import type { Session, Site } from '../lib/types'
 
 type Reply = [status: number, body?: unknown]
-type Handler = (req: { method: string; url: string; body: unknown; headers: AxiosHeaders }) => Reply | Promise<Reply>
+type Req = { method: string; url: string; body: unknown; headers: AxiosHeaders; params: Record<string, unknown> }
+type Handler = (req: Req) => Reply | Promise<Reply>
 
 /**
  * In-memory HTTP fake: tests register handlers per "METHOD /path" and every
@@ -11,13 +12,13 @@ type Handler = (req: { method: string; url: string; body: unknown; headers: Axio
  */
 export function fakeServer() {
   const routes = new Map<string, Handler>()
-  const calls: Array<{ method: string; url: string; body: unknown; headers: AxiosHeaders }> = []
+  const calls: Req[] = []
 
   const adapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {
     const method = (config.method ?? 'get').toUpperCase()
     const path = (config.url ?? '').replace(/^\/api\/v1/, '').split('?')[0]
     const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
-    const req = { method, url: path, body, headers: AxiosHeaders.from(config.headers) }
+    const req: Req = { method, url: path, body, headers: AxiosHeaders.from(config.headers), params: (config.params ?? {}) as Record<string, unknown> }
     calls.push(req)
     const handler = routes.get(`${method} ${path}`)
     const [status, data] = handler ? await handler(req) : [404, { message: 'Not found.', code: 'not_found' }]

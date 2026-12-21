@@ -242,6 +242,16 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 
 ## Platform console
 
+- Analytics (`platform.dashboard.view`): `GET /admin/overview?range=7d|30d|90d|12m` (default `30d`,
+  in the platform's time zone). Returns `range` (with `bucket`: day, week or month), `agencies`,
+  `subscriptions` (`by_plan`, `renewals_due`, `trials_ending`, `ending_within_days`, `past_due`,
+  `cancelling`, `recorded_monthly_value` per currency), `customers`, `staff_total`, `bookings`
+  (`total`, `new`, `confirmed`, `cancelled`, `by_service`, `trend` with every bucket including
+  zeros), `payments` (`collected`, `refunded`, `by_gateway`, `test_mode`, each per currency),
+  `top_agencies`, `attention` and `recent_agencies`. Collected money is succeeded payments from
+  live-mode gateways plus payments recorded by agency staff; test-mode payments are only in
+  `test_mode`. Amounts are decimal strings and are never converted between currencies.
+
 - Settings (`platform.settings.manage`): `GET /admin/settings` returns `general` (`name`,
   `support_email`, `support_phone`, `default_timezone`, `default_currency`,
   `allow_agency_self_registration`), `branding` (`logo_url`, `favicon_url`, `primary_color`,
@@ -252,7 +262,7 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
   (test/live) and payments in the last 30 days. The public `/site` payload for the central domain
   carries `branding`, `support` and `defaults`.
 - Domains (`platform.agencies.view`; changes need `platform.agencies.manage`):
-  `GET /admin/domains?search=&type=subdomain|custom&status=pending|verified|failed`,
+  `GET /admin/domains?search=&type=subdomain|custom&status=verified|unverified`,
   `POST /admin/domains/{id}/check`, `DELETE /admin/domains/{id} {reason}` (custom domains only;
   the agency is e-mailed).
 - Administrators (`platform.users.manage`): `GET /admin/users` (`meta.roles`), `POST /admin/users
@@ -264,7 +274,7 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
   E-mails are sent once, by a queued job, to the contact address of each targeted active agency.
   Agencies read the notices showing for their plan with `GET /agency/announcements`.
 - Support requests: agencies (`support.request`) `GET`/`POST /agency/support-requests
-  {subject, category, priority, body}`, `GET …/{reference}`, `POST …/{reference}/messages {body}`,
+  {subject, category, priority, message}`, `GET …/{reference}`, `POST …/{reference}/messages {body}`,
   `POST …/{reference}/close`. Platform (`platform.support.manage`) `GET /admin/support-requests?
   status=&priority=&category=&assigned=me|none|{id}&search=`, `GET …/{reference}`,
   `POST …/{reference}/messages {body, internal?, status?}`, `PATCH …/{reference}

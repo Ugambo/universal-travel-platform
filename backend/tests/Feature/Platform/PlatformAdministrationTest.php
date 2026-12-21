@@ -20,7 +20,7 @@ class PlatformAdministrationTest extends TestCase
             ->assertJsonPath('data.agencies.active', 1)
             ->assertJsonPath('data.agencies.pending_verification', 1)
             ->assertJsonPath('data.agencies.trialing', 2)
-            ->assertJsonPath('data.customers_total', 3);
+            ->assertJsonPath('data.customers.total', 3);
     }
 
     public function test_verify_suspend_and_reactivate_an_agency(): void

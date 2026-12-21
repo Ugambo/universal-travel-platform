@@ -2118,7 +2118,7 @@
         "tags": [
           "Platform admin"
         ],
-        "summary": "Live platform statistics",
+        "summary": "Live platform analytics for range=7d|30d|90d|12m (default 30d): agencies, subscriptions, customers, bookings with trend, payments received per currency (live and staff-recorded only; test mode apart), top agencies, attention list",
         "description": "Authenticated platform administrator.\n\nRequired permission: `platform.dashboard.view`.",
         "responses": {
           "200": {
@@ -9465,7 +9465,7 @@
         "tags": [
           "Support"
         ],
-        "summary": "Open a support request {subject, category, priority, body}; the platform support address is e-mailed",
+        "summary": "Open a support request {subject, category, priority, message}; the platform support address is e-mailed",
         "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `support.request`.\n\nRate limited (10/hour).",
         "responses": {
           "201": {
@@ -9857,7 +9857,7 @@
         "tags": [
           "Domains"
         ],
-        "summary": "All agency domains (search, type=subdomain|custom, status=pending|verified|failed; meta.base_domain)",
+        "summary": "All agency domains (search, type=subdomain|custom, status=verified|unverified; meta.base_domain)",
         "description": "Authenticated platform administrator.\n\nRequired permission: `platform.agencies.view`.",
         "responses": {
           "200": {

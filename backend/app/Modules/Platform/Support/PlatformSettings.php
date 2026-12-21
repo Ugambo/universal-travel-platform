@@ -35,6 +35,14 @@ final class PlatformSettings
         return (string) PlatformSetting::get('app_name', config('platform.name'));
     }
 
+    /** Time zone used for platform-wide reports and suggested to new agencies. */
+    public static function timezone(): string
+    {
+        $tz = (string) PlatformSetting::get('default_timezone', config('app.timezone'));
+
+        return in_array($tz, \DateTimeZone::listIdentifiers(), true) ? $tz : 'UTC';
+    }
+
     public static function supportEmail(): ?string
     {
         return PlatformSetting::get('support_email');

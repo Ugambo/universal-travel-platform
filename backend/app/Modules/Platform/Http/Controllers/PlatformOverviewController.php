@@ -3,40 +3,18 @@
 namespace App\Modules\Platform\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Modules\Agencies\Models\Agency;
-use App\Modules\Customers\Models\Customer;
-use App\Modules\Platform\Models\AgencySubscription;
-use App\Modules\Tenancy\TenantContext;
+use App\Modules\Platform\Services\PlatformAnalytics;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /** Platform-wide statistics computed from live records (explicit cross-tenant read). */
 class PlatformOverviewController extends Controller
 {
-    public function __invoke(TenantContext $context): JsonResponse
+    public function __invoke(Request $request, PlatformAnalytics $analytics): JsonResponse
     {
-        $data = $context->withoutTenancy(function () {
-            $byStatus = Agency::query()->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status');
-            $subs = AgencySubscription::query()->whereIn('status', AgencySubscription::USABLE)
-                ->join('subscription_plans', 'subscription_plans.id', '=', 'agency_subscriptions.subscription_plan_id')
-                ->selectRaw('subscription_plans.name as plan, agency_subscriptions.status, count(*) as c')
-                ->groupBy('subscription_plans.name', 'agency_subscriptions.status')->get();
+        $data = $request->validate(['range' => ['nullable', Rule::in(PlatformAnalytics::RANGES)]]);
 
-            return [
-                'agencies' => [
-                    'total' => (int) $byStatus->sum(),
-                    'active' => (int) ($byStatus[Agency::STATUS_ACTIVE] ?? 0),
-                    'pending_verification' => (int) ($byStatus[Agency::STATUS_PENDING] ?? 0),
-                    'suspended' => (int) ($byStatus[Agency::STATUS_SUSPENDED] ?? 0),
-                    'trialing' => (int) $subs->where('status', AgencySubscription::STATUS_TRIALING)->sum('c'),
-                ],
-                'subscriptions' => $subs->map(fn ($r) => ['plan' => $r->plan, 'status' => $r->status, 'count' => (int) $r->c])->values(),
-                'customers_total' => Customer::query()->count(),
-                'staff_total' => User::query()->where('type', User::TYPE_STAFF)->count(),
-                'recent_agencies' => Agency::query()->latest()->limit(5)->get(['uuid', 'name', 'slug', 'status', 'created_at']),
-            ];
-        });
-
-        return response()->json(['data' => $data]);
+        return response()->json(['data' => $analytics->overview($data['range'] ?? '30d')]);
     }
 }

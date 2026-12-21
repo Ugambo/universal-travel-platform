@@ -23,7 +23,7 @@ Code is grouped by business module under `backend/app/Modules`:
 | `Tenancy` | `TenantContext`, `TenantResolver`, `AgencyScope`, `BelongsToAgency`, tenant middleware |
 | `Agencies` | Agency, domains, settings schema, services catalogue, registration and lifecycle |
 | `Identity` | Users, roles, permissions, memberships, auth, password reset, staff management |
-| `Platform` | Subscription plans, limits and features (`SubscriptionService`, `SubscriptionUsage`, `FeatureCatalog`), lifecycle (`SubscriptionLifecycle`: changes, renewals, cancellation, grace, expiry, configurable `SubscriptionRules`), subscription e-mails, installer, platform console endpoints; platform settings and branding (`PlatformSettings`), platform users (`PlatformUserService`), notices (`PlatformAnnouncement`, `SendAnnouncementEmails`) |
+| `Platform` | Subscription plans, limits and features (`SubscriptionService`, `SubscriptionUsage`, `FeatureCatalog`), lifecycle (`SubscriptionLifecycle`: changes, renewals, cancellation, grace, expiry, configurable `SubscriptionRules`), subscription e-mails, installer, platform console endpoints; platform settings and branding (`PlatformSettings`), platform analytics (`PlatformAnalytics`: live cross-agency queries), platform users (`PlatformUserService`), notices (`PlatformAnnouncement`, `SendAnnouncementEmails`) |
 | `Customers` | Customers and travellers (CRM), customer portal |
 | `Enquiries` | Public enquiry form and agency inbox |
 | `Media` | Validated uploads with per-agency storage prefixes |
@@ -70,6 +70,7 @@ Shared conventions:
 | `features/platform` | Platform landing, signup, installer, platform console |
 | `features/support` | Support request thread, reply box and status badges shared by both consoles |
 | `components/ui` | Accessible design-system components |
+| `components/charts` | Accessible charts (column chart with keyboard readout and table view) |
 | `lib/` | API client (CSRF, errors), branding, forms, list state |
 
 The router depends on what `/site` returns for the current host: `platform` (central domain),

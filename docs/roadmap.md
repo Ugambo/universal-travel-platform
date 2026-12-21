@@ -69,7 +69,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Travel insurance (agency plans) | ✅ | Plans with the underwriting insurer's name, plan type (single trip, annual multi-trip, student, pilgrimage, business), area of cover, cover limits, excess, exclusions, longest trip, age range, policy wording link and an indicative price (per traveller, per traveller per day or per policy). Public comparison page and quote requests (destination, area, cover dates up to 366 days, each traveller's age, pre-existing conditions flag) checked against the chosen plan; the server computes the indicative total. Requests are enquiries: the agency gets the insurer's quote and replies with a quotation. The disclaimer that the insurer underwrites cover and that cover starts only when the policy is issued is shown with every plan and request. |
 | Insurer API (online quote, policy issue) | ❌ | Contract defined (`InsuranceProvider`), no adapter: insurer APIs require a distribution agreement and credentials that are not available here. No policy is issued or simulated by the platform. |
 
-## Milestone 5: platform administration (Phase 10, in progress)
+## Milestone 5: platform administration (Phase 10)
 
 | Item | Status | Notes |
 |---|---|---|
@@ -82,7 +82,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Platform administrators | ✅ | Invite platform users with a platform role (e-mailed link to set a password), change role, suspend (sessions and tokens revoked) and reactivate, resend invitations. Nobody can change their own account, grant permissions they do not hold, or demote/suspend the last active super administrator. |
 | Platform notices | ✅ | Notices (info / warning / critical) for all agencies or chosen plans, with an optional schedule. Published notices show as a banner in the agency console (critical ones cannot be dismissed); the platform can also e-mail them once to the contact address of each targeted active agency. Drafts can be deleted; published notices can be ended. |
 | Support requests | ✅ | Agencies open requests (topic, priority) and follow the conversation (`/admin/support`); platform staff assign, prioritise, reply, add internal notes (never shown to agencies) and resolve (`/platform/support`). Platform staff appear to agencies as "{platform} support". E-mails go to the support address, the assignee and the agency; resolved requests close after 14 days (`support:close-resolved`). No file attachments yet. |
-| Platform analytics | ⬜ | Next (10c) |
+| Platform analytics | ✅ | `/platform` overview for the last 7 days, 30 days, 90 days or 12 months (platform time zone): agencies by status, trials and new agencies; subscriptions by plan, renewals and trials ending, past due, cancelling, and the plan prices recorded per month; customers; bookings (new, confirmed, cancelled, by service) with a per-day/week/month chart and table view; payments agencies received per currency (live gateway and staff-recorded only; test-mode payments shown apart; refunds; by gateway); agencies with the most bookings; and a list of what needs the platform team. All figures are live queries. There is no platform revenue to report: the platform takes no commission and no subscription payments. No currency conversion and no exports yet. |
 | Impersonation | ❌ | Permission defined, not implemented: it needs a separate, audited session design. |
 
 ## Not started (later phases from the specification)
@@ -90,7 +90,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 - Booking **instant mode**, inventory reservation and post-payment recovery (needs inventory providers)
 - **PDFs**: booking confirmations, vouchers and itineraries (needs supplier confirmations)
 - **Notifications**: templated e-mail/SMS/WhatsApp per agency; in-app notifications (fixed booking e-mails exist)
-- **Reports** and dashboards beyond live counts; data exports
+- **Reports**: exports (CSV/PDF), scheduled reports and currency conversion for the dashboards
 - **CMS pages**, blog, FAQs, testimonials (only if real)
 - Platform: impersonation (permission defined, not implemented), agency data export/deletion,
   subscription billing, support request attachments

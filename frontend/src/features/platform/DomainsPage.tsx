@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Alert, Badge, Button, DataTable, EmptyState, Field, Input, Modal, PageHeader, Pagination, Select, Textarea, useToast, type Column } from '../../components/ui'
 import { getPage, send, toApiError } from '../../lib/api'
 import { formatDateTime } from '../../lib/format'
@@ -12,7 +12,8 @@ export default function DomainsPage() {
   const toast = useToast()
   const { data: session } = useSession()
   const manage = can(session, 'platform.agencies.manage')
-  const [filters, setFilters] = useState({ search: '', type: 'custom', status: '', page: 1 })
+  const [params] = useSearchParams()
+  const [filters, setFilters] = useState(() => ({ search: '', type: params.get('type') ?? 'custom', status: params.get('status') ?? '', page: 1 }))
   const [removing, setRemoving] = useState<PlatformDomain | null>(null)
   const [reason, setReason] = useState('')
   const q = useQuery({
