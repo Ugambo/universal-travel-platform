@@ -10,16 +10,30 @@ const FONT_URLS: Record<string, string> = {
   Nunito: 'Nunito:wght@400;600;700',
 }
 
-/** Relative luminance-based contrast choice for text on the primary colour (WCAG). */
-export function readableOn(hex: string): '#ffffff' | '#0f172a' {
+/** WCAG relative luminance of a #rrggbb colour, or null when it is not one. */
+function luminance(hex: string): number | null {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex)
-  if (!m) return '#ffffff'
+  if (!m) return null
   const n = parseInt(m[1], 16)
   const lin = (c: number) => {
     const v = c / 255
     return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
   }
-  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+  return 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+}
+
+/** WCAG contrast ratio of two #rrggbb colours (1 to 21), or null if either is invalid. */
+export function contrastRatio(a: string, b: string): number | null {
+  const la = luminance(a)
+  const lb = luminance(b)
+  if (la === null || lb === null) return null
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+}
+
+/** White or near-black, whichever reads better on the given colour (WCAG). */
+export function readableOn(hex: string): '#ffffff' | '#0f172a' {
+  const L = luminance(hex)
+  if (L === null) return '#ffffff'
   return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.05) ? '#ffffff' : '#0f172a'
 }
 
@@ -32,6 +46,7 @@ export function applyBranding(branding: Partial<Branding> | null | undefined, ro
   set('--brand-background', branding.background_color)
   set('--brand-text', branding.text_color)
   if (branding.primary_color) set('--brand-on-primary', readableOn(branding.primary_color))
+  if (branding.accent_color) set('--brand-on-accent', readableOn(branding.accent_color))
 
   const font = branding.font_family
   if (font && font !== 'system-ui') {
@@ -54,7 +69,19 @@ export function applyBranding(branding: Partial<Branding> | null | undefined, ro
   }
 }
 
-export function setDocumentMeta({ title, description, noindex }: { title?: string; description?: string | null; noindex?: boolean }) {
+let baseTitle = ''
+
+/** The site's own title (agency, console or platform name), without a page name. */
+export function siteTitle(): string {
+  return baseTitle
+}
+
+/**
+ * `site` names the whole site or console (true: the same as `title`); page titles are
+ * built from it ("About us · <site>").
+ */
+export function setDocumentMeta({ title, description, noindex, site }: { title?: string; description?: string | null; noindex?: boolean; site?: string | true }) {
+  if (site) baseTitle = site === true ? (title ?? baseTitle) : site
   if (title) document.title = title
   const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]')
   if (desc && description !== undefined) desc.content = description ?? ''

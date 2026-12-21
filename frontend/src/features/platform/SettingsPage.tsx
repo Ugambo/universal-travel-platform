@@ -86,7 +86,7 @@ export default function SettingsPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-4">
               <div className="flex h-14 w-40 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50">
-                {d.branding.logo_url ? <img src={d.branding.logo_url} alt="Platform logo" className="max-h-12 max-w-36" /> : <span className="text-xs text-slate-400">No logo</span>}
+                {d.branding.logo_url ? <img src={d.branding.logo_url} alt="Platform logo" className="max-h-12 max-w-36" /> : <span className="text-xs text-slate-500">No logo</span>}
               </div>
               <div className="flex flex-col gap-2">
                 <LogoUpload slot="logo" label="Logo" onDone={(s) => { saved(s); setDraft(draft && { ...draft, branding: { ...draft.branding, logo_url: s.branding.logo_url } }) }} />
@@ -95,7 +95,7 @@ export default function SettingsPage() {
             </div>
             <div className="flex items-center gap-4">
               <div className="flex size-14 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50">
-                {d.branding.favicon_url ? <img src={d.branding.favicon_url} alt="Favicon" className="size-8" /> : <span className="text-xs text-slate-400">None</span>}
+                {d.branding.favicon_url ? <img src={d.branding.favicon_url} alt="Favicon" className="size-8" /> : <span className="text-xs text-slate-500">None</span>}
               </div>
               <LogoUpload slot="favicon" label="Favicon" onDone={(s) => { saved(s); setDraft(draft && { ...draft, branding: { ...draft.branding, favicon_url: s.branding.favicon_url } }) }} />
             </div>

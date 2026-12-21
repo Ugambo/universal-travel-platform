@@ -59,7 +59,7 @@ export default function LoginPage() {
         <div role="tablist" aria-label="Account type" className="mb-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm">
           {(['customer', 'staff'] as const).map((p) => (
             <button key={p} role="tab" type="button" aria-selected={portal === p} onClick={() => setPortal(p)}
-              className={cx('rounded-md py-1.5 font-medium', portal === p ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500')}>
+              className={cx('rounded-md py-1.5 font-medium', portal === p ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
               {p === 'customer' ? 'Customer' : 'Agency staff'}
             </button>
           ))}

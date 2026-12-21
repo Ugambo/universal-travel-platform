@@ -89,7 +89,7 @@ export default function AgenciesPage() {
       <PageHeader title="Agencies" description="All agencies on the platform."
         actions={can(session, 'platform.agencies.manage') && <Button icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>New agency</Button>} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative w-full max-w-xs"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search agencies" className="pl-9" placeholder="Name, slug, e-mail, RC number" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-xs"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search agencies" className="pl-9" placeholder="Name, slug, e-mail, RC number" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <div role="tablist" aria-label="Filter by status" className="flex gap-1">
           {statuses.map((s) => (
             <button key={s.value} role="tab" aria-selected={(list.query.status ?? '') === s.value} onClick={() => list.setFilter('status', s.value || null)}

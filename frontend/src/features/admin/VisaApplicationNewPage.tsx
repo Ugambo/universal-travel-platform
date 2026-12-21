@@ -77,7 +77,7 @@ export default function VisaApplicationNewPage() {
               ) : (
                 <Field label="Find customer" hint="Name, e-mail or reference. Add new customers under Customers first.">{(p) => (
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" />
+                    <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" />
                     <Input {...p} className="pl-9" value={term} onChange={(e) => setTerm(e.target.value)} />
                   </div>
                 )}</Field>

@@ -188,7 +188,7 @@ export function OfferCard({ offer, selected, onSelect, actionLabel = 'Choose thi
           {offer.slices.map((s, i) => (
             <div key={i} className="flex flex-wrap items-center gap-x-2 text-sm text-slate-700">
               <span className="font-mono">{s.origin}</span> <span>{time(s.departing_at)}</span>
-              <ArrowRight className="size-3.5 text-slate-400" aria-label="to" />
+              <ArrowRight className="size-3.5 text-slate-500" aria-label="to" />
               <span className="font-mono">{s.destination}</span> <span>{time(s.arriving_at)}</span>
               <span className="text-slate-500">· {formatDate(s.departing_at)} · {formatDuration(s.duration)} · {s.stops === 0 ? 'Direct' : `${s.stops} stop${s.stops > 1 ? 's' : ''}`}</span>
               <span className="text-xs text-slate-500">({s.segments.map((x) => x.flight_number).filter(Boolean).join(', ')})</span>
@@ -217,7 +217,7 @@ export function FlightItinerary({ details, staff = false }: { details: FlightDet
   return (
     <div className="space-y-4 text-sm">
       <p className="text-slate-600">
-        <Plane className="mr-1 inline size-4 text-slate-400" aria-hidden />
+        <Plane className="mr-1 inline size-4 text-slate-500" aria-hidden />
         {tripTypeLabels[details.trip_type]} · {cabinLabels[details.cabin_class] ?? details.cabin_class}
         {details.flexible_dates && ' · flexible dates'}
         {details.preferred_airline && ` · prefers ${details.preferred_airline}`}
@@ -226,7 +226,7 @@ export function FlightItinerary({ details, staff = false }: { details: FlightDet
         {details.segments.map((s, i) => (
           <li key={i} className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 px-3 py-2">
             <span className="font-medium text-slate-900">{s.origin_name ?? s.origin}</span>
-            <ArrowRight className="size-3.5 text-slate-400" aria-label="to" />
+            <ArrowRight className="size-3.5 text-slate-500" aria-label="to" />
             <span className="font-medium text-slate-900">{s.destination_name ?? s.destination}</span>
             <span className="ml-auto text-slate-600">{formatDate(s.date)}</span>
           </li>

@@ -30,7 +30,7 @@ export default function HotelsPage() {
       <PageHeader title="Hotels" description="Hotels you work with. Published hotels appear on your website; customers request stays and you confirm with the hotel."
         actions={can('services.manage') && <Button icon={<Plus className="size-4" />} onClick={() => navigate('/admin/hotels/new')}>Add hotel</Button>} />
       <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search hotels" className="pl-9" placeholder="Name or city" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search hotels" className="pl-9" placeholder="Name or city" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <Select aria-label="Filter by status" className="w-44" value={list.query.status ?? ''} onChange={(e) => list.setFilter('status', e.target.value || null)}>
           <option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option>
         </Select>

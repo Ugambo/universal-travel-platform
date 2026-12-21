@@ -29,7 +29,7 @@ export default function InsurancePlansPage() {
       <PageHeader title="Insurance plans" description="Plans from the insurers you work with. Customers request a quote; you get the insurer's price and the insurer issues the policy."
         actions={can('services.manage') && <Button icon={<Plus className="size-4" />} onClick={() => navigate('/admin/insurance/new')}>Add plan</Button>} />
       <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search plans" className="pl-9" placeholder="Plan or insurer" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search plans" className="pl-9" placeholder="Plan or insurer" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <Select aria-label="Filter by status" className="w-44" value={list.query.status ?? ''} onChange={(e) => list.setFilter('status', e.target.value || null)}>
           <option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option>
         </Select>

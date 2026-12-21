@@ -100,7 +100,7 @@ export default function PackageDetailPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-6">
             <p className="text-sm text-slate-500">From</p>
             <p className="text-3xl font-bold text-slate-900">{formatMoney(pkg.effective_price, pkg.currency)}</p>
-            {pkg.discounted_price && <p className="text-sm text-slate-400 line-through">{formatMoney(pkg.price, pkg.currency)}</p>}
+            {pkg.discounted_price && <p className="text-sm text-slate-500 line-through">{formatMoney(pkg.price, pkg.currency)}</p>}
             {!!pkg.prices?.length && (
               <table className="mt-4 w-full text-sm"><caption className="sr-only">Price options</caption><tbody className="divide-y divide-slate-100">
                 {pkg.prices.map((p) => <tr key={p.id ?? p.label}><th scope="row" className="py-2 text-left font-normal text-slate-600">{p.label}</th><td className="py-2 text-right font-medium text-slate-900">{formatMoney(p.amount, pkg.currency)}</td></tr>)}

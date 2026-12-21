@@ -47,7 +47,7 @@ export default function DomainsPage() {
           {query.data.map((d) => (
             <Card key={d.id}>
               <div className="flex flex-wrap items-center gap-3">
-                <Globe2 className="size-5 text-slate-400" aria-hidden />
+                <Globe2 className="size-5 text-slate-500" aria-hidden />
                 <p className="font-medium text-slate-900">{d.domain}</p>
                 {d.is_primary && <Badge tone="blue">Primary</Badge>}
                 <Badge tone={d.verified ? 'green' : 'yellow'}>{d.verified ? 'Verified' : 'Pending verification'}</Badge>
@@ -63,8 +63,8 @@ export default function DomainsPage() {
                   <p className="font-medium text-slate-800">Create this DNS record at your domain provider, then click “Check DNS”:</p>
                   <dl className="mt-3 grid gap-2 sm:grid-cols-[100px_1fr]">
                     <dt className="text-slate-500">Type</dt><dd className="font-mono">{d.verification.type}</dd>
-                    <dt className="text-slate-500">Host</dt><dd className="flex items-center gap-2 font-mono break-all">{d.verification.host}<button type="button" aria-label="Copy host" onClick={() => copy(d.verification!.host)}><Copy className="size-4 text-slate-400" /></button></dd>
-                    <dt className="text-slate-500">Value</dt><dd className="flex items-center gap-2 font-mono break-all">{d.verification.value}<button type="button" aria-label="Copy value" onClick={() => copy(d.verification!.value)}><Copy className="size-4 text-slate-400" /></button></dd>
+                    <dt className="text-slate-500">Host</dt><dd className="flex items-center gap-2 font-mono break-all">{d.verification.host}<button type="button" aria-label="Copy host" onClick={() => copy(d.verification!.host)}><Copy className="size-4 text-slate-500" /></button></dd>
+                    <dt className="text-slate-500">Value</dt><dd className="flex items-center gap-2 font-mono break-all">{d.verification.value}<button type="button" aria-label="Copy value" onClick={() => copy(d.verification!.value)}><Copy className="size-4 text-slate-500" /></button></dd>
                   </dl>
                   <p className="mt-3 text-slate-500">Also point the domain itself (CNAME or A record) at the platform as described in the deployment guide. {d.last_check_error && <span className="text-amber-700">Last check: {d.last_check_error}</span>}</p>
                 </div>

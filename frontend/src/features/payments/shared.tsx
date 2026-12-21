@@ -76,7 +76,7 @@ export function RefundsList({ refunds, actions }: { refunds: Refund[]; actions?:
             {r.reason && <p className="text-slate-600">“{r.reason}”</p>}
             {r.decision_note && <p className="text-slate-500">Agency: {r.decision_note}</p>}
             {r.failure_reason && <p className="text-red-700">{r.failure_reason}</p>}
-            <p className="text-xs text-slate-400">{r.requested_via === 'customer' ? 'Requested by the customer' : `Issued by ${r.processed_by ?? 'the agency'}`} · {formatDate(r.created_at)}{r.completed_at && ` · completed ${formatDate(r.completed_at)}`}</p>
+            <p className="text-xs text-slate-500">{r.requested_via === 'customer' ? 'Requested by the customer' : `Issued by ${r.processed_by ?? 'the agency'}`} · {formatDate(r.created_at)}{r.completed_at && ` · completed ${formatDate(r.completed_at)}`}</p>
           </div>
           {actions && <div className="flex flex-wrap gap-1">{actions(r)}</div>}
         </li>

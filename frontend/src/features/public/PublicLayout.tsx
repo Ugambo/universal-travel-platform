@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Mail, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react'
 import { cx } from '../../components/ui'
+import { RouteAnnouncer } from '../../components/layout/RouteAnnouncer'
 import { useAgencySite } from '../site/SiteProvider'
 import { useSession } from '../auth/session'
 import { useHasPackages } from './catalogue'
@@ -55,6 +56,7 @@ export function PublicLayout() {
         )}
       </header>
 
+      <RouteAnnouncer />
       <main id="main" className="flex-1"><Outlet /></main>
 
       <footer className="bg-brand-secondary text-white/80">

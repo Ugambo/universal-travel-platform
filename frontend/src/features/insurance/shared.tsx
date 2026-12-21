@@ -28,7 +28,7 @@ export function PlanCard({ plan, selected, onSelect }: { plan: InsurancePlan; se
         <p className="text-sm font-medium text-slate-500">Insurer: {plan.insurer_name}</p>
         <Badge tone="blue">{plan.plan_type_label}</Badge>
       </div>
-      <h3 className="mt-2 flex items-center gap-2 font-semibold text-slate-900"><ShieldCheck className="size-4 text-slate-400" aria-hidden />{plan.name}</h3>
+      <h3 className="mt-2 flex items-center gap-2 font-semibold text-slate-900"><ShieldCheck className="size-4 text-slate-500" aria-hidden />{plan.name}</h3>
       {plan.summary && <p className="mt-2 text-sm text-slate-600">{plan.summary}</p>}
       {plan.benefits.length > 0 && (
         <table className="mt-4 w-full text-sm">
@@ -62,7 +62,7 @@ export function InsuranceCover({ details, staff = false }: { details: InsuranceC
   return (
     <div className="space-y-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <ShieldCheck className="size-4 text-slate-400" aria-hidden />
+        <ShieldCheck className="size-4 text-slate-500" aria-hidden />
         {d.plan
           ? <span className="font-medium text-slate-900">{d.plan.name} <span className="font-normal text-slate-500">· insurer {d.plan.insurer_name}</span></span>
           : <span className="font-medium text-slate-900">No plan chosen: recommend one</span>}

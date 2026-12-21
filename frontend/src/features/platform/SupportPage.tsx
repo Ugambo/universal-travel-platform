@@ -26,7 +26,7 @@ export default function SupportPage() {
     { key: 'agency', header: 'Agency', render: (t) => t.agency?.name ?? '—' },
     { key: 'priority', header: 'Priority', render: (t) => <Badge tone={priorityTone[t.priority]}>{t.priority}</Badge> },
     { key: 'status', header: 'Status', render: (t) => <div><SupportStatusBadge ticket={t} />{t.status !== 'closed' && t.last_reply_by === 'agency' && <p className="mt-1 text-xs font-medium text-amber-700">Agency replied last</p>}</div> },
-    { key: 'assigned', header: 'Assigned', render: (t) => t.assigned_to?.name ?? <span className="text-slate-400">Nobody</span> },
+    { key: 'assigned', header: 'Assigned', render: (t) => t.assigned_to?.name ?? <span className="text-slate-500">Nobody</span> },
     { key: 'activity', header: 'Last activity', render: (t) => <span className="text-sm">{formatDateTime(t.last_activity_at)}</span> },
   ]
 

@@ -35,7 +35,7 @@ export function ImageField({ label, value, onChange }: { label: string; value: s
     <div>
       <p className="mb-1 text-sm font-medium text-slate-700">{label}</p>
       <div className="flex items-center gap-3">
-        {value ? <img src={value} alt="" className="h-20 w-28 rounded-lg object-cover ring-1 ring-slate-200" /> : <div className="flex h-20 w-28 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-400">No image</div>}
+        {value ? <img src={value} alt="" className="h-20 w-28 rounded-lg object-cover ring-1 ring-slate-200" /> : <div className="flex h-20 w-28 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-600">No image</div>}
         <div className="flex flex-col gap-2">
           <Picker label={value ? 'Replace image' : 'Upload image'} onFiles={async ([f]) => {
             try { onChange(await uploadImage(f)) } catch (e) { toast.error(toApiError(e).fieldErrors.file?.[0] ?? toApiError(e).message) }

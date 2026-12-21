@@ -103,7 +103,7 @@ export default function BookingDetailPage() {
 
   return (
     <>
-      <PageHeader title={`${b.reference}`} description={<span className="flex flex-wrap items-center gap-2"><StatusBadge status={b.status} label={b.status_label} /><span>{b.contact_name}</span><span className="text-slate-400">·</span><span>received {formatDateTime(b.created_at)} via {b.source}</span></span>}
+      <PageHeader title={`${b.reference}`} description={<span className="flex flex-wrap items-center gap-2"><StatusBadge status={b.status} label={b.status_label} /><span>{b.contact_name}</span><span className="text-slate-500">·</span><span>received {formatDateTime(b.created_at)} via {b.source}</span></span>}
         breadcrumbs={<Link to="/admin/bookings" className="inline-flex items-center gap-1 hover:underline"><ArrowLeft className="size-4" />Bookings</Link>}
         actions={<div className="flex flex-wrap gap-2">
           {transitions.map((t) => <Button key={t} size="sm" variant={t === 'cancelled' || t === 'failed' ? 'danger' : 'secondary'} onClick={() => { setNote(''); changeStatus.reset(); setTransition(t) }}>{actionLabels[t] ?? humanize(t)}</Button>)}
@@ -153,7 +153,7 @@ export default function BookingDetailPage() {
                       )}
                     </div>
                     <QuotationView q={q} />
-                    {q.sent_at && <p className="mt-2 text-xs text-slate-400">Sent {formatDateTime(q.sent_at)}{q.responded_at && ` · answered ${formatDateTime(q.responded_at)}`}</p>}
+                    {q.sent_at && <p className="mt-2 text-xs text-slate-500">Sent {formatDateTime(q.sent_at)}{q.responded_at && ` · answered ${formatDateTime(q.responded_at)}`}</p>}
                   </li>
                 ))}
               </ul>

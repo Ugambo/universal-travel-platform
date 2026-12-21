@@ -73,7 +73,7 @@ export default function EnquiriesPage() {
     <>
       <PageHeader title="Enquiries" description="Messages sent through your website's contact and trip-planner forms." />
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search enquiries" className="pl-9" placeholder="Search name, e-mail, reference" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search enquiries" className="pl-9" placeholder="Search name, e-mail, reference" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <div className="flex gap-1 rounded-lg bg-slate-100 p-1 text-sm" role="group" aria-label="Filter by status">
           {[['', 'All'], ...Object.entries(statusLabel)].map(([k, v]) => (
             <button key={k} type="button" aria-pressed={(list.query.status ?? '') === k} onClick={() => list.setFilter('status', k || null)}

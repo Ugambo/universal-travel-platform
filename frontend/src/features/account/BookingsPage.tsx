@@ -27,7 +27,7 @@ export default function AccountBookingsPage() {
             </div>
             <div className="flex shrink-0 items-center gap-3 text-right">
               <div><StatusBadge status={b.status} label={b.status_label} />{Number(b.total) > 0 && <p className="mt-1 text-sm font-medium text-slate-900">{formatMoney(b.total, b.currency)}</p>}</div>
-              <ChevronRight className="size-5 text-slate-400" aria-hidden />
+              <ChevronRight className="size-5 text-slate-500" aria-hidden />
             </div>
           </Link>
         </li>

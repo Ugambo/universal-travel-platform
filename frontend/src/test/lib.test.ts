@@ -1,7 +1,7 @@
 import { AxiosError } from 'axios'
 import { describe, expect, it } from 'vitest'
 import { toApiError } from '../lib/api'
-import { readableOn } from '../lib/branding'
+import { contrastRatio, readableOn } from '../lib/branding'
 import { nullifyEmpty, passwordRule } from '../lib/forms'
 import { csvCell } from '../lib/useListParams'
 import { slugify } from '../features/platform/shared'
@@ -53,5 +53,19 @@ describe('CSV export', () => {
     expect(csvCell('+2348000000')).toBe("'+2348000000")
     expect(csvCell('a,b')).toBe('"a,b"')
     expect(csvCell(null)).toBe('')
+  })
+})
+
+describe('contrastRatio', () => {
+  it('follows the WCAG formula', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5)
+    expect(contrastRatio('#ffffff', '#ffffff')).toBe(1)
+    expect(contrastRatio('#62748e', '#ffffff')).toBeCloseTo(4.76, 2)
+    expect(contrastRatio('#90a1b9', '#ffffff')).toBeCloseTo(2.63, 2)
+  })
+
+  it('is symmetric and rejects malformed colours', () => {
+    expect(contrastRatio('#0f4c81', '#f8fafc')).toBe(contrastRatio('#f8fafc', '#0f4c81'))
+    expect(contrastRatio('red', '#ffffff')).toBeNull()
   })
 })

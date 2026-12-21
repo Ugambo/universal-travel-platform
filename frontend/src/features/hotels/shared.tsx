@@ -18,7 +18,7 @@ export function HotelStay({ details, staff = false }: { details: HotelStayDetail
   return (
     <div className="space-y-3 text-sm">
       <div className="flex flex-wrap items-center gap-2">
-        <BedDouble className="size-4 text-slate-400" aria-hidden />
+        <BedDouble className="size-4 text-slate-500" aria-hidden />
         {d.hotel
           ? <span className="font-medium text-slate-900">{d.hotel.name}, {d.hotel.city} <Stars n={d.hotel.star_rating} className="size-3.5" /></span>
           : <span className="font-medium text-slate-900">Any hotel in {d.destination}</span>}

@@ -179,7 +179,7 @@ export default function DashboardPage() {
                 {enquiries.data.data.map((e) => (
                   <li key={e.id} className="flex items-center justify-between gap-4 py-3 text-sm">
                     <div className="min-w-0"><p className="truncate font-medium text-slate-900">{e.name}</p><p className="truncate text-slate-500">{e.subject || e.reference}</p></div>
-                    <div className="flex shrink-0 items-center gap-3"><Badge tone={e.status === 'new' ? 'blue' : statusTone(e.status)}>{e.status.replace('_', ' ')}</Badge><span className="text-xs text-slate-400">{new Date(e.created_at).toLocaleDateString()}</span></div>
+                    <div className="flex shrink-0 items-center gap-3"><Badge tone={e.status === 'new' ? 'blue' : statusTone(e.status)}>{e.status.replace('_', ' ')}</Badge><span className="text-xs text-slate-500">{new Date(e.created_at).toLocaleDateString()}</span></div>
                   </li>
                 ))}
               </ul>
@@ -198,7 +198,7 @@ export default function DashboardPage() {
                 <li key={c.label}>
                   <Link to={c.to} className="flex items-center gap-2 hover:underline">
                     {c.done ? <CheckCircle2 className="size-4 text-emerald-600" aria-label="Done" /> : <Circle className="size-4 text-slate-300" aria-label="To do" />}
-                    <span className={c.done ? 'text-slate-400 line-through' : 'text-slate-700'}>{c.label}</span>
+                    <span className={c.done ? 'text-slate-500 line-through' : 'text-slate-700'}>{c.label}</span>
                   </Link>
                 </li>
               ))}

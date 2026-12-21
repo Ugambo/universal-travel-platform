@@ -30,9 +30,9 @@ function PlanCard({ option, state, onChoose }: { option: PlanOption; state: Agen
         <li>{p.storage_mb ? `${p.storage_mb >= 1024 ? `${p.storage_mb / 1024} GB` : `${p.storage_mb} MB`} storage` : 'Unlimited storage'}</li>
         <li>{p.services ? `${p.services.length} services` : 'All services'}</li>
         {state.features.map((f) => (
-          <li key={f.key} className="flex items-center gap-1.5">{p.features[f.key] ? <Check className="size-3.5 text-emerald-600" aria-hidden /> : <X className="size-3.5 text-slate-400" aria-hidden />}<span className={p.features[f.key] ? '' : 'text-slate-400 line-through'}>{f.name}</span></li>
+          <li key={f.key} className="flex items-center gap-1.5">{p.features[f.key] ? <Check className="size-3.5 text-emerald-600" aria-hidden /> : <X className="size-3.5 text-slate-500" aria-hidden />}<span className={p.features[f.key] ? '' : 'text-slate-500 line-through'}>{f.name}</span></li>
         ))}
-        <li className="flex items-center gap-1.5">{p.custom_domain_allowed ? <Check className="size-3.5 text-emerald-600" aria-hidden /> : <X className="size-3.5 text-slate-400" aria-hidden />}<span className={p.custom_domain_allowed ? '' : 'text-slate-400 line-through'}>Custom domain</span></li>
+        <li className="flex items-center gap-1.5">{p.custom_domain_allowed ? <Check className="size-3.5 text-emerald-600" aria-hidden /> : <X className="size-3.5 text-slate-500" aria-hidden />}<span className={p.custom_domain_allowed ? '' : 'text-slate-500 line-through'}>Custom domain</span></li>
       </ul>
       {blocked && <div className="mt-3 rounded-lg bg-amber-50 p-3 text-amber-900"><p className="text-sm font-medium">Before you can move to {p.name}:</p><ConflictList conflicts={option.conflicts} /></div>}
       <div className="mt-auto flex flex-wrap gap-2 pt-4">

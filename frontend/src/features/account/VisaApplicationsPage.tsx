@@ -29,7 +29,7 @@ export default function VisaApplicationsPage() {
             </div>
             <div className="flex shrink-0 items-center gap-3">
               <VisaStatusBadge status={a.status} label={a.status_label} />
-              <ChevronRight className="size-5 text-slate-400" aria-hidden />
+              <ChevronRight className="size-5 text-slate-500" aria-hidden />
             </div>
           </Link>
         </li>

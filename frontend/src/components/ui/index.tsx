@@ -12,7 +12,7 @@ export function cx(...classes: Array<string | false | null | undefined>) {
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent'
 const variants: Record<Variant, string> = {
   primary: 'bg-brand text-on-brand hover:brightness-110 shadow-sm',
-  accent: 'bg-brand-accent text-slate-900 hover:brightness-105 shadow-sm',
+  accent: 'bg-brand-accent text-on-accent hover:brightness-105 shadow-sm',
   secondary: 'bg-white text-slate-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
   ghost: 'text-slate-700 hover:bg-slate-100',
   danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm',
@@ -45,7 +45,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 })
 
 // ---------------------------------------------------------------- Form fields
-const inputBase = 'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand disabled:bg-slate-50 disabled:text-slate-500'
+const inputBase = 'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-500 focus:ring-2 focus:ring-inset focus:ring-brand disabled:bg-slate-50 disabled:text-slate-500'
 
 interface FieldProps {
   label: string
@@ -163,7 +163,7 @@ export function Spinner({ label = 'Loading' }: { label?: string }) {
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
-      <Inbox className="mb-3 size-8 text-slate-400" aria-hidden />
+      <Inbox className="mb-3 size-8 text-slate-500" aria-hidden />
       <p className="font-medium text-slate-800">{title}</p>
       {description && <p className="mt-1 max-w-md text-sm text-slate-500">{description}</p>}
       {action && <div className="mt-4">{action}</div>}

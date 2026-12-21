@@ -36,7 +36,7 @@ export function RequirementList({ requirements }: { requirements: VisaRequiremen
     <ul className="space-y-2">
       {requirements.map((r) => (
         <li key={r.label} className="flex gap-2 text-sm">
-          <FileText className="mt-0.5 size-4 shrink-0 text-slate-400" aria-hidden />
+          <FileText className="mt-0.5 size-4 shrink-0 text-slate-500" aria-hidden />
           <div>
             <p className="font-medium text-slate-800">{r.label} {!r.required && <span className="font-normal text-slate-500">(if applicable)</span>}</p>
             {r.description && <p className="text-slate-600">{r.description}</p>}

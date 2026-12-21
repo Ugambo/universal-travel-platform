@@ -31,7 +31,7 @@ export default function PackagesPage() {
         <div><p className="font-medium text-slate-900">{p.title} {p.is_featured && <Star className="inline size-3.5 fill-amber-400 text-amber-400" aria-label="Featured" />}</p><p className="text-xs text-slate-500">{humanize(p.service_key)}{p.destination && ` · ${p.destination.name}`}</p></div>
       </div>
     ) },
-    { key: 'price', header: 'Price', sortable: true, render: (p) => <span>{formatMoney(p.effective_price, p.currency)}{p.discounted_price && <span className="ml-1 text-xs text-slate-400 line-through">{formatMoney(p.price, p.currency)}</span>}</span> },
+    { key: 'price', header: 'Price', sortable: true, render: (p) => <span>{formatMoney(p.effective_price, p.currency)}{p.discounted_price && <span className="ml-1 text-xs text-slate-500 line-through">{formatMoney(p.price, p.currency)}</span>}</span> },
     { key: 'duration', header: 'Duration', render: (p) => `${p.duration_days}d / ${p.duration_nights}n` },
     { key: 'status', header: 'Status', render: (p) => <Badge tone={p.status === 'published' ? 'green' : p.status === 'archived' ? 'red' : 'gray'}>{p.status}</Badge> },
     { key: 'updated_at', header: 'Updated', sortable: true, render: (p) => new Date(p.updated_at).toLocaleDateString() },
@@ -48,7 +48,7 @@ export default function PackagesPage() {
       <PageHeader title="Tour packages" description="Packages published here appear on your website. Bookings for them arrive as requests you quote."
         actions={canManage && <><Link to="/admin/package-categories" className="text-sm font-medium text-brand hover:underline">Categories</Link><Button icon={<Plus className="size-4" />} onClick={() => navigate('/admin/packages/new')}>New package</Button></>} />
       <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search packages" className="pl-9" placeholder="Search" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search packages" className="pl-9" placeholder="Search" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <Select aria-label="Filter by status" className="w-40" value={list.query.status ?? ''} onChange={(e) => list.setFilter('status', e.target.value || null)}><option value="">All</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></Select>
       </div>
       {query.isError ? <Alert>{toApiError(query.error).message}</Alert> : (

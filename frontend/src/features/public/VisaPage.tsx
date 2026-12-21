@@ -61,7 +61,7 @@ export default function VisaPage() {
                     <p className="text-sm font-medium text-slate-500">{countryName(v.country_code)}</p>
                     <Badge tone="blue">{v.visa_category_label}</Badge>
                   </div>
-                  <h3 className="mt-2 flex items-center gap-2 font-semibold text-slate-900 group-hover:text-brand"><Stamp className="size-4 text-slate-400" aria-hidden />{v.name}</h3>
+                  <h3 className="mt-2 flex items-center gap-2 font-semibold text-slate-900 group-hover:text-brand"><Stamp className="size-4 text-slate-500" aria-hidden />{v.name}</h3>
                   {v.short_description && <p className="mt-2 line-clamp-3 text-sm text-slate-600">{v.short_description}</p>}
                   <div className="mt-auto space-y-1 pt-4 text-sm">
                     {v.processing_time && <p className="flex items-center gap-1 text-slate-600"><Clock className="size-3.5" aria-hidden />{v.processing_time}</p>}

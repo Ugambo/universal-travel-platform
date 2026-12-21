@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '../../lib/zod'
 import { ImageUp } from 'lucide-react'
 import { Alert, Button, Card, Field, Input, PageHeader, Select, useToast } from '../../components/ui'
-import { readableOn } from '../../lib/branding'
+import { contrastRatio, readableOn } from '../../lib/branding'
 import { applyServerErrors, } from '../../lib/forms'
 import { toApiError } from '../../lib/api'
 import { useAdmin } from './context'
@@ -31,7 +31,7 @@ function UploadSlot({ label, slot, url, hint }: { label: string; slot: 'logo' | 
   return (
     <div className="flex items-center gap-4 rounded-xl border border-slate-200 p-4">
       <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100">
-        {url ? <img src={url} alt={`${label} preview`} className="max-h-full max-w-full object-contain" /> : <ImageUp className="size-6 text-slate-400" aria-hidden />}
+        {url ? <img src={url} alt={`${label} preview`} className="max-h-full max-w-full object-contain" /> : <ImageUp className="size-6 text-slate-500" aria-hidden />}
       </div>
       <div className="flex-1"><p className="font-medium text-slate-900">{label}</p><p className="text-xs text-slate-500">{hint}</p></div>
       <input ref={input} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/x-icon" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} aria-label={`Upload ${label}`} />
@@ -97,13 +97,35 @@ export default function BrandingPage() {
             <div className="px-5 py-10" style={{ background: `linear-gradient(135deg, ${v.secondary_color}, ${v.primary_color})`, color: '#fff' }}>
               <p className="text-2xl font-bold">{settings.website.hero_headline || agency.name}</p>
               <p className="mt-2 text-sm opacity-85">{settings.website.hero_subheadline}</p>
-              <span className="mt-4 inline-block rounded-md px-4 py-2 text-sm font-medium" style={{ background: v.accent_color, color: '#0f172a' }}>Request options</span>
+              <span className="mt-4 inline-block rounded-md px-4 py-2 text-sm font-medium" style={{ background: v.accent_color, color: readableOn(v.accent_color ?? '#ffffff') }}>Request options</span>
             </div>
             <div className="p-5 text-sm">Body text in your chosen colours and font. <span style={{ color: v.primary_color }} className="font-medium">Links use the primary colour.</span></div>
           </div>
           {v.primary_color && readableOn(v.primary_color) === '#0f172a' && <p className="mt-3 text-xs text-amber-700">Your primary colour is light, so dark text is used on buttons for readability.</p>}
+          <ContrastWarnings text={v.text_color} background={v.background_color} primary={v.primary_color} />
         </Card>
       </div>
     </>
+  )
+}
+
+/**
+ * WCAG 2.1 AA asks for 4.5:1 between normal text and its background. Agencies choose
+ * their own colours, so this only warns; it does not refuse a choice.
+ */
+function ContrastWarnings({ text, background, primary }: { text?: string | null; background?: string | null; primary?: string | null }) {
+  const bg = background || '#ffffff'
+  const checks = [
+    { label: 'Body text on the background', ratio: text ? contrastRatio(text, bg) : null },
+    { label: 'Links (primary colour) on the background', ratio: primary ? contrastRatio(primary, bg) : null },
+  ].filter((c): c is { label: string; ratio: number } => c.ratio !== null && c.ratio < 4.5)
+  if (checks.length === 0) return null
+  return (
+    <div role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-800">
+      <p className="font-medium">Some text may be hard to read</p>
+      <ul className="mt-1 list-disc pl-4">
+        {checks.map((c) => <li key={c.label}>{c.label}: contrast {c.ratio.toFixed(1)}:1, below the recommended 4.5:1 (WCAG 2.1 AA).</li>)}
+      </ul>
+    </div>
   )
 }

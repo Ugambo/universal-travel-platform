@@ -25,7 +25,7 @@ function PaymentsTab() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="relative w-full max-w-xs"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search payments" className="pl-9" placeholder="Reference, receipt, bank ref." value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-xs"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search payments" className="pl-9" placeholder="Reference, receipt, bank ref." value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <Select aria-label="Filter by status" className="w-44" value={list.query.status ?? ''} onChange={(e) => list.setFilter('status', e.target.value || null)}>
           <option value="">All statuses</option>{Object.entries(paymentStatusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </Select>

@@ -27,7 +27,7 @@ export function PackageCard({ pkg }: { pkg: TourPackage }) {
           <p className="flex items-center gap-1 text-sm text-slate-500"><Clock className="size-4" aria-hidden />{plural(pkg.duration_days, 'day')}{pkg.duration_nights > 0 && ` / ${plural(pkg.duration_nights, 'night')}`}</p>
           <p className="text-right">
             <span className="block text-xs text-slate-500">From</span>
-            {discounted && <span className="mr-1 text-sm text-slate-400 line-through">{formatMoney(pkg.price, pkg.currency)}</span>}
+            {discounted && <span className="mr-1 text-sm text-slate-500 line-through">{formatMoney(pkg.price, pkg.currency)}</span>}
             <span className="text-lg font-semibold text-slate-900">{formatMoney(pkg.effective_price, pkg.currency)}</span>
           </p>
         </div>

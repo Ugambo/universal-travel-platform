@@ -180,7 +180,7 @@ export default function OverviewPage() {
           <Card title="Newest agencies">
             {d.recent_agencies.length === 0 ? <p className="text-sm text-slate-500">No agencies yet.</p> : (
               <ul className="divide-y divide-slate-100 text-sm">{d.recent_agencies.map((r) => (
-                <li key={r.uuid} className="flex items-center justify-between py-2"><Link to={`/platform/agencies/${r.uuid}`} className="font-medium text-slate-900 hover:text-brand">{r.name}</Link><span className="flex items-center gap-2"><Badge tone={statusTone(r.status)}>{r.status.replace('_', ' ')}</Badge><span className="text-slate-400">{formatDate(r.created_at)}</span></span></li>
+                <li key={r.uuid} className="flex items-center justify-between py-2"><Link to={`/platform/agencies/${r.uuid}`} className="font-medium text-slate-900 hover:text-brand">{r.name}</Link><span className="flex items-center gap-2"><Badge tone={statusTone(r.status)}>{r.status.replace('_', ' ')}</Badge><span className="text-slate-500">{formatDate(r.created_at)}</span></span></li>
               ))}</ul>
             )}
           </Card>

@@ -57,7 +57,7 @@ export default function StaffPage() {
 
   const isSelf = (m: StaffMember) => m.user.id === session?.user.id
   const columns: Column<StaffMember>[] = [
-    { key: 'name', header: 'Name', render: (m) => <div><p className="font-medium text-slate-900">{m.user.name}{isSelf(m) && <span className="ml-2 text-xs text-slate-400">(you)</span>}</p><p className="text-xs text-slate-500">{m.user.email}</p></div> },
+    { key: 'name', header: 'Name', render: (m) => <div><p className="font-medium text-slate-900">{m.user.name}{isSelf(m) && <span className="ml-2 text-xs text-slate-500">(you)</span>}</p><p className="text-xs text-slate-500">{m.user.email}</p></div> },
     { key: 'role', header: 'Role', render: (m) => canManage && !isSelf(m) ? (
       <Select aria-label={`Role for ${m.user.name}`} className="w-52" value={m.role.id} onChange={(e) => update.mutate({ id: m.id, data: { role_id: Number(e.target.value) } })}>
         {roles.data?.data.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}

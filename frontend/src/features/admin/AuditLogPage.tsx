@@ -18,7 +18,7 @@ export function AuditTable({ endpoint }: { endpoint: string }) {
   ]
   return (
     <>
-      <div className="relative mb-4 max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search audit log" className="pl-9" placeholder="Search actions" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+      <div className="relative mb-4 max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search audit log" className="pl-9" placeholder="Search actions" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
       {query.isError ? <Alert>{toApiError(query.error).message}</Alert> : (
         <>
           <DataTable columns={columns} rows={query.data?.data ?? []} rowKey={(e) => e.id} sort={list.query.sort} onSort={list.setSort} loading={query.isPending} />

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { LogOut, Menu, X, type LucideIcon } from 'lucide-react'
 import { cx } from '../ui'
+import { RouteAnnouncer } from './RouteAnnouncer'
 import { useAuthActions, useSession } from '../../features/auth/session'
 
 export interface NavItem { to: string; label: string; icon: LucideIcon; end?: boolean }
@@ -18,7 +19,7 @@ export function ConsoleLayout({ brand, groups, topbar, children }: { brand: Reac
     <nav aria-label="Console" className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-5">
       {groups.filter((g) => g.items.length).map((g, i) => (
         <div key={g.label ?? i}>
-          {g.label && <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{g.label}</p>}
+          {g.label && <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{g.label}</p>}
           <ul className="space-y-0.5">
             {g.items.map((item) => (
               <li key={item.to}>
@@ -36,6 +37,7 @@ export function ConsoleLayout({ brand, groups, topbar, children }: { brand: Reac
 
   return (
     <div className="min-h-screen bg-slate-50">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow">Skip to content</a>
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">{brand}</div>
         {sidebar}
@@ -67,7 +69,8 @@ export function ConsoleLayout({ brand, groups, topbar, children }: { brand: Reac
             </div>
           )}
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children ?? <Outlet />}</main>
+        <RouteAnnouncer />
+        <main id="main" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">{children ?? <Outlet />}</main>
       </div>
     </div>
   )

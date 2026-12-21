@@ -121,7 +121,7 @@ export default function DestinationsPage() {
     <>
       <PageHeader title="Destinations" description="Places shown on your website. Packages can be linked to a destination." actions={<Button icon={<Plus className="size-4" />} onClick={() => setEditing('new')}>Add destination</Button>} />
       <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search destinations" className="pl-9" placeholder="Search" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search destinations" className="pl-9" placeholder="Search" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <Select aria-label="Filter by status" className="w-40" value={list.query.status ?? ''} onChange={(e) => list.setFilter('status', e.target.value || null)}><option value="">All</option><option value="published">Published</option><option value="draft">Draft</option></Select>
       </div>
       {query.isError ? <Alert>{toApiError(query.error).message}</Alert> : (

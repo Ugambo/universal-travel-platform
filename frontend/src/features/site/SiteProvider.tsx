@@ -29,11 +29,12 @@ export function SiteProvider({ children }: { children: ReactNode }) {
         title: site.settings.seo.meta_title || site.settings.website.title || site.agency.name,
         description: site.settings.seo.meta_description || site.settings.website.description,
         noindex: !site.settings.seo.allow_indexing,
+        site: site.agency.name,
       })
     } else if (site?.kind === 'platform') {
       // Unset platform colours keep the built-in theme.
       applyBranding(Object.fromEntries(Object.entries(site.platform.branding ?? {}).filter(([, v]) => v)) as Partial<Branding>)
-      setDocumentMeta({ title: site.platform.name })
+      setDocumentMeta({ title: site.platform.name, site: true })
     }
   }, [query.data])
 

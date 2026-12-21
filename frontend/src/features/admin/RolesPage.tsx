@@ -31,7 +31,7 @@ function RoleEditor({ role, catalogue, mine, onDone }: { role: Role | null; cata
               <label key={p.key} className="flex items-start gap-2 py-1 text-sm">
                 <input type="checkbox" className="mt-0.5" disabled={!mine.includes(p.key)} checked={selected.includes(p.key)}
                   onChange={(e) => setSelected(e.target.checked ? [...selected, p.key] : selected.filter((k) => k !== p.key))} />
-                <span className={mine.includes(p.key) ? '' : 'text-slate-400'}>{p.description}</span>
+                <span className={mine.includes(p.key) ? '' : 'text-slate-500'}>{p.description}</span>
               </label>
             ))}
           </fieldset>

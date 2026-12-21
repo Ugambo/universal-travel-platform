@@ -11,7 +11,7 @@ export default function PlatformLayout() {
   const site = useSite()
   const name = site.kind === 'platform' ? site.platform.name : 'Platform'
   const logo = site.kind === 'platform' ? site.platform.branding?.logo_url ?? null : null
-  useEffect(() => setDocumentMeta({ title: `${name} · Platform console`, noindex: true }), [name])
+  useEffect(() => setDocumentMeta({ title: `${name} · Platform console`, noindex: true, site: true }), [name])
 
   const groups: NavGroup[] = [
     { items: [

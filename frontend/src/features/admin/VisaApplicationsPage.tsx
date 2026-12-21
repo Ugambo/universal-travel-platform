@@ -25,7 +25,7 @@ export default function VisaApplicationsPage() {
     { key: 'service', header: 'Visa', render: (a) => <div><p className="text-slate-900">{a.service.name}</p><p className="text-xs text-slate-500">{countryName(a.destination_country)} · {a.visa_category_label}</p></div> },
     { key: 'travel_date', header: 'Travel', sortable: true, render: (a) => (a.travel_date ? formatDate(a.travel_date) : '—') },
     { key: 'documents', header: 'Docs', render: (a) => a.documents_count ?? 0 },
-    { key: 'assignee', header: 'Assigned', render: (a) => a.assignee?.name ?? <span className="text-slate-400">—</span> },
+    { key: 'assignee', header: 'Assigned', render: (a) => a.assignee?.name ?? <span className="text-slate-500">—</span> },
     { key: 'status', header: 'Status', sortable: true, render: (a) => <VisaStatusBadge status={a.status} label={a.status_label} /> },
     { key: 'updated_at', header: 'Updated', sortable: true, render: (a) => formatDate(a.updated_at) },
   ]
@@ -35,7 +35,7 @@ export default function VisaApplicationsPage() {
       <PageHeader title="Visa applications" description="Review applications and documents, lodge them with the authority, and record the authority's decision."
         actions={<Button icon={<Plus className="size-4" />} onClick={() => navigate('/admin/visa/applications/new')}>New application</Button>} />
       <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search visa applications" className="pl-9" placeholder="Reference, name or e-mail" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search visa applications" className="pl-9" placeholder="Reference, name or e-mail" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <Select aria-label="Filter by status" className="w-52" value={list.query.status ?? (list.query.open === '1' ? 'open' : '')}
           onChange={(e) => { const v = e.target.value; list.setFilters({ open: v === 'open' ? '1' : null, status: v && v !== 'open' ? v : null }) }}>
           <option value="">All statuses</option><option value="open">All open</option>

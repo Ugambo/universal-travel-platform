@@ -60,9 +60,9 @@ export default function HomePage() {
               {services.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
             </Select>
           )}</Field>
-          <Field label="Destination">{(p) => <div className="relative"><MapPin className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input {...p} className="pl-9" placeholder="City or country" {...register('destination')} /></div>}</Field>
-          <Field label="Departure date">{(p) => <div className="relative"><CalendarDays className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input {...p} className="pl-9" type="date" min={today} {...register('date')} /></div>}</Field>
-          <Field label="Travellers">{(p) => <div className="relative"><Users className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input {...p} className="pl-9" type="number" min={1} max={500} {...register('travellers')} /></div>}</Field>
+          <Field label="Destination">{(p) => <div className="relative"><MapPin className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input {...p} className="pl-9" placeholder="City or country" {...register('destination')} /></div>}</Field>
+          <Field label="Departure date">{(p) => <div className="relative"><CalendarDays className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input {...p} className="pl-9" type="date" min={today} {...register('date')} /></div>}</Field>
+          <Field label="Travellers">{(p) => <div className="relative"><Users className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input {...p} className="pl-9" type="number" min={1} max={500} {...register('travellers')} /></div>}</Field>
           <Button type="submit" size="lg" icon={<Search className="size-4" />}>Request options</Button>
         </form>
         <p className="mt-3 text-center text-xs text-slate-500">Requests are handled as enquiries. Prices and availability are confirmed by the team in a quotation.</p>

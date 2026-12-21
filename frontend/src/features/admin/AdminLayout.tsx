@@ -25,7 +25,7 @@ export default function AdminLayout() {
   const query = useAgencyContextQuery()
 
   useEffect(() => {
-    setDocumentMeta({ title: query.data ? `${query.data.agency.name} · Admin` : 'Admin', noindex: true })
+    setDocumentMeta({ title: query.data ? `${query.data.agency.name} · Admin` : 'Admin', noindex: true, site: true })
     if (query.data) applyBranding(query.data.settings.branding)
   }, [query.data])
 
@@ -80,7 +80,7 @@ export default function AdminLayout() {
 
   const switcher = isCentral && memberships.length > 1 ? (
     <label className="flex items-center gap-2 text-sm">
-      <Building2 className="size-4 text-slate-400" aria-hidden />
+      <Building2 className="size-4 text-slate-500" aria-hidden />
       <span className="sr-only">Active agency</span>
       <Select className="w-56" value={ctx.agency.uuid} onChange={(e) => { activeAgency.set(e.target.value); qc.removeQueries({ predicate: (q) => q.queryKey[0] !== 'session' && q.queryKey[0] !== 'site' }); qc.invalidateQueries() }}>
         {memberships.map((m) => <option key={m.agency.uuid} value={m.agency.uuid}>{m.agency.name}</option>)}

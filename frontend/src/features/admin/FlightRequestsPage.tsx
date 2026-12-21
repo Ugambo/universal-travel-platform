@@ -35,14 +35,14 @@ function Requests() {
     } },
     { key: 'travel_date', header: 'Departs', sortable: true, render: (b) => formatDate(b.travel_date) },
     { key: 'status', header: 'Status', render: (b) => <StatusBadge status={b.status} label={b.status_label} /> },
-    { key: 'assignee', header: 'Assigned', render: (b) => b.assignee?.name ?? <span className="text-slate-400">—</span> },
+    { key: 'assignee', header: 'Assigned', render: (b) => b.assignee?.name ?? <span className="text-slate-500">—</span> },
     { key: 'created_at', header: 'Received', sortable: true, render: (b) => formatDate(b.created_at) },
   ]
 
   return (
     <>
       <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search flight requests" className="pl-9" placeholder="Reference, name, e-mail, route" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search flight requests" className="pl-9" placeholder="Reference, name, e-mail, route" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <Select aria-label="Filter by status" className="w-56" value={list.query.status ?? ''} onChange={(e) => list.setFilter('status', e.target.value || null)}>
           <option value="">All statuses</option>{Object.entries(statuses).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </Select>

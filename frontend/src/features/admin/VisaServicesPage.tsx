@@ -30,7 +30,7 @@ export default function VisaServicesPage() {
       <PageHeader title="Visa services" description="The visa assistance you offer, per destination and visa type. Published services appear on your website, where signed-in customers can apply."
         actions={can('services.manage') && <Button icon={<Plus className="size-4" />} onClick={() => navigate('/admin/visa/services/new')}>Add visa service</Button>} />
       <div className="mb-4 flex flex-wrap gap-3">
-        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-400" /><Input aria-label="Search visa services" className="pl-9" placeholder="Name" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
+        <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search visa services" className="pl-9" placeholder="Name" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <Select aria-label="Filter by status" className="w-44" value={list.query.status ?? ''} onChange={(e) => list.setFilter('status', e.target.value || null)}>
           <option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option>
         </Select>

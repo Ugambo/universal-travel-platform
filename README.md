@@ -43,6 +43,7 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 | Enquiries | Website enquiries → agency inbox with status, assignee and internal notes |
 | Audit | Append-only audit log with sensitive-value redaction |
 | Installer | `php artisan platform:install` (prompted password) or a token-protected web installer that disables itself |
+| Quality | CI on every pull request; route-table security and cross-tenant sweeps, query budgets for every list, CSP and security headers, bundle budget, axe-core WCAG 2.1 AA scan with skip links and per-page titles ([testing](docs/testing.md), [performance](docs/performance.md)) |
 
 ## Quick start (development)
 
@@ -102,7 +103,7 @@ See [docs/deployment.md](docs/deployment.md) for DNS, TLS, custom domains and st
 
 - [Architecture](docs/architecture.md)
 - [Multi-tenancy and isolation](docs/tenancy.md)
-- [Security](docs/security.md) · [Performance](docs/performance.md)
+- [Security](docs/security.md) · [Performance](docs/performance.md) · [Testing and accessibility](docs/testing.md)
 - [Deployment](docs/deployment.md) · [Backup and restore](docs/backup-restore.md)
 - [Environment variables](docs/environment.md)
 - [API](docs/api.md) · [OpenAPI spec](docs/openapi.json)
