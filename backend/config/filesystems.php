@@ -62,6 +62,22 @@ return [
             'report' => false,
         ],
 
+        // Off-site copies of backups (BACKUP_OFFSITE_DISK=backups-s3): any S3-compatible
+        // storage. Give these credentials write access to this bucket only, and enable
+        // versioning or object lock so a compromised server cannot delete old copies.
+        'backups-s3' => [
+            'driver' => 's3',
+            'key' => env('BACKUP_S3_ACCESS_KEY_ID'),
+            'secret' => env('BACKUP_S3_SECRET_ACCESS_KEY'),
+            'region' => env('BACKUP_S3_REGION', 'us-east-1'),
+            'bucket' => env('BACKUP_S3_BUCKET'),
+            'endpoint' => env('BACKUP_S3_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('BACKUP_S3_PATH_STYLE', false),
+            'root' => env('BACKUP_S3_PREFIX', 'utp-backups'),
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

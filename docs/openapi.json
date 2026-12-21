@@ -119,8 +119,8 @@
         "tags": [
           "System"
         ],
-        "summary": "Liveness and database check",
-        "description": "No authentication.",
+        "summary": "Readiness check (database)",
+        "description": "No authentication. Answers for any Host (tenant resolution is skipped), for load balancer and container health checks. 503 when the database is unreachable. Every response carries an `X-Request-Id` header.",
         "responses": {
           "200": {
             "description": "Success",
@@ -10696,6 +10696,94 @@
             }
           }
         }
+      }
+    },
+    "/health/details": {
+      "get": {
+        "operationId": "getHealthDetails",
+        "tags": [
+          "System"
+        ],
+        "summary": "Full system status for external monitoring",
+        "description": "`Authorization: Bearer <MONITORING_TOKEN>`. 404 while no token (32+ characters) is configured; 401 with a wrong token. Returns the system status report (database, migrations, cache, storage, queue, failed jobs, scheduler, scheduled tasks, backups, configuration), each check `ok`, `warning` or `critical`. HTTP 503 when any check is critical, otherwise 200. Contains no secrets or personal data. Rate limit 30/minute.",
+        "responses": {
+          "200": {
+            "description": "No critical check"
+          },
+          "401": {
+            "description": "Missing or wrong monitoring token"
+          },
+          "404": {
+            "description": "Monitoring endpoint disabled"
+          },
+          "503": {
+            "description": "At least one check is critical"
+          }
+        },
+        "security": []
+      }
+    },
+    "/tls/ask": {
+      "get": {
+        "operationId": "getTlsAsk",
+        "tags": [
+          "System"
+        ],
+        "summary": "On-demand TLS certificate check (Caddy `ask`)",
+        "description": "No authentication; called by the TLS terminator before it obtains a certificate. 200 when the host is a central domain or a verified domain of an existing agency (in standalone mode, of the standalone agency); 404 otherwise, including IP addresses, wildcards and malformed names.",
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Host name the certificate is for"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Certificate allowed"
+          },
+          "404": {
+            "description": "Not a domain this deployment serves"
+          }
+        },
+        "security": []
+      }
+    },
+    "/admin/system-status": {
+      "get": {
+        "operationId": "getAdminSystemStatus",
+        "tags": [
+          "Platform admin"
+        ],
+        "summary": "System status report",
+        "description": "Authenticated platform administrator.\n\nRequired permission: `platform.system.view`. The same report as `/health/details`, in the usual `{data}` envelope. Rate limit 30/minute.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
       }
     }
   },

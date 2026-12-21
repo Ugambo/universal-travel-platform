@@ -138,3 +138,23 @@ Manual checks for this release (repeat after changing the stack):
 - Real SMTP configured (`MAIL_MAILER=smtp`), or invitations and resets will not be delivered.
 - Trusted proxies: set only your load balancer's addresses if you restrict `trustProxies`.
 - Database user limited to the application schema; backups encrypted (see backup-restore.md).
+- The system status (Platform console → System status, or `php artisan system:status`) checks most
+  of this list automatically: debug mode, the tenant header, e-mail, secure cookies, `APP_URL`,
+  the setup token and backups.
+
+## Deployment controls (Phase 12)
+
+- **Certificates only for served domains**: Caddy's on-demand TLS asks `/api/v1/tls/ask`. The
+  endpoint allows central domains and verified agency domains only, so a domain pointed at the
+  server cannot trigger certificate requests.
+- **Real client addresses**: Caddy ignores client-supplied `X-Forwarded-For`. nginx accepts it only
+  from private networks. Rate limits and audit logs therefore see the real client.
+- **Backups readable only off the server**: backups are encrypted with age to public keys, with
+  SHA-256 checksums. The private key is never on the server. Database credentials go to
+  `mysqldump` in a 0600 option file, never on the command line.
+- **Monitoring without exposure**: `/api/v1/health/details` needs a bearer token compared in
+  constant time and returns 404 when no token is set. The report contains no secrets or personal
+  data. `/api/v1/health` reveals only up or down.
+- **Logs without secrets**: query strings are not logged, so reset and invitation tokens stay out.
+  Each request carries an `X-Request-Id` for correlation. Private customer documents live on their
+  own volume, never served by nginx.

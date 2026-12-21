@@ -1,33 +1,53 @@
-# Production-like stack: MySQL, Laravel (PHP-FPM), queue worker, scheduler and
-# nginx serving the SPA. Configure via .env next to this file (see
-# .env.docker.example). Put a TLS-terminating proxy in front for real domains.
+# Production stack: MySQL, Laravel (PHP-FPM), queue worker, scheduler (which
+# also runs the daily encrypted backup), nginx serving the SPA, and optionally
+# Caddy for HTTPS (docker compose --profile tls up -d).
+# Configure via .env next to this file (see .env.docker.example and
+# docs/deployment.md).
 name: utp
+
+x-logging: &logging
+  # Container logs (JSON lines from Laravel and nginx) are rotated by Docker.
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+x-backend-env: &backend-env
+  DB_CONNECTION: mysql
+  DB_HOST: mysql
+  DB_PORT: 3306
+  DB_DATABASE: ${DB_DATABASE:-utp}
+  DB_USERNAME: ${DB_USERNAME:-utp}
+  DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+  MEDIA_DISK: ${MEDIA_DISK:-public}
+  LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+  LOG_STDERR_FORMATTER: ${LOG_STDERR_FORMATTER:-Monolog\Formatter\JsonFormatter}
+  BACKUP_PATH: /var/www/html/storage/app/backups
 
 x-backend: &backend
   build:
     context: .
     dockerfile: backend/Dockerfile
     target: app
-  image: utp-backend:latest
+    args:
+      APP_VERSION: ${APP_VERSION:-}
+  image: utp-backend:${APP_VERSION:-latest}
   env_file: .env
   environment:
-    DB_CONNECTION: mysql
-    DB_HOST: mysql
-    DB_PORT: 3306
-    DB_DATABASE: ${DB_DATABASE:-utp}
-    DB_USERNAME: ${DB_USERNAME:-utp}
-    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-    MEDIA_DISK: public
+    <<: *backend-env
   volumes:
     - media:/var/www/html/storage/app/public
+    # Private customer documents (visa applications): must survive container rebuilds.
+    - private-files:/var/www/html/storage/app/private
   depends_on:
     mysql:
       condition: service_healthy
   restart: unless-stopped
+  logging: *logging
 
 services:
   mysql:
-    image: mysql:8.0
+    image: mysql:8.4
     environment:
       MYSQL_DATABASE: ${DB_DATABASE:-utp}
       MYSQL_USER: ${DB_USERNAME:-utp}
@@ -42,17 +62,12 @@ services:
       timeout: 5s
       retries: 30
     restart: unless-stopped
+    logging: *logging
 
   app:
     <<: *backend
     environment:
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-utp}
-      DB_USERNAME: ${DB_USERNAME:-utp}
-      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-      MEDIA_DISK: public
+      <<: *backend-env
       ROLE: app
       RUN_MIGRATIONS: "true"
     healthcheck:
@@ -64,14 +79,12 @@ services:
   queue:
     <<: *backend
     environment:
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-utp}
-      DB_USERNAME: ${DB_USERNAME:-utp}
-      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      <<: *backend-env
       ROLE: queue
-    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10", "--max-time=3600"]
+    # A worker restarts itself hourly (or above 256 MB) and Docker starts it again,
+    # so it never runs stale code or leaks memory for long. A job may run 120 s.
+    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10", "--timeout=120", "--sleep=3", "--max-time=3600", "--memory=256"]
+    stop_grace_period: 130s
     user: www-data
     depends_on:
       app:
@@ -80,15 +93,15 @@ services:
   scheduler:
     <<: *backend
     environment:
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: ${DB_DATABASE:-utp}
-      DB_USERNAME: ${DB_USERNAME:-utp}
-      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      <<: *backend-env
       ROLE: scheduler
     command: ["php", "artisan", "schedule:work"]
     user: www-data
+    volumes:
+      - media:/var/www/html/storage/app/public
+      - private-files:/var/www/html/storage/app/private
+      # Encrypted backup sets (see docs/backup-restore.md). Copy them off this server.
+      - backups:/var/www/html/storage/app/backups
     depends_on:
       app:
         condition: service_healthy
@@ -97,16 +110,49 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    image: utp-web:latest
+    image: utp-web:${APP_VERSION:-latest}
     ports:
-      - "${HTTP_PORT:-8080}:80"
+      # With the tls profile, bind to 127.0.0.1 (HTTP_BIND) so only Caddy is public.
+      - "${HTTP_BIND:-0.0.0.0}:${HTTP_PORT:-8080}:80"
     volumes:
       - media:/var/www/storage:ro
     depends_on:
       app:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/api/v1/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
     restart: unless-stopped
+    logging: *logging
+
+  # HTTPS with automatic certificates: docker compose --profile tls up -d
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["tls"]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+      TLS_DOMAINS: ${TLS_DOMAINS:-}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging
 
 volumes:
   mysql-data:
   media:
+  private-files:
+  backups:
+  caddy-data:
+  caddy-config:

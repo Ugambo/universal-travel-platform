@@ -25,6 +25,18 @@ return [
 
     'password_reset_expire_minutes' => 60,
 
+    // System status (GET /api/v1/health/details, platform console, php artisan system:status).
+    'monitoring' => [
+        // Bearer token for /api/v1/health/details (at least 32 characters). Empty: endpoint disabled.
+        'token' => env('MONITORING_TOKEN'),
+        // Oldest queued job older than this: the queue worker is reported as down or overloaded.
+        'queue_max_wait_minutes' => max(1, (int) env('MONITOR_QUEUE_MAX_WAIT_MINUTES', 10)),
+        // No scheduler heartbeat for longer than this: the scheduler is reported as stopped.
+        'scheduler_max_silence_minutes' => max(2, (int) env('MONITOR_SCHEDULER_MAX_SILENCE_MINUTES', 5)),
+        // Local upload disks with less free space than this (percent) are reported.
+        'min_free_disk_percent' => (float) env('MONITOR_MIN_FREE_DISK_PERCENT', 10),
+    ],
+
     // Requests per minute per signed-in user (or per IP for guests) across the API.
     // Sign-in, forms, uploads and payments have their own, stricter limits.
     'api_rate_limit_per_minute' => max(1, (int) env('API_RATE_LIMIT_PER_MINUTE', 180)),

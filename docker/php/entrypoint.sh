@@ -27,4 +27,5 @@ if [ "${ROLE:-app}" = "app" ] && [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
 fi
 
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || true
+chmod 700 storage/app/backups storage/app/private 2>/dev/null || true
 exec "$@"

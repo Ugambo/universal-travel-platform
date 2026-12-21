@@ -94,6 +94,18 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Accessibility testing | ✅ | axe-core WCAG 2.1 A/AA scan of 68 page states (0 violations after contrast fixes), skip links, per-page titles and focus on navigation, contrast warnings for agency colours. No manual screen-reader audit yet. See [testing.md](testing.md). |
 | Continuous integration | ✅ | GitHub Actions: backend tests on MySQL 8.4, Pint, `composer audit`; frontend type check, lint, tests, build, bundle budget, `npm audit`. |
 
+## Milestone 7: deployment and operations (Phase 12)
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Production environment | ✅ | Docker Compose stack: MySQL 8.4, PHP-FPM API, queue worker, scheduler, nginx, optional Caddy; private-documents volume; log rotation; restart policies; health checks; release tag (`APP_VERSION`). Production checklist and traditional-server instructions in [deployment.md](deployment.md). |
+| Domains and SSL | ✅ | Caddy with automatic HTTPS, HTTP→HTTPS redirect and HSTS; on-demand certificates only for central domains and verified agency domains (`/api/v1/tls/ask`). The real client IP is passed through, and spoofed `X-Forwarded-For` is ignored. Verified with Caddy's internal CA; **real Let's Encrypt issuance not exercised** (the build environment has no public address). Wildcard certificates via DNS-01 are documented, not built in. |
+| Database backups | ✅ | `backup:run` daily: consistent `mysqldump`, upload archive, age encryption to public keys only, SHA-256 manifest, retention, optional off-site copy to S3-compatible storage (tested against an S3 emulator, not a real provider). `backup:restore` refuses the live database, non-empty targets, damaged files and wrong keys, and compares the restored schema with the manifest. Restore drill documented and tested. |
+| Queue workers and scheduler | ✅ | Worker with retries, timeout and hourly recycling; scheduler with a heartbeat and per-task outcome recording; failed-job pruning. |
+| Logging | ✅ | JSON logs to stderr (Laravel, nginx, Caddy) with a request id, set by the proxy and returned as `X-Request-Id`; query strings are not logged; optional Slack error alerts. |
+| Monitoring | ✅ | System status in the platform console (`platform.system.view`), `php artisan system:status` and `GET /api/v1/health/details` (bearer token, 503 on critical). Alerting is left to an external uptime monitor. |
+| Documentation | ✅ | [deployment.md](deployment.md), [backup-restore.md](backup-restore.md), [operations.md](operations.md), [environment.md](environment.md). |
+
 ## Not started (later phases from the specification)
 
 - Booking **instant mode**, inventory reservation and post-payment recovery (needs inventory providers)
@@ -103,7 +115,8 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 - **CMS pages**, blog, FAQs, testimonials (only if real)
 - Platform: impersonation (permission defined, not implemented), agency data export/deletion,
   subscription billing, support request attachments
-- Per-agency backups; Caddy on-demand TLS `ask` endpoint for custom domains
+- Per-agency data export and restore (backups cover the whole platform)
+- Media on S3 (`MEDIA_DISK=s3`): the adapter is installed but serving uploads from S3 has not been exercised
 - Multi-language content and currency conversion
 - Two-factor authentication
 
@@ -112,7 +125,9 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Item | Needed for |
 |---|---|
 | SMTP (or e-mail API) credentials | Delivering invitations, password resets, enquiry alerts |
-| DNS for the platform domain (wildcard) and TLS certificates | Agency subdomains and custom domains in production |
+| DNS for the platform domain (wildcard), a public server and a Let's Encrypt account e-mail | Agency subdomains and custom domains in production (certificates are automatic with the `tls` profile) |
+| An S3-compatible bucket and credentials | Off-site backup copies |
+| An external uptime monitor | Alerting on `/api/v1/health/details` |
 | Paystack / Flutterwave / Stripe test keys (per agency), and outbound access to their APIs | Verifying the payment adapters end to end in test mode; then live keys after platform verification of the agency |
 | Flight / hotel inventory provider contracts and API keys | Instant booking (not built; refused today) |
 | SMS / WhatsApp Business provider | Messaging (not built) |

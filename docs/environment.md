@@ -30,10 +30,42 @@ documented by Laravel; the ones with platform-specific meaning are listed here.
 | `SESSION_DOMAIN` | `null` | Keep `null`: host-only cookies isolate agencies. |
 | `SESSION_SECURE_COOKIE` | | `true` in production (HTTPS). |
 | `TRUSTED_PROXIES` | `127.0.0.1` | Proxies whose `X-Forwarded-*` headers Laravel trusts. With the bundled nginx (FastCGI) this does not need changing. |
+| `APP_VERSION` | | Release identifier shown in the system status (Docker: also the image tag; set it before `docker compose build`). |
 | `MAIL_MAILER` | `log` | Use `smtp` (or another transport) in production; `log` only writes at debug level. |
 | `LOG_LEVEL` | `debug` | `info` or higher in production. |
+| `LOG_CHANNEL` | `stack` | Docker: `stderr` (set by docker-compose.yml), so logs go to `docker compose logs`. |
+| `LOG_STDERR_FORMATTER` | | Docker: `Monolog\Formatter\JsonFormatter` (one JSON object per line, with `extra.request_id`). |
+| `LOG_SLACK_WEBHOOK_URL` / `LOG_SLACK_LEVEL` | / `error` | Optional error alerts to Slack: `LOG_CHANNEL=stack`, `LOG_STACK=stderr,slack` (see [operations.md](operations.md#external-monitoring)). |
+| `MONITORING_TOKEN` | | Bearer token for `GET /api/v1/health/details` (32+ characters). Empty: endpoint disabled (404). |
+| `MONITOR_QUEUE_MAX_WAIT_MINUTES` | `10` | Oldest waiting job older than this: queue reported critical (worker down or overloaded). |
+| `MONITOR_SCHEDULER_MAX_SILENCE_MINUTES` | `5` | No scheduler heartbeat for this long: scheduler reported critical. |
+| `MONITOR_MIN_FREE_DISK_PERCENT` | `10` | Local upload disks with less free space are reported. |
 
-Docker-only (`.env.docker.example`): `DB_ROOT_PASSWORD`, `HTTP_PORT`.
+### Backups
+
+See [backup-restore.md](backup-restore.md).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `BACKUP_AGE_RECIPIENTS` | | Comma-separated age (`age1…`) or SSH (`ssh-ed25519 …`) **public** keys the backups are encrypted to. Backups are refused, and not scheduled, until set. The private key must not be on the server. |
+| `BACKUP_PATH` | `storage/app/backups` | Local directory for backup sets (Docker: the `backups` volume). |
+| `BACKUP_TIME` | `01:30` | Daily run time (UTC, the application time zone). |
+| `BACKUP_RETENTION_DAYS` | `14` | Local sets older than this are deleted… |
+| `BACKUP_KEEP_MIN` | `3` | …but the newest this many are always kept. |
+| `BACKUP_INCLUDE_FILES` | `true` | Also archive uploads on local disks (media and private customer documents). |
+| `BACKUP_MAX_AGE_HOURS` | `26` | Monitoring reports backups overdue after this. |
+| `BACKUP_TIMEOUT` | `3600` | Seconds one dump, archive or restore step may take. |
+| `BACKUP_OFFSITE_DISK` | | Filesystem disk that receives a copy of each set, e.g. `backups-s3`. Never pruned by the server. |
+| `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`, `BACKUP_S3_ENDPOINT`, `BACKUP_S3_PATH_STYLE`, `BACKUP_S3_PREFIX` (`utp-backups`), `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | | The `backups-s3` disk: any S3-compatible storage (AWS S3, Cloudflare R2, Backblaze B2, Wasabi, MinIO). Use write-only credentials for this bucket. |
+
+Docker-only (`.env.docker.example`): `DB_ROOT_PASSWORD`; `HTTP_BIND` (default `0.0.0.0`; `127.0.0.1`
+when Caddy is in front) and `HTTP_PORT` (default `8080`) for nginx; `TLS_DOMAINS` (central domains,
+separated by spaces), `ACME_EMAIL` and `ACME_CA` (default Let's Encrypt) for the `tls` profile.
+
+`MEDIA_DISK=s3` uses Laravel's `s3` disk (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+`AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_URL`, `AWS_ENDPOINT`); the bucket must serve the files
+publicly (logos and images are public). Uploads on S3 are not in the file archive of backups:
+enable versioning on that bucket instead.
 
 Frontend (`frontend/.env`, development only): `VITE_API_PROXY_TARGET` (default `http://127.0.0.1:8000`),
 the Laravel server the Vite dev server proxies `/api`, `/sanctum` and `/storage` to.

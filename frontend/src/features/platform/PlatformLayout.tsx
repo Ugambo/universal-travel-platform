@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Outlet } from 'react-router'
-import { Building2, ClipboardList, CreditCard, Globe2, Landmark, LayoutDashboard, LifeBuoy, Megaphone, Repeat, Settings, UserCog } from 'lucide-react'
+import { Activity, Building2, ClipboardList, CreditCard, Globe2, Landmark, LayoutDashboard, LifeBuoy, Megaphone, Repeat, Settings, UserCog } from 'lucide-react'
 import { ConsoleBrand, ConsoleLayout, type NavGroup } from '../../components/layout/ConsoleLayout'
 import { setDocumentMeta } from '../../lib/branding'
 import { can, useSession } from '../auth/session'
@@ -28,6 +28,7 @@ export default function PlatformLayout() {
       ...(can(session, 'platform.users.manage') ? [{ to: '/platform/users', label: 'Administrators', icon: UserCog }] : []),
       ...(can(session, 'platform.settings.manage') ? [{ to: '/platform/settings', label: 'Settings', icon: Settings }] : []),
       ...(can(session, 'platform.audit.view') ? [{ to: '/platform/audit-log', label: 'Audit log', icon: ClipboardList }] : []),
+      ...(can(session, 'platform.system.view') ? [{ to: '/platform/system', label: 'System status', icon: Activity }] : []),
     ] },
   ]
   return (

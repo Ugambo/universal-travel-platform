@@ -1,0 +1,50 @@
+# TLS front for the Docker stack (docker compose --profile tls). Caddy obtains
+# and renews certificates from Let's Encrypt (or ACME_CA) automatically and
+# forwards plain HTTP to the bundled nginx ("web").
+#
+#  - TLS_DOMAINS (central domains, separated by spaces): certificates are
+#    obtained at start-up.
+#  - Every other host (agency subdomains and custom domains): a certificate is
+#    obtained on the first HTTPS visit, but only if the platform's
+#    /api/v1/tls/ask endpoint says the domain is a verified agency domain.
+#    Unknown domains pointed at this server get no certificate.
+{
+	email {$ACME_EMAIL}
+	acme_ca {$ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
+	on_demand_tls {
+		ask http://web/api/v1/tls/ask
+	}
+	# Caddy is the edge: it ignores X-Forwarded-For sent by clients and passes
+	# the connecting address on. Only if a load balancer sits in front of Caddy,
+	# trust it explicitly (its addresses, not whole private ranges):
+	# servers {
+	# 	trusted_proxies static 10.0.0.5/32
+	# }
+}
+
+(platform) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy web:80 {
+		# A correlation id for every request; nginx and Laravel log it and
+		# Laravel returns it as X-Request-Id.
+		header_up X-Request-Id {http.request.uuid}
+	}
+}
+
+{$TLS_DOMAINS} {
+	import platform
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	import platform
+}

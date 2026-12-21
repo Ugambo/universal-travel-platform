@@ -1,0 +1,126 @@
+# Operations: monitoring, logs and runbook
+
+How to tell whether the platform is healthy, where to look when it is not, and what to do.
+Deployment is in [deployment.md](deployment.md); backups in [backup-restore.md](backup-restore.md).
+
+## System status
+
+One report covers everything that can silently stop working. Every figure is measured when the
+report is requested:
+
+| Check | Critical when | Warning when |
+|---|---|---|
+| Database | unreachable | slower than 500 ms |
+| Database migrations | migrations have not run | |
+| Cache | values are not kept | |
+| Media / private document storage | not writable | free space below `MONITOR_MIN_FREE_DISK_PERCENT` (10 %) |
+| Queue | oldest waiting job older than `MONITOR_QUEUE_MAX_WAIT_MINUTES` (10): the worker is down or overloaded | `sync` queue in production |
+| Failed jobs | | any job failed in the last 24 hours |
+| Scheduler | no heartbeat for `MONITOR_SCHEDULER_MAX_SILENCE_MINUTES` (5), or never ran | |
+| Scheduled tasks | | a task's last run failed, or a due run was missed |
+| Backups | last backup failed or is older than `BACKUP_MAX_AGE_HOURS` (26); not configured (production) | configured but none completed yet; not configured (other environments) |
+| Configuration | `APP_KEY` missing; in production: `APP_DEBUG` on, tenant header trusted | in production: e-mail not delivered, insecure session cookie, `APP_URL` not https, `LOG_LEVEL=debug`; `SETUP_TOKEN` still set after installation |
+
+Three ways to read it:
+
+- **Platform console → System status** (permission `platform.system.view`; super administrators and
+  support administrators). It refreshes every minute.
+- **CLI**: `docker compose exec app php artisan system:status` (`--json` for machines). It exits 1
+  when any check is critical, so it can drive cron alerts or health checks.
+- **HTTP for external monitors**: `GET /api/v1/health/details` with
+  `Authorization: Bearer $MONITORING_TOKEN`. The status is **503 when any check is critical**,
+  200 otherwise; the JSON `status` field is `ok`, `warning` or `critical`.
+
+The report holds no secrets, host names or personal data.
+
+## External monitoring
+
+Use any uptime service that can send a request header (Better Stack, UptimeRobot, Pingdom,
+Healthchecks.io, Uptime Kuma, Grafana synthetic checks…):
+
+| Monitor | URL | Alert on |
+|---|---|---|
+| Site up | `https://platform.example.com/api/v1/health` | non-200 (database down, app down, TLS broken) |
+| Platform healthy | `https://platform.example.com/api/v1/health/details` with header `Authorization: Bearer <MONITORING_TOKEN>` | non-200 (any critical check: queue stuck, scheduler stopped, backup failed or overdue…); optionally keyword `"status":"warning"` for a second, lower-priority alert |
+| Certificate | `https://platform.example.com` | expiry within 14 days (Caddy renews 30 days ahead; an alert means renewal is failing) |
+
+Check every 1–5 minutes and alert after two consecutive failures. The platform sends no alerts
+itself and simulates none; alerts come from your monitor.
+
+**Error alerts from logs**: to be told about application errors as they happen, forward container
+logs to a log service (below) and alert on `"level_name":"ERROR"` or `"CRITICAL"`. Laravel's
+built-in Slack channel also works: set `LOG_CHANNEL=stack`, `LOG_STACK=stderr,slack`,
+`LOG_SLACK_WEBHOOK_URL=<incoming webhook>` and `LOG_SLACK_LEVEL=error` (keep `stderr` in the stack
+so the container logs stay complete).
+
+## Logs
+
+| Source | Format | Where |
+|---|---|---|
+| Laravel (API, queue, scheduler) | JSON lines (`message`, `context`, `level_name`, `datetime`, `extra.request_id`) | `docker compose logs app queue scheduler` |
+| nginx access log | JSON lines (`time`, `request_id`, `remote_addr`, `host`, `method`, `uri`, `status`, `request_time`, …) | `docker compose logs web` |
+| Caddy | JSON lines (certificates, TLS, on-demand decisions) | `docker compose logs caddy` |
+| MySQL | text | `docker compose logs mysql` |
+| Scheduled task output (latest run of each) | text | `storage/logs/schedule-<task>.log` in the scheduler container |
+
+- **Correlation**: every request gets an id (`X-Request-Id`, set by Caddy or nginx). It is in the
+  nginx log line, in every Laravel log line of that request (`extra.request_id`), in jobs that
+  request queued, and in the response header. Ask users who report an error for the id, or find it
+  by time and path: `docker compose logs app | grep <request id>`.
+- **What is not logged**: query strings (nginx logs the path only, so tokens in password-reset and
+  invitation links never reach the logs), request bodies, passwords, card data (never received),
+  gateway or provider secrets. Keep `LOG_LEVEL=info`: `debug` adds detail you do not need in
+  production.
+- **Retention**: Docker rotates each container's log at 20 MB, keeping 5 files. For longer
+  retention or search, ship logs to a log service with a Docker logging driver or an agent
+  (Vector, Fluent Bit, Promtail/Loki, Datadog, Better Stack). Logs contain IP addresses and e-mail
+  addresses in some messages: set a retention period that matches your privacy notice (for
+  example 30–90 days).
+- **Audit trail**: administrative actions (settings, roles, payments, refunds, restores…) are in
+  the database audit log (Platform console → Audit log, Agency console → Audit log), not only in
+  the container logs.
+
+## Queue worker
+
+`queue` runs `php artisan queue:work --tries=3 --backoff=10 --timeout=120 --max-time=3600 --memory=256`.
+It sends e-mails (invitations, password resets, booking, support and subscription notices).
+
+- It restarts itself hourly or above 256 MB, and Docker starts it again, so a deployment or a slow
+  memory leak never leaves stale workers.
+- Failed jobs (after 3 attempts) are stored: `php artisan queue:failed`, retry with `php artisan
+  queue:retry all` once the cause (usually SMTP) is fixed. Failed jobs older than 30 days are
+  pruned daily.
+- More throughput: `docker compose up -d --scale queue=3`.
+
+## Scheduler
+
+`scheduler` runs `php artisan schedule:work`. Tasks are defined in
+`app/Modules/Operations/Support/ScheduledTasks.php`; times are UTC.
+
+| Task | When | Purpose |
+|---|---|---|
+| heartbeat | every minute | proves the scheduler is running |
+| `payments:reconcile` | every 15 minutes | re-verifies open payments and refunds with the gateways (missed webhooks) |
+| `subscriptions:process` | hourly at :07 | plan changes, renewals, grace and expiry, reminders |
+| `quotations:expire` | daily 00:20 | expires quotations past their validity |
+| `support:close-resolved` | daily 02:40 | closes support requests resolved 14+ days ago |
+| `queue:prune-failed --hours=720` | daily 03:50 | deletes failed jobs older than 30 days |
+| `backup:run` | daily `BACKUP_TIME` (01:30) | encrypted backup (only when `BACKUP_AGE_RECIPIENTS` is set) |
+
+`php artisan schedule:list` shows the next run of each. Each run records its start, success or
+failure (with the exit code and the end of its output); the system status shows them.
+
+## Runbook
+
+| Symptom | Look at | Usual fix |
+|---|---|---|
+| Health 503 / site down | `docker compose ps`, `docker compose logs app web mysql` | Restart the failed service: `docker compose up -d`. Database volume full? Check `df -h`. |
+| "Queue … the queue worker is not running" | `docker compose ps queue`, `docker compose logs queue` | `docker compose up -d queue`; if jobs fail, fix SMTP credentials and `queue:retry all`. |
+| "Scheduler … has stopped" | `docker compose logs scheduler` | `docker compose up -d scheduler`. Payments are still verified by webhooks meanwhile; `payments:reconcile` catches up on the next run. |
+| Scheduled task failed | System status → Scheduled tasks (last error), `storage/logs/schedule-<task>.log` | Fix the cause; run the command by hand to confirm (`docker compose exec scheduler php artisan <task>`). |
+| "The last backup failed" | System status message, `docker compose logs scheduler` | Common causes: recipient key mistyped; disk full; off-site credentials or bucket wrong (the local set is still written). Run `backup:run` by hand to confirm. |
+| "Backups … overdue" | System status → Scheduler | The scheduler is stopped, or backups keep failing (above). |
+| An agency's custom domain shows a TLS error | `docker compose logs caddy | grep <domain>` | The domain must be verified first (Agency console → Domains → Check DNS) and must point at the server. `curl https://platform.example.com/api/v1/tls/ask?domain=<domain>` must return 200. |
+| Users report an error | Ask for the time and the `X-Request-Id` (browser dev tools → Network → response headers) | `docker compose logs app | grep <id>` |
+| Disk filling up | System status storage checks, `docker system df` | Old images: `docker image prune`; local backups: lower `BACKUP_RETENTION_DAYS` (off-site copies keep history). |
+| Suspected compromise | | Rotate `DB_PASSWORD`, `MONITORING_TOKEN`, SMTP and S3 credentials. Ask agencies to rotate gateway keys. `APP_KEY` rotation needs re-encryption of stored secrets (not automated). Review the audit logs. |

@@ -49,6 +49,7 @@ const PlatformAgenciesPage = lazy(() => import('../features/platform/AgenciesPag
 const PlatformAgencyDetailPage = lazy(() => import('../features/platform/AgencyDetailPage'))
 const PlatformPlansPage = lazy(() => import('../features/platform/PlansPage'))
 const PlatformAuditPage = lazy(() => import('../features/platform/AuditPage'))
+const PlatformSystemStatusPage = lazy(() => import('../features/platform/SystemStatusPage'))
 const PlatformSubscriptionsPage = lazy(() => import('../features/platform/SubscriptionsPage'))
 const PlatformSupportPage = lazy(() => import('../features/platform/SupportPage'))
 const PlatformSupportDetailPage = lazy(() => import('../features/platform/SupportDetailPage'))
@@ -174,6 +175,7 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
           { path: 'settings', element: page(<PlatformSettingsPage />) },
           { path: 'payment-gateways', element: page(<PlatformPaymentGatewaysPage />) },
           { path: 'audit-log', element: page(<PlatformAuditPage />) },
+          { path: 'system', element: page(<PlatformSystemStatusPage />) },
         ],
       },
       adminRoutes,

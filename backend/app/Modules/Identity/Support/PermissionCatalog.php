@@ -57,6 +57,7 @@ final class PermissionCatalog
             'platform.audit.view' => ['platform', 'View platform audit logs'],
             'platform.support.manage' => ['platform', 'Answer agency support requests'],
             'platform.notifications.manage' => ['platform', 'Publish system notifications to agencies'],
+            'platform.system.view' => ['platform', 'View system status (health, queue, scheduler, backups)'],
         ];
 
         $out = [];
@@ -91,7 +92,7 @@ final class PermissionCatalog
             'platform_support' => [
                 'name' => 'Platform Support Administrator', 'scope' => 'platform',
                 'description' => 'Read access to agencies and support tooling.',
-                'permissions' => ['platform.dashboard.view', 'platform.agencies.view', 'platform.agencies.impersonate', 'platform.audit.view', 'platform.support.manage'],
+                'permissions' => ['platform.dashboard.view', 'platform.agencies.view', 'platform.agencies.impersonate', 'platform.audit.view', 'platform.support.manage', 'platform.system.view'],
             ],
             'agency_owner' => [
                 'name' => 'Agency Owner', 'scope' => 'agency',

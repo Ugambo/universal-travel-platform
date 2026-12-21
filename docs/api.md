@@ -101,11 +101,25 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | `invalid_assignee` | 422 | Assigning a support request to someone who is not an active platform user handling support |
 | `domain_protected` | 422 | Removing an agency's platform subdomain |
 
+## Infrastructure endpoints
+
+These answer for any `Host` (no tenant resolution), so load balancers, container health checks and
+the TLS terminator can call them on internal addresses:
+
+- `GET /health`: readiness (database). 200 or 503.
+- `GET /health/details`: full system status for monitoring, bearer `MONITORING_TOKEN` (see above).
+- `GET /tls/ask?domain=`: 200 if the deployment serves the host (central domain or verified agency
+  domain), else 404. Used by Caddy's on-demand TLS; see [deployment.md](deployment.md).
+- `GET /up` (outside `/api`): Laravel's liveness check, no database.
+
+Every API response has an `X-Request-Id` header (the proxy's id, or a new UUID). The same id is in
+the nginx access log and every Laravel log line for the request.
+
 ## Endpoint groups
 
 | Group | Prefix |
 |---|---|
-| System | `/health`, `/site`, `/plans`, `/setup/status`, `/setup` |
+| System | `/health`, `/health/details`, `/tls/ask`, `/site`, `/plans`, `/setup/status`, `/setup` |
 | Registration | `/agencies/register` |
 | Auth | `/auth/*` |
 | Public forms | `/contact`, `/bookings` |
@@ -265,6 +279,12 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
   `GET /admin/domains?search=&type=subdomain|custom&status=verified|unverified`,
   `POST /admin/domains/{id}/check`, `DELETE /admin/domains/{id} {reason}` (custom domains only;
   the agency is e-mailed).
+- System status (`platform.system.view`): `GET /admin/system-status` returns `status`
+  (`ok`, `warning` or `critical`), `checked_at`, `environment`, `application` (`version`, `php`,
+  `laravel`, `tenancy_mode`) and `checks` (each `key`, `label`, `status`, `message`, `details`).
+  External monitors get the same report from `GET /health/details` with
+  `Authorization: Bearer <MONITORING_TOKEN>` (503 when a check is critical). See
+  [operations.md](operations.md).
 - Administrators (`platform.users.manage`): `GET /admin/users` (`meta.roles`), `POST /admin/users
   {name, email, role}` (e-mails a link to set a password), `PUT /admin/users/{id} {role?, status?:
   active|suspended}`, `POST /admin/users/{id}/invitation`.

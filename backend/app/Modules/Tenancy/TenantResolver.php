@@ -59,6 +59,37 @@ class TenantResolver
         return $agencyId ? Agency::query()->find($agencyId) : null;
     }
 
+    /** A DNS hostname (not an IP address, no wildcard), at most 253 characters. */
+    public static function isValidHostname(string $host): bool
+    {
+        if ($host === '' || strlen($host) > 253 || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return false;
+        }
+
+        return (bool) preg_match('/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/', $host);
+    }
+
+    /**
+     * Whether this deployment serves the host: a central domain, or a verified
+     * domain of an existing agency (in standalone mode, of the standalone agency).
+     */
+    public function servesHost(string $host): bool
+    {
+        $host = self::normalizeHost($host);
+
+        if ($this->isCentralHost($host)) {
+            return true;
+        }
+
+        $agency = $this->resolveHost($host);
+
+        if ($agency === null) {
+            return false;
+        }
+
+        return ! $this->isStandalone() || $agency->slug === config('tenancy.standalone_agency');
+    }
+
     public static function cacheKey(string $host): string
     {
         return 'tenancy:host:'.self::normalizeHost($host);

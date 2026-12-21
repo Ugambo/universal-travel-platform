@@ -27,6 +27,7 @@ use App\Modules\Identity\Http\Controllers\StaffController;
 use App\Modules\Insurance\Http\Controllers\InsurancePlanController;
 use App\Modules\Insurance\Http\Controllers\PublicInsuranceController;
 use App\Modules\Integrations\Http\Controllers\IntegrationController;
+use App\Modules\Operations\Http\Controllers\SystemStatusController;
 use App\Modules\Payments\Http\Controllers\CustomerPaymentController;
 use App\Modules\Payments\Http\Controllers\DocumentController;
 use App\Modules\Payments\Http\Controllers\PaymentController;
@@ -44,6 +45,8 @@ use App\Modules\Platform\Http\Controllers\PlatformUserController;
 use App\Modules\Platform\Http\Controllers\SetupController;
 use App\Modules\Support\Http\Controllers\AgencySupportController;
 use App\Modules\Support\Http\Controllers\PlatformSupportController;
+use App\Modules\Tenancy\Http\Controllers\CertificateCheckController;
+use App\Modules\Tenancy\Http\Middleware\ResolveTenant;
 use App\Modules\Visa\Http\Controllers\CustomerVisaController;
 use App\Modules\Visa\Http\Controllers\PublicVisaController;
 use App\Modules\Visa\Http\Controllers\VisaApplicationController;
@@ -64,7 +67,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::prefix('v1')->group(function () {
-    Route::get('health', HealthController::class);
+    // Infrastructure endpoints answer for any Host (load balancer and container health
+    // checks, the TLS terminator's certificate check), so they skip tenant resolution.
+    Route::withoutMiddleware(ResolveTenant::class)->group(function () {
+        Route::get('health', HealthController::class);
+        Route::get('tls/ask', CertificateCheckController::class);
+        Route::get('health/details', [SystemStatusController::class, 'monitor'])->middleware('throttle:30,1');
+    });
     Route::get('site', SiteController::class);
     Route::get('plans', [PlanController::class, 'publicIndex']);
 
@@ -344,6 +353,7 @@ Route::prefix('v1')->group(function () {
         Route::put('plans/{plan}', [PlanController::class, 'update'])->middleware('platform.can:platform.plans.manage');
 
         Route::get('audit-logs', [AuditLogController::class, 'platform'])->middleware('platform.can:platform.audit.view');
+        Route::get('system-status', [SystemStatusController::class, 'show'])->middleware(['platform.can:platform.system.view', 'throttle:30,1']);
 
         Route::middleware('platform.can:platform.settings.manage')->group(function () {
             Route::get('settings', [PlatformSettingsController::class, 'show']);

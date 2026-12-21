@@ -26,7 +26,7 @@ class QueryBudgetTest extends TestCase
     private const CEILING = 40;
 
     /** Not lists, or not callable without input: covered elsewhere. */
-    private const SKIP = ['api/v1/flights/availability', 'api/v1/agency/flights/search', 'sanctum/csrf-cookie', 'up', '/'];
+    private const SKIP = ['api/v1/tls/ask', 'api/v1/health/details', 'api/v1/flights/availability', 'api/v1/agency/flights/search', 'sanctum/csrf-cookie', 'up', '/'];
 
     /** Query strings for lists that need a search term. */
     private const QUERY = ['api/v1/airports' => '?q=lon', 'api/v1/agency/airports' => '?q=lon'];

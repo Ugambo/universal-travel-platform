@@ -19,9 +19,9 @@ use Tests\TestCase;
  */
 class RouteSecurityTest extends TestCase
 {
-    /** Routes reachable without a session. Adding one here is a deliberate, reviewed decision. */
+    /** Routes reachable without a session. Adding one here is a deliberate, reviewed decision. (health/details has its own bearer token.) */
     private const PUBLIC = [
-        'GET api/v1/health', 'GET api/v1/site', 'GET api/v1/plans', 'GET api/v1/setup/status', 'POST api/v1/setup',
+        'GET api/v1/health', 'GET api/v1/tls/ask', 'GET api/v1/health/details', 'GET api/v1/site', 'GET api/v1/plans', 'GET api/v1/setup/status', 'POST api/v1/setup',
         'POST api/v1/agencies/register', 'POST api/v1/auth/login', 'POST api/v1/auth/register', 'POST api/v1/auth/forgot-password',
         'POST api/v1/auth/reset-password', 'POST api/v1/auth/verify-email', 'POST api/v1/contact', 'POST api/v1/bookings',
         'GET api/v1/destinations', 'GET api/v1/destinations/{slug}', 'GET api/v1/package-categories', 'GET api/v1/packages',

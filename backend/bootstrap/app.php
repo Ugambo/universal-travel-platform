@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\SecurityHeaders;
 use App\Modules\Identity\Http\Middleware\RequireAgencyPermission;
 use App\Modules\Identity\Http\Middleware\RequirePlatformPermission;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->throttleApi('api');
         $middleware->api(prepend: [ResolveTenant::class]);
+        $middleware->prepend(AssignRequestId::class);
         $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([

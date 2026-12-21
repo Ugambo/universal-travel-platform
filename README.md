@@ -43,6 +43,7 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 | Enquiries | Website enquiries → agency inbox with status, assignee and internal notes |
 | Audit | Append-only audit log with sensitive-value redaction |
 | Installer | `php artisan platform:install` (prompted password) or a token-protected web installer that disables itself |
+| Operations | Docker stack with automatic HTTPS (Caddy; on-demand certificates only for verified agency domains); daily age-encrypted backups of the database and uploads with off-site copy, checksums and a checked restore command; system status (database, migrations, queue, scheduler and each scheduled task, backups, storage, production settings) in the platform console, on the CLI and as a token-protected monitoring endpoint; JSON logs with request ids ([deployment](docs/deployment.md), [operations](docs/operations.md)) |
 | Quality | CI on every pull request; route-table security and cross-tenant sweeps, query budgets for every list, CSP and security headers, bundle budget, axe-core WCAG 2.1 AA scan with skip links and per-page titles ([testing](docs/testing.md), [performance](docs/performance.md)) |
 
 ## Quick start (development)
@@ -84,27 +85,43 @@ and `php artisan platform:initial-agency --owner-name="…" --owner-email=…`.
 ## Tests
 
 ```bash
-cd backend && php artisan test        # 118 tests, MySQL database utp_testing
-cd frontend && npm test               # 36 tests (Vitest + Testing Library)
+cd backend && php artisan test        # 191 tests, MySQL database utp_testing (backup tests need mysqldump and age)
+cd frontend && npm test               # 84 tests (Vitest + Testing Library)
 cd frontend && npm run typecheck && npm run lint && npm run build
 ```
 
-## Docker
+## Deployment
+
+Production runs as a Docker Compose stack. It contains:
+- MySQL 8.4;
+- the Laravel API on PHP-FPM;
+- a queue worker;
+- a scheduler, which also runs the daily encrypted backup;
+- nginx serving the SPA;
+- optionally Caddy, which provides HTTPS with automatic certificates, including on-demand
+  certificates for verified agency domains.
 
 ```bash
-cp .env.docker.example .env           # fill APP_KEY, DB passwords, domains, SMTP
-docker compose up -d --build
+cp .env.docker.example .env           # domains, APP_KEY, DB passwords, SMTP, backup key, monitoring token
+docker compose build
+docker compose --profile tls up -d    # without --profile tls when another proxy terminates TLS
 docker compose exec app php artisan platform:install
+docker compose exec app php artisan system:status
 ```
 
-See [docs/deployment.md](docs/deployment.md) for DNS, TLS, custom domains and standalone mode.
+- [docs/deployment.md](docs/deployment.md) is the production deployment guide. It covers the server,
+  DNS, TLS, custom domains, standalone mode, upgrades and a checklist.
+- [docs/backup-restore.md](docs/backup-restore.md) covers encrypted backups, off-site copies,
+  restores and restore drills.
+- [docs/operations.md](docs/operations.md) covers the system status, external monitoring, logs,
+  the queue, the scheduler and a runbook.
 
 ## Documentation
 
 - [Architecture](docs/architecture.md)
 - [Multi-tenancy and isolation](docs/tenancy.md)
 - [Security](docs/security.md) · [Performance](docs/performance.md) · [Testing and accessibility](docs/testing.md)
-- [Deployment](docs/deployment.md) · [Backup and restore](docs/backup-restore.md)
+- [Deployment](docs/deployment.md) · [Backup and restore](docs/backup-restore.md) · [Operations and monitoring](docs/operations.md)
 - [Environment variables](docs/environment.md)
 - [API](docs/api.md) · [OpenAPI spec](docs/openapi.json)
 - [Initial agency and content compliance](docs/compliance.md)
@@ -115,6 +132,6 @@ See [docs/deployment.md](docs/deployment.md) for DNS, TLS, custom domains and st
 ```
 backend/    Laravel API (app/Modules/<Module>/…), migrations, tests
 frontend/   React SPA (src/features/<area>/…), Vitest tests
-docker/     nginx and PHP-FPM configuration for the container images
+docker/     nginx, PHP-FPM and Caddy configuration for the container images
 docs/       Documentation and OpenAPI specification
 ```

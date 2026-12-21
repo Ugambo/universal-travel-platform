@@ -28,6 +28,7 @@ Code is grouped by business module under `backend/app/Modules`:
 | `Enquiries` | Public enquiry form and agency inbox |
 | `Media` | Validated uploads with per-agency storage prefixes |
 | `Audit` | Append-only audit log |
+| `Operations` | Encrypted backups and restores (`BackupService`), heartbeats of background work (`Heartbeats`, `SystemHeartbeat`), the scheduled task list (`ScheduledTasks`), the system status report (`SystemStatus`) and its console and monitoring endpoints |
 | `Support` | Support requests between agencies and the platform (`SupportService`, `SupportPresenter`: internal notes and platform staff names never reach agencies) |
 | `Website` | Site bootstrap payload for the SPA |
 | `Catalogue` | Destinations, package categories, packages, itineraries, pricing options, public catalogue |
