@@ -128,6 +128,7 @@ docker run -d --name utp-mysql -p 127.0.0.1:3306:3306 -e MYSQL_ROOT_PASSWORD=roo
    cp .env.example .env          # set DB_PASSWORD to your MySQL user's password
    composer install
    php artisan key:generate
+   php artisan storage:link      # makes uploaded images (logos, package photos) visible
    php artisan migrate --seed
    ```
 

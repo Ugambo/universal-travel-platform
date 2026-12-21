@@ -62,6 +62,7 @@ cd backend
 cp .env.example .env            # set DB_PASSWORD
 composer install
 php artisan key:generate
+php artisan storage:link        # serves uploaded images (logos, package photos)
 php artisan migrate --seed      # dev data: prints one-time random passwords
 php artisan serve --host=127.0.0.1 --port=8000
 
@@ -125,6 +126,7 @@ docker compose exec app php artisan system:status
 - [Multi-tenancy and isolation](docs/tenancy.md)
 - [Security](docs/security.md) · [Performance](docs/performance.md) · [Testing and accessibility](docs/testing.md)
 - [Running locally in VS Code](docs/local-development.md)
+- [HJS GLOBAL BRIDGE LTD agency user guide (PowerPoint)](docs/guides/HJS-Global-Bridge-Agency-User-Guide.pptx): for agency staff, covering the console and how customers use the website
 - [Deployment](docs/deployment.md) · [Backup and restore](docs/backup-restore.md) · [Operations and monitoring](docs/operations.md)
 - [Environment variables](docs/environment.md)
 - [API](docs/api.md) · [OpenAPI spec](docs/openapi.json)
