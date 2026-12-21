@@ -48,8 +48,22 @@
   constant time, and permanently disabled (410) once installed.
 - **Error handling**: JSON errors without stack traces or model names in production
   (`APP_DEBUG=false`).
-- **Headers** (nginx): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
-  `Permissions-Policy`; `server_tokens off`.
+- **Permission before lookup**: permission middleware runs before route-model binding, so a user
+  without the permission gets 403 whether or not the id exists; ids cannot be probed through
+  404-versus-403 answers. Ids of another agency's records answer exactly like unknown ids.
+- **Headers, API** (`SecurityHeaders` middleware, every `/api` and `/sanctum` response, including
+  errors and unknown URLs): `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, a deny-all CSP
+  (JSON is never rendered as a page), `Cache-Control: no-store, private` on signed-in responses,
+  and HSTS on HTTPS requests.
+- **Headers, SPA** (nginx, `docker/nginx/security-headers.conf`, included in each location because
+  nginx drops server-level `add_header` in a location that sets its own): `nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `server_tokens off`, and a
+  Content-Security-Policy: scripts only from the site itself (no inline script, no `eval`; Zod runs
+  in jitless mode for this), styles from the site plus Google Fonts, images from the site or https,
+  `connect-src 'self'`, frames only from `www.google.com` (the optional map embed, whose URL is
+  also checked server-side), `frame-ancestors 'none'`, `object-src 'none'`. If you add a script, font
+  or frame host (an embedded payment widget, analytics), add it here; checkout today is a full-page
+  redirect, which the CSP does not restrict.
 - **CSV export**: cells starting with `= + - @` are neutralised against formula injection.
 
 - **Payments**: card data never touches the platform (hosted checkout only; no card or CVV fields
@@ -76,17 +90,50 @@
   Provider offers are fetched again server-side by id (format-checked) before they are stored;
   client-supplied prices are ignored. Provider error messages are passed on without request data.
 
+## Security testing
+
+Automated (run in every `php artisan test`):
+
+- `tests/Feature/Security/RouteSecurityTest.php` walks the **live route table**, so a new route
+  is covered without anyone remembering to add it. Structurally, every agency route must carry staff
+  authentication and a permission check (or be on a short reviewed list of staff-wide reads), every
+  platform route a platform permission, every customer route the customer guard, and every public
+  write route a rate limit; the public route list is an explicit allow-list. Behaviourally, every
+  route is called as a guest (401), an agency owner (403 on platform and customer routes), a customer
+  (403 on staff and platform routes) and a platform administrator (403 on agency and customer routes).
+  It also checks that a missing permission gives the same answer for real and unknown ids.
+- `tests/Feature/Security/CrossTenantSweepTest.php` creates one record of every kind for agency A,
+  then calls every agency route that takes an id as agency B's owner, once with A's real ids and once
+  with unknown ids: the answers must be identical (404 or 422) and A's rows unchanged. A nested case
+  (B's own visa application with A's document id) is included.
+- `tests/Feature/Security/SecurityHeadersTest.php`: API headers on success, error and unknown URLs.
+- Tenant isolation, payment (signatures, idempotency, amount mismatch, replay), upload and
+  privilege-escalation tests live with their modules.
+
+Manual checks for this release (repeat after changing the stack):
+
+- `composer audit` and `npm audit`: no known advisories (Phase 11).
+- CSP: the production build was served by nginx with this configuration and 48 public, agency and
+  platform pages were opened in Chromium with a `securitypolicyviolation` listener: no violations.
+- Code scan: raw SQL fragments only interpolate constants (values are bound); no unescaped Blade
+  output; no `dangerouslySetInnerHTML`; no model with `$guarded = []`.
+
 ## Rules for future modules
 
 - Integration credentials (inventory APIs, SMS) must be stored encrypted and never returned to the
   browser, like payment gateway keys.
 - No simulated bookings, confirmations or payments: if a provider is not connected, the feature must
   say so. Instant booking is refused today for exactly this reason.
+- New routes: use the `tenant.staff` + `agency.can:` (or `platform.can:`, `tenant.customer`)
+  middleware; the route security test fails otherwise. A new public route must be added to its
+  allow-list on purpose, and public writes need a throttle. New tenant-owned models that are
+  reachable by id should get a fixture in the cross-tenant sweep.
 
 ## Production checklist
 
 - `APP_ENV=production`, `APP_DEBUG=false`, strong unique `APP_KEY` (back it up: it decrypts passport data).
-- HTTPS everywhere; `SESSION_SECURE_COOKIE=true`; HSTS at the TLS terminator.
+- HTTPS everywhere; `SESSION_SECURE_COOKIE=true`; HSTS at the TLS terminator (the API also sends it
+  when the request arrived over HTTPS, which needs `X-Forwarded-Proto` from a trusted proxy).
 - `TENANCY_TRUST_TENANT_HEADER=false`; `SETUP_TOKEN` empty after installation.
 - Real SMTP configured (`MAIL_MAILER=smtp`), or invitations and resets will not be delivered.
 - Trusted proxies: set only your load balancer's addresses if you restrict `trustProxies`.

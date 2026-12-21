@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use App\Modules\Identity\Http\Middleware\RequireAgencyPermission;
 use App\Modules\Identity\Http\Middleware\RequirePlatformPermission;
 use App\Modules\Tenancy\Exceptions\CrossTenantWriteAttempt;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->statefulApi();
         $middleware->throttleApi('api');
         $middleware->api(prepend: [ResolveTenant::class]);
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->alias([
             'tenant.public' => RequirePublicTenant::class,
@@ -44,6 +46,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(SubstituteBindings::class, AuthorizeAgencyStaff::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, AuthorizeTenantCustomer::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, RequirePublicTenant::class);
+        // Permission checks also run before binding: someone without the permission must get
+        // 403 whether or not the id exists, so ids cannot be probed (no 404/403 oracle).
+        $middleware->prependToPriorityList(SubstituteBindings::class, RequireAgencyPermission::class);
+        $middleware->prependToPriorityList(SubstituteBindings::class, RequirePlatformPermission::class);
 
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '127.0.0.1'));
     })
