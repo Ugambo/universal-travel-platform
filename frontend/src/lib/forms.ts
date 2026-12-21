@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 import type { FieldValues, Path, UseFormSetError } from 'react-hook-form'
 import { toApiError, type ApiErrorShape } from './api'
 

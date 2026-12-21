@@ -102,7 +102,7 @@ See [docs/deployment.md](docs/deployment.md) for DNS, TLS, custom domains and st
 
 - [Architecture](docs/architecture.md)
 - [Multi-tenancy and isolation](docs/tenancy.md)
-- [Security](docs/security.md)
+- [Security](docs/security.md) · [Performance](docs/performance.md)
 - [Deployment](docs/deployment.md) · [Backup and restore](docs/backup-restore.md)
 - [Environment variables](docs/environment.md)
 - [API](docs/api.md) · [OpenAPI spec](docs/openapi.json)

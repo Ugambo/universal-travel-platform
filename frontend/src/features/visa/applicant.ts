@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from '../../lib/zod'
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a date')
 const optDate = z.union([z.literal(''), date])

@@ -63,49 +63,68 @@ class SubscriptionUsage
         ]);
     }
 
-    /** @return array<string, mixed> */
-    public function summary(Agency $agency, ?SubscriptionPlan $plan): array
+    /**
+     * Everything a plan's limits are compared with, counted once. Pass it to summary()
+     * and conflicts() when several plans are checked in one request.
+     *
+     * @return array{staff:int, storage_bytes:int, custom_domains:int, services:list<string>, features:array<string, int>}
+     */
+    public function measure(Agency $agency): array
     {
-        $storage = $this->storageBytes($agency);
+        return [
+            'staff' => $this->staff($agency),
+            'storage_bytes' => $this->storageBytes($agency),
+            'custom_domains' => $this->customDomains($agency),
+            'services' => $this->enabledServices($agency),
+            'features' => $this->featuresInUse($agency),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function summary(Agency $agency, ?SubscriptionPlan $plan, ?array $measured = null): array
+    {
+        $m = $measured ?? $this->measure($agency);
 
         return [
-            'staff' => ['used' => $this->staff($agency), 'limit' => $plan?->max_staff],
+            'staff' => ['used' => $m['staff'], 'limit' => $plan?->max_staff],
             'bookings_this_month' => ['used' => $this->bookingsThisMonth($agency), 'limit' => $plan?->max_bookings_per_month],
-            'storage_mb' => ['used' => round($storage / 1048576, 1), 'limit' => $plan?->storage_mb],
-            'custom_domains' => ['used' => $this->customDomains($agency), 'allowed' => (bool) $plan?->custom_domain_allowed],
-            'features_in_use' => $this->featuresInUse($agency),
+            'storage_mb' => ['used' => round($m['storage_bytes'] / 1048576, 1), 'limit' => $plan?->storage_mb],
+            'custom_domains' => ['used' => $m['custom_domains'], 'allowed' => (bool) $plan?->custom_domain_allowed],
+            'features_in_use' => $m['features'],
         ];
     }
 
     /**
      * Reasons the agency cannot move to $plan as it is today. Limits that only
-     * stop new additions (bookings per month) are not conflicts.
+     * stop new additions (bookings per month) are not conflicts. Without $measured the
+     * usage is counted now (as it must be inside a plan change's transaction).
      *
      * @return list<array{code:string, key:?string, message:string}>
      */
-    public function conflicts(Agency $agency, SubscriptionPlan $plan): array
+    public function conflicts(Agency $agency, SubscriptionPlan $plan, ?array $measured = null): array
     {
+        $m = $measured ?? $this->measure($agency);
         $out = [];
-        $staff = $this->staff($agency);
+        $staff = $m['staff'];
         if ($plan->max_staff !== null && $staff > $plan->max_staff) {
             $out[] = ['code' => 'staff', 'key' => null, 'message' => "{$plan->name} allows {$plan->max_staff} staff accounts; the agency has {$staff}. Disable some staff accounts first."];
         }
         if ($plan->storage_mb !== null) {
-            $usedMb = $this->storageBytes($agency) / 1048576;
+            $usedMb = $m['storage_bytes'] / 1048576;
             if ($usedMb > $plan->storage_mb) {
                 $out[] = ['code' => 'storage', 'key' => null, 'message' => sprintf('%s allows %d MB of files; the agency stores %.1f MB.', $plan->name, $plan->storage_mb, $usedMb)];
             }
         }
-        if (! $plan->custom_domain_allowed && $this->customDomains($agency) > 0) {
+        if (! $plan->custom_domain_allowed && $m['custom_domains'] > 0) {
             $out[] = ['code' => 'custom_domain', 'key' => null, 'message' => "{$plan->name} does not include custom domains. Remove the agency's custom domains first."];
         }
         $names = ServiceCatalog::all();
-        foreach ($this->enabledServices($agency) as $key) {
+        foreach ($m['services'] as $key) {
             if (! $plan->allowsService($key)) {
                 $out[] = ['code' => 'service', 'key' => $key, 'message' => "{$plan->name} does not include ".($names[$key]['name'] ?? $key).'. Switch the service off first.'];
             }
         }
-        foreach ($this->featuresInUse($agency) as $feature => $count) {
+        foreach ($m['features'] as $feature => $count) {
             if ($count > 0 && ! $plan->hasFeature($feature)) {
                 $out[] = ['code' => 'feature', 'key' => $feature, 'message' => "{$plan->name} does not include ".FeatureCatalog::FEATURES[$feature]['name'].'. Disable it first.'];
             }

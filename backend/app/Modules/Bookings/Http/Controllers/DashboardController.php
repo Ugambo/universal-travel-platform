@@ -11,6 +11,7 @@ use App\Modules\Enquiries\Models\ContactEnquiry;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\Refund;
 use App\Modules\Tenancy\TenantContext;
+use App\Support\Query\LocalTimeCounts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -53,9 +54,7 @@ class DashboardController extends Controller
             ->orderBy('travel_date')->limit(10)
             ->get(['reference', 'contact_name', 'destination_text', 'package_title', 'travel_date', 'status']);
 
-        $trend = $inRange(Booking::query())->get(['created_at'])
-            ->groupBy(fn ($b) => $b->created_at->copy()->setTimezone($tz)->toDateString())
-            ->map->count();
+        $trend = collect(LocalTimeCounts::count($inRange(Booking::query()), 'created_at', $tz, fn ($at) => $at->toDateString()));
 
         return response()->json(['data' => [
             'range' => ['from' => $from->toIso8601String(), 'to' => $to->toIso8601String(), 'timezone' => $tz],

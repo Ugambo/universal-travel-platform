@@ -7,6 +7,7 @@ use App\Modules\Bookings\Models\Booking;
 use App\Modules\Bookings\Support\Money;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Tenancy\Concerns\BelongsToAgency;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -90,12 +91,24 @@ class Payment extends Model
     }
 
     /** Amount that can still be refunded, net of completed and in-flight refunds. */
+    /** Adds the total of refunds still processing at the gateway, for lists. */
+    public function scopeWithRefundsInFlight(Builder $query): void
+    {
+        $query->withSum(['refunds as refunds_in_flight' => fn ($q) => $q->where('status', Refund::PROCESSING)], 'amount');
+    }
+
     public function refundableMinor(): int
     {
         if ($this->status !== self::SUCCEEDED) {
             return 0;
         }
-        $inFlight = $this->refunds()->where('status', Refund::PROCESSING)->get()->sum(fn ($r) => Money::toMinor($r->amount));
+        // Lists preload the total (withRefundsInFlight) or the refunds; a payment loaded on
+        // its own (for example under lock while refunding) asks the database.
+        $inFlight = match (true) {
+            array_key_exists('refunds_in_flight', $this->attributes) => Money::toMinor($this->attributes['refunds_in_flight']),
+            $this->relationLoaded('refunds') => $this->refunds->where('status', Refund::PROCESSING)->sum(fn ($r) => Money::toMinor($r->amount)),
+            default => $this->refunds()->where('status', Refund::PROCESSING)->get()->sum(fn ($r) => Money::toMinor($r->amount)),
+        };
 
         return max(0, Money::toMinor($this->amount) - Money::toMinor($this->refunded_amount) - $inFlight);
     }

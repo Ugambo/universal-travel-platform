@@ -24,4 +24,8 @@ return [
     ],
 
     'password_reset_expire_minutes' => 60,
+
+    // Requests per minute per signed-in user (or per IP for guests) across the API.
+    // Sign-in, forms, uploads and payments have their own, stricter limits.
+    'api_rate_limit_per_minute' => max(1, (int) env('API_RATE_LIMIT_PER_MINUTE', 180)),
 ];

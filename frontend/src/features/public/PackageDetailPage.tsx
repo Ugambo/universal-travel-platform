@@ -8,7 +8,8 @@ import { setDocumentMeta } from '../../lib/branding'
 import { availabilityLabels, formatMoney, plural, travelTypes } from '../../lib/format'
 import type { TourPackage } from '../../lib/types'
 import { useAgencySite } from '../site/SiteProvider'
-import { BookingRequestForm, DateRange } from './catalogue'
+import { BookingRequestForm } from './BookingRequestForm'
+import { DateRange } from './catalogue'
 import { NotFoundPage } from './NotFoundPage'
 
 export default function PackageDetailPage() {

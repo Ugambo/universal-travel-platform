@@ -17,6 +17,8 @@ use App\Modules\Platform\Support\PlatformSettings;
 use App\Modules\Platform\Support\SubscriptionRules;
 use App\Modules\Support\Models\SupportTicket;
 use App\Modules\Tenancy\TenantContext;
+use App\Support\Query\LocalTimeCounts;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -138,8 +140,7 @@ class PlatformAnalytics
     private function bookings(Carbon $from, Carbon $to, string $unit, string $tz): array
     {
         $inRange = fn () => $this->between(Booking::query(), $from, $to);
-        $created = $inRange()->get(['created_at']);
-        $counts = $created->groupBy(fn ($b) => $this->bucketKey($b->created_at->copy()->setTimezone($tz), $unit))->map->count();
+        $counts = LocalTimeCounts::count($inRange(), 'created_at', $tz, fn ($at) => $this->bucketKey($at, $unit));
 
         $trend = [];
         for ($cursor = $from->copy(), $guard = 0; $cursor <= $to && $guard < 400; $guard++) {
@@ -152,7 +153,7 @@ class PlatformAnalytics
 
         return [
             'total' => Booking::query()->where('status', '!=', BookingStatus::DRAFT)->count(),
-            'new' => $created->count(),
+            'new' => array_sum($counts),
             'confirmed' => $this->between(Booking::query(), $from, $to, 'confirmed_at')->count(),
             'cancelled' => $this->between(Booking::query(), $from, $to, 'cancelled_at')->count(),
             'by_service' => $inRange()->select('service_key', DB::raw('COUNT(*) as n'))->groupBy('service_key')->orderByDesc('n')->orderBy('service_key')->get()
@@ -161,7 +162,7 @@ class PlatformAnalytics
         ];
     }
 
-    private function bucketKey(Carbon $at, string $unit): string
+    private function bucketKey(CarbonInterface $at, string $unit): string
     {
         return match ($unit) {
             'week' => $at->copy()->startOfWeek()->toDateString(),

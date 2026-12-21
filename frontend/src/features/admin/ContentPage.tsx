@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '../../lib/zod'
 import { Alert, Button, Card, Checkbox, Field, Input, PageHeader, Textarea, useToast } from '../../components/ui'
 import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
 import { useAdmin } from './context'

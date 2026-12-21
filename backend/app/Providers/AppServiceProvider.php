@@ -6,8 +6,10 @@ use App\Modules\Agencies\Models\Agency;
 use App\Modules\Agencies\Services\DnsTxtLookup;
 use App\Modules\Agencies\Services\SystemDnsTxtLookup;
 use App\Modules\Identity\Services\AccessControl;
+use App\Modules\Platform\Support\PlatformSettingCache;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
@@ -23,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(TenantContext::class);
         $this->app->scoped(AccessControl::class);
+        $this->app->scoped(PlatformSettingCache::class);
         $this->app->bind(DnsTxtLookup::class, SystemDnsTxtLookup::class);
     }
 
@@ -30,11 +33,16 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureRateLimiting();
         $this->propagateTenantToQueuedJobs();
+
+        // Outside production, loading a relation lazily on a model that came from a list
+        // throws: that is an N+1 query. Tests and development catch it; production
+        // never breaks a page over it.
+        Model::preventLazyLoading(! $this->app->isProduction());
     }
 
     private function configureRateLimiting(): void
     {
-        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(180)->by($request->user()?->getKey() ?: $request->ip()));
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute((int) config('platform.api_rate_limit_per_minute'))->by($request->user()?->getKey() ?: $request->ip()));
 
         RateLimiter::for('auth', fn (Request $request) => [
             Limit::perMinute(10)->by('auth-ip:'.$request->ip()),

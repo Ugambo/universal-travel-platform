@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import { setDocumentMeta } from '../../lib/branding'
 import { useAgencySite } from '../site/SiteProvider'
-import { BookingRequestForm } from './catalogue'
+import { BookingRequestForm } from './BookingRequestForm'
 import { PageHero } from './ServicesPage'
 import { ownForms } from '../../lib/serviceForms'
 

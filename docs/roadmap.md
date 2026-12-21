@@ -85,6 +85,14 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Platform analytics | ✅ | `/platform` overview for the last 7 days, 30 days, 90 days or 12 months (platform time zone): agencies by status, trials and new agencies; subscriptions by plan, renewals and trials ending, past due, cancelling, and the plan prices recorded per month; customers; bookings (new, confirmed, cancelled, by service) with a per-day/week/month chart and table view; payments agencies received per currency (live gateway and staff-recorded only; test-mode payments shown apart; refunds; by gateway); agencies with the most bookings; and a list of what needs the platform team. All figures are live queries. There is no platform revenue to report: the platform takes no commission and no subscription payments. No currency conversion and no exports yet. |
 | Impersonation | ❌ | Permission defined, not implemented: it needs a separate, audited session design. |
 
+## Milestone 6: testing and security (Phase 11)
+
+| Area | Status | Notes |
+| --- | --- | --- |
+| Security testing | ✅ | Route-table sweeps (authentication, permissions, rate limits), cross-tenant identifier sweep, permission-before-lookup, API and SPA security headers with a CSP verified on the production build. See [security.md](security.md). |
+| Performance testing | ✅ | N+1 guard, query budget test over every list endpoint, bundle budget, synthetic-volume load test with index fixes. See [performance.md](performance.md). |
+| Accessibility testing | ⏳ | Next. |
+
 ## Not started (later phases from the specification)
 
 - Booking **instant mode**, inventory reservation and post-payment recovery (needs inventory providers)

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '../../lib/zod'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Alert, Button, Checkbox, Field, Input } from '../../components/ui'
 import { activeAgency, ensureCsrf, send } from '../../lib/api'

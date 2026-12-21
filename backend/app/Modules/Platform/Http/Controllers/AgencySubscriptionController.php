@@ -82,11 +82,12 @@ class AgencySubscriptionController extends Controller
         $agency = $this->context->require();
         $rules = SubscriptionRules::get();
         $open = $this->lifecycle->openChange($agency);
+        $measured = $this->usage->measure($agency);
 
         return [
             'subscription' => $this->subscriptions->summary($agency),
-            'usage' => $this->usage->summary($agency, $this->subscriptions->activePlan($agency)),
-            'options' => array_map(fn ($o) => ['plan' => SubscriptionPresenter::plan($o['plan'])] + array_diff_key($o, ['plan' => 1]), $this->lifecycle->options($agency)),
+            'usage' => $this->usage->summary($agency, $this->subscriptions->activePlan($agency), $measured),
+            'options' => array_map(fn ($o) => ['plan' => SubscriptionPresenter::plan($o['plan'])] + array_diff_key($o, ['plan' => 1]), $this->lifecycle->options($agency, $measured)),
             'open_change' => $open ? SubscriptionPresenter::change($open) : null,
             'rules' => ['allow_cancel' => $rules['allow_cancel'], 'renewal_mode' => $rules['renewal_mode'], 'grace_days' => $rules['grace_days']],
             'features' => FeatureCatalog::all(),

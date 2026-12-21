@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '../../lib/zod'
 import { useSearchParams } from 'react-router'
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { Alert, Button, Field, Input, Select, Textarea } from '../../components/ui'

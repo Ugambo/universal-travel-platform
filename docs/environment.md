@@ -25,6 +25,7 @@ documented by Laravel; the ones with platform-specific meaning are listed here.
 | `UPLOAD_IMAGE_MAX_KB` | `4096` | Maximum image upload size. |
 | `UPLOAD_DOCUMENT_DISK` | `local` | Disk for private customer documents (visa applications). Must not be a public disk. |
 | `UPLOAD_DOCUMENT_MAX_KB` | `5120` | Maximum size of one customer document. |
+| `API_RATE_LIMIT_PER_MINUTE` | `180` | API requests per minute per signed-in user (per IP for guests). Sign-in, forms, uploads and payments keep their stricter limits. Raise only for load tests. |
 | `SANCTUM_STATEFUL_DOMAINS` | | Extra first-party SPA origins (the request's own host is always included). |
 | `SESSION_DOMAIN` | `null` | Keep `null`: host-only cookies isolate agencies. |
 | `SESSION_SECURE_COOKIE` | | `true` in production (HTTPS). |

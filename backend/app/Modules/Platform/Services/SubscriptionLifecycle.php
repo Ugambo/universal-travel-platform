@@ -83,11 +83,12 @@ class SubscriptionLifecycle
     }
 
     /** Options shown to the agency for each selectable plan. */
-    public function options(Agency $agency): array
+    public function options(Agency $agency, ?array $measured = null): array
     {
         $current = $this->currentPlan($agency);
+        $measured ??= $this->usage->measure($agency);
 
-        return $this->selectablePlans()->map(function (SubscriptionPlan $plan) use ($agency, $current) {
+        return $this->selectablePlans()->map(function (SubscriptionPlan $plan) use ($agency, $current, $measured) {
             $cycles = [];
             foreach (self::CYCLES as $cycle) {
                 try {
@@ -98,7 +99,7 @@ class SubscriptionLifecycle
                 }
             }
 
-            return ['plan' => $plan, 'cycles' => $cycles, 'conflicts' => $this->usage->conflicts($agency, $plan)];
+            return ['plan' => $plan, 'cycles' => $cycles, 'conflicts' => $this->usage->conflicts($agency, $plan, $measured)];
         })->all();
     }
 

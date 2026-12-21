@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '../../lib/zod'
 import { Plus, Trash2 } from 'lucide-react'
 import { Alert, Button, Field, Input, Textarea } from '../../components/ui'
 import { send } from '../../lib/api'

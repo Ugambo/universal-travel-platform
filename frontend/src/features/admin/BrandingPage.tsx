@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
+import { z } from '../../lib/zod'
 import { ImageUp } from 'lucide-react'
 import { Alert, Button, Card, Field, Input, PageHeader, Select, useToast } from '../../components/ui'
 import { readableOn } from '../../lib/branding'

@@ -39,7 +39,7 @@ class PaymentController extends Controller
             'to' => ['nullable', 'date'],
             'booking' => ['nullable', 'string', 'max:30'],
         ]);
-        $query = Payment::query()->with(['booking', 'customer', 'initiator']);
+        $query = Payment::query()->with(['booking', 'customer', 'initiator'])->withRefundsInFlight();
         foreach (['status', 'gateway'] as $field) {
             if ($value = $filters[$field] ?? null) {
                 $query->where($field, $value);
