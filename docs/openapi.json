@@ -55,6 +55,9 @@
       "name": "Platform admin"
     },
     {
+      "name": "Subscriptions"
+    },
+    {
       "name": "Catalogue (public)"
     },
     {
@@ -2552,6 +2555,654 @@
               "type": "string"
             },
             "description": "Agency UUID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/agencies/{agency}/subscription/renew": {
+      "post": {
+        "operationId": "postAdminAgenciesByAgencySubscriptionRenew",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Renew for one more period (billing_cycle) from the current end date; records the plan price, takes no payment",
+        "description": "Authenticated platform administrator.\n\nRequired permission: `platform.subscriptions.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agency",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Agency UUID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/agencies/{agency}/subscription/cancel": {
+      "post": {
+        "operationId": "postAdminAgenciesByAgencySubscriptionCancel",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Cancel (reason required): at the period end, or now with immediately=true. The agency is e-mailed.",
+        "description": "Authenticated platform administrator.\n\nRequired permission: `platform.subscriptions.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "agency",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Agency UUID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/subscription-changes": {
+      "get": {
+        "operationId": "getAdminSubscriptionChanges",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Plan change and renewal requests from agencies. Filter status: pending (default), open, scheduled, applied, rejected, withdrawn.",
+        "description": "Authenticated platform administrator.\n\nRequired permission: `platform.subscriptions.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Search"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PerPage"
+          }
+        ]
+      }
+    },
+    "/admin/subscription-changes/{change}/approve": {
+      "post": {
+        "operationId": "postAdminSubscriptionChangesByChangeApprove",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Approve a pending request (billing_cycle, note, force). 422 plan_change_blocked with details.conflicts if the agency exceeds the plan and force is not set.",
+        "description": "Authenticated platform administrator.\n\nRequired permission: `platform.subscriptions.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "change",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/subscription-changes/{change}/reject": {
+      "post": {
+        "operationId": "postAdminSubscriptionChangesByChangeReject",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Decline a pending request (note required; sent to the agency)",
+        "description": "Authenticated platform administrator.\n\nRequired permission: `platform.subscriptions.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "change",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/subscription-rules": {
+      "get": {
+        "operationId": "getAdminSubscriptionRules",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Rules for agency plan changes: upgrade_mode, downgrade_mode, renewal_mode, allow_cancel, grace_days, reminder_days",
+        "description": "Authenticated platform administrator.\n\nRequired permission: `platform.subscriptions.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putAdminSubscriptionRules",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Update the rules (audited)",
+        "description": "Authenticated platform administrator.\n\nRequired permission: `platform.subscriptions.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/subscription": {
+      "get": {
+        "operationId": "getAgencySubscription",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Current subscription, usage against plan limits, selectable plans with what each change would do and any conflicts, open request, rules and history",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `subscription.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/subscription/change": {
+      "post": {
+        "operationId": "postAgencySubscriptionChange",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Change plan or billing cycle (plan_key, billing_cycle, note). Applies now, at the period end or as a request, per the platform rules. 422 plan_change_blocked if the agency exceeds the plan; 409 change_pending, plan_unchanged.",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `subscription.manage`.\n\nRate limited (10/min).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgencySubscriptionChange",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Withdraw the open (pending or scheduled) change",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `subscription.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/subscription/renewal": {
+      "post": {
+        "operationId": "postAgencySubscriptionRenewal",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Ask the platform to renew the current plan (when renewal_mode is request)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `subscription.manage`.\n\nRate limited (10/min).",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/subscription/cancel": {
+      "post": {
+        "operationId": "postAgencySubscriptionCancel",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Cancel at the end of the current period (if the rules allow)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `subscription.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/subscription/resume": {
+      "post": {
+        "operationId": "postAgencySubscriptionResume",
+        "tags": [
+          "Subscriptions"
+        ],
+        "summary": "Withdraw a scheduled cancellation",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `subscription.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
           }
         ],
         "requestBody": {

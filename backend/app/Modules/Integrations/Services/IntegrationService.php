@@ -8,6 +8,7 @@ use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Integrations\Contracts\IntegrationProvider;
 use App\Modules\Integrations\IntegrationRegistry;
 use App\Modules\Integrations\Models\IntegrationConnection;
+use App\Modules\Platform\Services\SubscriptionService;
 use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
 
@@ -21,6 +22,7 @@ class IntegrationService
         private readonly TenantContext $context,
         private readonly IntegrationRegistry $registry,
         private readonly AuditLogger $audit,
+        private readonly SubscriptionService $subscriptions,
     ) {}
 
     public function list(): array
@@ -33,6 +35,9 @@ class IntegrationService
     /** The enabled connection for a category, if any (at most one is enabled per category). */
     public function active(string $category): ?IntegrationConnection
     {
+        if (! $this->subscriptions->featureEnabled($this->context->require(), 'integrations')) {
+            return null;
+        }
         $connection = IntegrationConnection::query()->where('category', $category)->where('is_enabled', true)->first();
 
         return $connection && $this->registry->has($connection->provider) ? $connection : null;
@@ -74,6 +79,9 @@ class IntegrationService
         }
 
         $enabled = (bool) ($data['is_enabled'] ?? $connection->is_enabled);
+        if ($enabled && ! $connection->is_enabled) {
+            $this->subscriptions->assertFeature($agency, 'integrations');
+        }
         $missing = array_keys(array_filter($fields, fn ($f, $name) => $f['required'] && blank($credentials[$name] ?? null), ARRAY_FILTER_USE_BOTH));
         if ($enabled && $missing !== []) {
             throw new ApiException("Add {$fields[$missing[0]]['label']} before enabling {$provider->label()}.", 'integration_not_configured', 422, ['field' => $missing[0]]);

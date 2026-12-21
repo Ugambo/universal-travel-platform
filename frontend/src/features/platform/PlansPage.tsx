@@ -3,14 +3,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { Alert, Badge, Button, Card, Checkbox, Field, Input, Modal, PageHeader, Spinner, Textarea, useToast } from '../../components/ui'
 import { send, toApiError } from '../../lib/api'
-import type { Plan } from '../../lib/types'
+import type { Plan, PlanFeature } from '../../lib/types'
 import { can, useSession } from '../auth/session'
 import { formatMoney, useAdminPlans, type CatalogService } from './shared'
 
 type Draft = Omit<Plan, 'id'> & { id?: number }
-const blank: Draft = { key: '', name: '', description: '', price_monthly: '0', price_annual: '0', currency: 'USD', trial_days: 0, max_staff: null, max_bookings_per_month: null, storage_mb: null, custom_domain_allowed: false, services: null, is_public: true, is_active: true }
+const blank: Draft = { key: '', name: '', description: '', price_monthly: '0', price_annual: '0', currency: 'USD', trial_days: 0, max_staff: null, max_bookings_per_month: null, storage_mb: null, custom_domain_allowed: false, services: null, features: {}, is_public: true, is_active: true }
 
-function PlanEditor({ plan, catalogue, onDone }: { plan: Draft; catalogue: CatalogService[]; onDone: () => void }) {
+function PlanEditor({ plan, catalogue, features, onDone }: { plan: Draft; catalogue: CatalogService[]; features: PlanFeature[]; onDone: () => void }) {
   const qc = useQueryClient()
   const toast = useToast()
   const [d, setD] = useState<Draft>(plan)
@@ -51,6 +51,13 @@ function PlanEditor({ plan, catalogue, onDone }: { plan: Draft; catalogue: Catal
         <Checkbox label="Active" checked={d.is_active} onChange={(e) => setD({ ...d, is_active: e.target.checked })} />
       </div>
       <fieldset className="rounded-lg border border-slate-200 p-4">
+        <legend className="px-1 text-sm font-semibold">Features</legend>
+        <div className="space-y-3">
+          {features.map((f) => <Checkbox key={f.key} label={f.name} description={f.description} checked={Boolean(d.features[f.key])} onChange={(e) => setD({ ...d, features: { ...d.features, [f.key]: e.target.checked } })} />)}
+        </div>
+        {err('features') && <p className="mt-1 text-sm text-red-600">{err('features')}</p>}
+      </fieldset>
+      <fieldset className="rounded-lg border border-slate-200 p-4">
         <legend className="px-1 text-sm font-semibold">Services</legend>
         <Checkbox label="All services" checked={d.services === null} onChange={(e) => setD({ ...d, services: e.target.checked ? null : [] })} />
         {d.services !== null && (
@@ -86,13 +93,15 @@ export default function PlansPage() {
                 <li>Trial: {p.trial_days ? `${p.trial_days} days` : 'none'}</li>
                 <li>Custom domain: {p.custom_domain_allowed ? 'yes' : 'no'}</li>
                 <li>Services: {p.services ? p.services.length : 'all'}</li>
+                <li>Storage: {p.storage_mb ? `${p.storage_mb} MB` : 'unlimited'}</li>
+                {q.data.meta.features.map((f) => <li key={f.key}>{f.name}: {p.features[f.key] ? 'yes' : 'no'}</li>)}
               </ul>
             </Card>
           ))}
         </div>
       )}
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={editing?.id ? 'Edit plan' : 'New plan'} size="lg">
-        {editing && <PlanEditor plan={editing} catalogue={q.data?.meta.services ?? []} onDone={() => setEditing(null)} />}
+        {editing && <PlanEditor plan={editing} catalogue={q.data?.meta.services ?? []} features={q.data?.meta.features ?? []} onDone={() => setEditing(null)} />}
       </Modal>
     </>
   )

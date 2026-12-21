@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { api, get } from '../../lib/api'
-import type { Plan } from '../../lib/types'
+import type { Plan, PlanFeature } from '../../lib/types'
 
 export interface CatalogService { key: string; name: string; description: string; instant_capable: boolean }
 
@@ -14,7 +14,7 @@ export function usePublicPlans() {
 export function useAdminPlans() {
   return useQuery({
     queryKey: ['plans', 'admin'],
-    queryFn: () => api.get<{ data: Plan[]; meta: { services: CatalogService[] } }>('/admin/plans').then((r) => r.data),
+    queryFn: () => api.get<{ data: Plan[]; meta: { services: CatalogService[]; features: PlanFeature[] } }>('/admin/plans').then((r) => r.data),
   })
 }
 

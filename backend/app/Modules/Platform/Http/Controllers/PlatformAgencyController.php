@@ -15,8 +15,12 @@ use App\Modules\Agencies\Support\ServiceCatalog;
 use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Identity\Models\AgencyMembership;
+use App\Modules\Platform\Http\Presenters\SubscriptionPresenter;
+use App\Modules\Platform\Models\SubscriptionEvent;
 use App\Modules\Platform\Models\SubscriptionPlan;
+use App\Modules\Platform\Services\SubscriptionLifecycle;
 use App\Modules\Platform\Services\SubscriptionService;
+use App\Modules\Platform\Services\SubscriptionUsage;
 use App\Modules\Tenancy\TenantContext;
 use App\Support\Query\ListQuery;
 use Illuminate\Http\JsonResponse;
@@ -32,6 +36,8 @@ class PlatformAgencyController extends Controller
         private readonly AgencyLifecycleService $lifecycle,
         private readonly SubscriptionService $subscriptions,
         private readonly AuditLogger $audit,
+        private readonly SubscriptionLifecycle $subscriptionLifecycle,
+        private readonly SubscriptionUsage $usage,
     ) {}
 
     public function index(Request $request): AnonymousResourceCollection
@@ -82,6 +88,9 @@ class PlatformAgencyController extends Controller
         return response()->json(['data' => [
             'agency' => (new AgencyResource($agency))->resolve(),
             'subscription' => $this->subscriptions->summary($agency),
+            'usage' => $this->usage->summary($agency, $this->subscriptions->activePlan($agency)),
+            'open_change' => ($open = $this->subscriptionLifecycle->openChange($agency)) ? SubscriptionPresenter::change($open, true) : null,
+            'subscription_history' => $this->context->withoutTenancy(fn () => SubscriptionEvent::query()->where('agency_id', $agency->getKey())->with(['plan:id,name', 'actor:id,name'])->latest('id')->limit(50)->get()->map(fn ($e) => SubscriptionPresenter::event($e, true))->values()),
             'services' => $services->list($agency),
             'domains' => $this->context->runAs($agency, fn () => DomainResource::collection(AgencyDomain::query()->get())->resolve()),
             'owners' => AgencyMembership::query()->where('agency_id', $agency->getKey())->whereHas('role', fn ($q) => $q->where('key', 'agency_owner'))->with('user:id,name,email')->get()->map(fn ($m) => $m->user?->only(['id', 'name', 'email']))->values(),
@@ -119,10 +128,10 @@ class PlatformAgencyController extends Controller
         $data = $request->validate([
             'plan_key' => ['required', 'string', 'exists:subscription_plans,key'],
             'billing_cycle' => ['required', 'in:trial,monthly,annual,custom'],
+            'force' => ['sometimes', 'boolean'],
         ]);
         $plan = SubscriptionPlan::query()->where('key', $data['plan_key'])->firstOrFail();
-        $sub = $this->subscriptions->subscribe($agency, $plan, $data['billing_cycle']);
-        $this->audit->log('agency.subscription.changed', $sub, [], ['plan' => $plan->key, 'cycle' => $data['billing_cycle']], agencyId: $agency->getKey());
+        $this->subscriptionLifecycle->changeByPlatform($agency, $request->user(), $plan, $data['billing_cycle'], (bool) ($data['force'] ?? false));
 
         return response()->json(['data' => $this->subscriptions->summary($agency)]);
     }

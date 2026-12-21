@@ -15,7 +15,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Initial platform admin | ✅ | CLI installer and token-protected web installer |
 | Initial HJS agency record | ✅ | `platform:initial-agency` |
 | Roles and permissions | ✅ | 9 system roles + custom roles |
-| Subscription plans and limits | 🟡 | Limits enforced. **No billing**: plan changes are recorded, not charged. `max_bookings_per_month` is enforced (agency time zone); `storage_mb` is stored but not yet enforced (no storage accounting yet). |
+| Subscription plans and limits | ✅ | Limits enforced on the server (staff, bookings a month in the agency time zone, storage, services, custom domain, features). Lifecycle in milestone 5. **No billing**: see there. |
 | Customers (CRM) | 🟡 | Customers CRUD with encrypted passport fields. Travellers exist in the schema and model (with the composite tenant FK) but have no API endpoints or UI yet. |
 | Contact enquiries | ✅ | Website form → admin inbox |
 | Customer portal | ✅ | Profile, password, e-mail confirmation, bookings (travellers, accept/decline quotations), online payment, payment history, receipts, invoice and quotation PDFs, refund requests |
@@ -69,6 +69,16 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Travel insurance (agency plans) | ✅ | Plans with the underwriting insurer's name, plan type (single trip, annual multi-trip, student, pilgrimage, business), area of cover, cover limits, excess, exclusions, longest trip, age range, policy wording link and an indicative price (per traveller, per traveller per day or per policy). Public comparison page and quote requests (destination, area, cover dates up to 366 days, each traveller's age, pre-existing conditions flag) checked against the chosen plan; the server computes the indicative total. Requests are enquiries: the agency gets the insurer's quote and replies with a quotation. The disclaimer that the insurer underwrites cover and that cover starts only when the policy is issued is shown with every plan and request. |
 | Insurer API (online quote, policy issue) | ❌ | Contract defined (`InsuranceProvider`), no adapter: insurer APIs require a distribution agreement and credentials that are not available here. No policy is issued or simulated by the platform. |
 
+## Milestone 5: platform administration (Phase 10, in progress)
+
+| Item | Status | Notes |
+|---|---|---|
+| Subscription lifecycle | ✅ | Agency owners upgrade, downgrade, switch billing cycle, request renewal, cancel at the period end and undo it (`/admin/subscription`). Each change applies now, at the period end, or waits for platform approval according to **configurable rules** (`/platform/subscriptions`): upgrade, downgrade and renewal modes, whether agencies may cancel, grace days, reminder days. A change the agency does not fit (more staff, storage, services, custom domains or features in use than the plan allows) is refused with the list of conflicts; a platform admin can force it. Hourly `subscriptions:process` applies scheduled changes (or blocks them if the agency no longer fits), ends trials, renews automatically when that rule is chosen, moves unrenewed periods into a grace period and then expires them, and sends renewal reminders. Every step is recorded in the subscription history, audit-logged where staff act, and e-mailed to the agency. |
+| Subscription billing | ❌ | Deliberately not built: the platform has no payment account of its own. Each period records the plan's price; the operator collects it offline and approves renewals once paid. Screens and e-mails say so. |
+| Feature limits | ✅ | Plan features `online_payments` (gateway settings and checkout) and `integrations` (provider connections and live search) are enforced in the services, not just hidden. Storage counts media and visa documents. Media are never deleted yet, so storage use only grows. |
+| Platform settings, platform users, support requests | ⬜ | Next (10b) |
+| Platform analytics | ⬜ | Next (10c) |
+
 ## Not started (later phases from the specification)
 
 - Booking **instant mode**, inventory reservation and post-payment recovery (needs inventory providers)
@@ -77,7 +87,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 - **Reports** and dashboards beyond live counts; data exports
 - **CMS pages**, blog, FAQs, testimonials (only if real)
 - Platform: impersonation (permission defined, not implemented), platform user management,
-  platform settings UI, agency data export/deletion, billing
+  platform settings UI, agency data export/deletion, subscription billing
 - Per-agency backups; Caddy on-demand TLS `ask` endpoint for custom domains
 - Multi-language content and currency conversion
 - Two-factor authentication

@@ -5,6 +5,7 @@ namespace App\Modules\Media\Services;
 use App\Models\User;
 use App\Modules\Agencies\Models\Agency;
 use App\Modules\Media\Models\Media;
+use App\Modules\Platform\Services\SubscriptionService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
@@ -15,8 +16,13 @@ use Illuminate\Support\Str;
  */
 class MediaService
 {
+    public function __construct(private readonly SubscriptionService $subscriptions) {}
+
     public function store(UploadedFile $file, ?Agency $agency, string $collection, ?User $user, string $visibility = 'public'): Media
     {
+        if ($agency) {
+            $this->subscriptions->assertStorageAvailable($agency, (int) $file->getSize());
+        }
         $disk = (string) config('platform.media_disk', 'public');
         $prefix = $agency ? 'agencies/'.$agency->uuid : 'platform';
         $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());

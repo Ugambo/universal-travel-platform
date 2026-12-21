@@ -9,6 +9,7 @@ use App\Modules\Payments\Gateways\GatewayAdapter;
 use App\Modules\Payments\Gateways\GatewayRegistry;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\PaymentGateway;
+use App\Modules\Platform\Services\SubscriptionService;
 use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
 
@@ -25,6 +26,7 @@ class GatewaySettingsService
         private readonly TenantContext $context,
         private readonly GatewayRegistry $gateways,
         private readonly AuditLogger $audit,
+        private readonly SubscriptionService $subscriptions,
     ) {}
 
     public function list(): array
@@ -73,6 +75,9 @@ class GatewaySettingsService
             throw new ApiException("The secret key does not look like a {$adapter->label()} {$mode} key.", 'secret_mode_mismatch', 422, ['field' => 'secret_key']);
         }
         $enabled = (bool) ($data['is_enabled'] ?? $config->is_enabled);
+        if ($enabled && ! $config->is_enabled) {
+            $this->subscriptions->assertFeature($agency, 'online_payments');
+        }
         if ($enabled && blank($secret)) {
             throw new ApiException('Add the secret key before enabling this gateway.', 'gateway_not_configured', 422, ['field' => 'secret_key']);
         }

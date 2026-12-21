@@ -33,9 +33,11 @@ use App\Modules\Payments\Http\Controllers\PaymentController;
 use App\Modules\Payments\Http\Controllers\PaymentGatewayController;
 use App\Modules\Payments\Http\Controllers\RefundController;
 use App\Modules\Payments\Http\Controllers\WebhookController;
+use App\Modules\Platform\Http\Controllers\AgencySubscriptionController;
 use App\Modules\Platform\Http\Controllers\PlanController;
 use App\Modules\Platform\Http\Controllers\PlatformAgencyController;
 use App\Modules\Platform\Http\Controllers\PlatformOverviewController;
+use App\Modules\Platform\Http\Controllers\PlatformSubscriptionController;
 use App\Modules\Platform\Http\Controllers\SetupController;
 use App\Modules\Visa\Http\Controllers\CustomerVisaController;
 use App\Modules\Visa\Http\Controllers\PublicVisaController;
@@ -239,6 +241,14 @@ Route::prefix('v1')->group(function () {
             Route::post('refunds/{refund}/refresh', [RefundController::class, 'refresh'])->middleware('throttle:payments');
         });
 
+        Route::middleware('agency.can:subscription.manage')->group(function () {
+            Route::get('subscription', [AgencySubscriptionController::class, 'show']);
+            Route::post('subscription/change', [AgencySubscriptionController::class, 'change'])->middleware('throttle:10,1');
+            Route::post('subscription/renewal', [AgencySubscriptionController::class, 'renewal'])->middleware('throttle:10,1');
+            Route::delete('subscription/change', [AgencySubscriptionController::class, 'withdraw']);
+            Route::post('subscription/cancel', [AgencySubscriptionController::class, 'cancel']);
+            Route::post('subscription/resume', [AgencySubscriptionController::class, 'resume']);
+        });
         Route::middleware('agency.can:integrations.manage')->group(function () {
             Route::get('integrations', [IntegrationController::class, 'index']);
             Route::put('integrations/{provider}', [IntegrationController::class, 'update']);
@@ -305,6 +315,15 @@ Route::prefix('v1')->group(function () {
             Route::post('agencies/{agency}/reactivate', [PlatformAgencyController::class, 'reactivate']);
         });
         Route::put('agencies/{agency}/subscription', [PlatformAgencyController::class, 'changeSubscription'])->middleware('platform.can:platform.subscriptions.manage');
+        Route::middleware('platform.can:platform.subscriptions.manage')->group(function () {
+            Route::post('agencies/{agency}/subscription/renew', [PlatformSubscriptionController::class, 'renew']);
+            Route::post('agencies/{agency}/subscription/cancel', [PlatformSubscriptionController::class, 'cancel']);
+            Route::get('subscription-changes', [PlatformSubscriptionController::class, 'changes']);
+            Route::post('subscription-changes/{change}/approve', [PlatformSubscriptionController::class, 'approve'])->whereNumber('change');
+            Route::post('subscription-changes/{change}/reject', [PlatformSubscriptionController::class, 'reject'])->whereNumber('change');
+            Route::get('subscription-rules', [PlatformSubscriptionController::class, 'rules']);
+            Route::put('subscription-rules', [PlatformSubscriptionController::class, 'updateRules']);
+        });
 
         Route::get('plans', [PlanController::class, 'index'])->middleware('platform.can:platform.plans.manage,platform.agencies.view');
         Route::post('plans', [PlanController::class, 'store'])->middleware('platform.can:platform.plans.manage');

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -108,7 +109,9 @@ export default function AgencySettingsPage() {
               <div className="flex justify-between"><dt>Custom domain</dt><dd>{subscription.plan?.custom_domain_allowed ? 'Included' : 'Not included'}</dd></div>
               {subscription.ends_at && <div className="flex justify-between"><dt>{subscription.status === 'trialing' ? 'Trial ends' : 'Current period ends'}</dt><dd>{new Date(subscription.ends_at).toLocaleDateString()}</dd></div>}
             </dl>
-            <p className="mt-3 text-xs text-slate-500">Contact the platform team to change your plan.</p>
+            {can('subscription.manage')
+              ? <Link to="/admin/subscription" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Manage subscription</Link>
+              : <p className="mt-3 text-xs text-slate-500">The agency owner manages the subscription.</p>}
           </Card>
           {settings.compliance && <ComplianceCard />}
         </div>

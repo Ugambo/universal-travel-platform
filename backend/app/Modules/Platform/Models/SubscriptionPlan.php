@@ -34,4 +34,15 @@ class SubscriptionPlan extends Model
     {
         return (bool) ($this->features[$feature] ?? false);
     }
+
+    /** Price for a billing cycle (trial and custom use the monthly price). */
+    public function priceFor(string $cycle): string
+    {
+        return $cycle === 'annual' ? (string) $this->price_annual : (string) $this->price_monthly;
+    }
+
+    public function isTrial(): bool
+    {
+        return $this->key === 'free_trial';
+    }
 }

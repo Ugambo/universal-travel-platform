@@ -17,9 +17,9 @@ class ApiException extends RuntimeException
         parent::__construct($message);
     }
 
-    public static function forbidden(string $message = 'This action is not allowed.', string $code = 'forbidden'): self
+    public static function forbidden(string $message = 'This action is not allowed.', string $code = 'forbidden', array $details = []): self
     {
-        return new self($message, $code, 403);
+        return new self($message, $code, 403, $details);
     }
 
     public static function notFound(string $message = 'Resource not found.', string $code = 'not_found'): self

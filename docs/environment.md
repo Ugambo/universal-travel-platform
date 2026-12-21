@@ -42,7 +42,7 @@ the Laravel server the Vite dev server proxies `/api`, `/sanctum` and `/storage`
 Payment gateway keys (Paystack, Flutterwave, Stripe) are entered by each agency under
 **Admin → Payment settings**, stored encrypted with `APP_KEY`, and never returned to the browser.
 They are not environment variables. The server needs outbound HTTPS to `api.paystack.co`,
-`api.flutterwave.com` and `api.stripe.com`, and the scheduler must run for `payments:reconcile`.
+`api.flutterwave.com` and `api.stripe.com`, and the scheduler must run for `payments:reconcile` (and for `subscriptions:process`, which ends trials and periods).
 
 Inventory provider credentials (currently Duffel for flights) are entered per agency under
 **Admin → Integrations**, encrypted the same way, and need outbound HTTPS to `api.duffel.com`.

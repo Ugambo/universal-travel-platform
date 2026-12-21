@@ -15,6 +15,7 @@ use App\Modules\Payments\Gateways\VerificationResult;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\PaymentGateway;
 use App\Modules\Payments\Support\DocumentNumbers;
+use App\Modules\Platform\Services\SubscriptionService;
 use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
 use Illuminate\Support\Carbon;
@@ -49,6 +50,7 @@ class PaymentService
         private readonly AgencyUrlService $urls,
         private readonly DocumentNumbers $numbers,
         private readonly AgencySettingsService $settings,
+        private readonly SubscriptionService $subscriptions,
     ) {}
 
     /** @return array<string, int> purpose => amount in cents that the customer may pay now */
@@ -71,6 +73,10 @@ class PaymentService
     /** Gateways enabled by the agency that can charge in this currency. */
     public function availableGateways(string $currency): Collection
     {
+        if (! $this->subscriptions->featureEnabled($this->context->require(), 'online_payments')) {
+            return collect();
+        }
+
         return PaymentGateway::query()->where('is_enabled', true)->orderBy('gateway')->get()
             ->filter(function (PaymentGateway $g) use ($currency) {
                 $supported = $this->gateways->get($g->gateway)->currencies();

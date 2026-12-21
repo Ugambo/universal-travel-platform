@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Agencies\Services\AgencyServiceManager;
 use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Platform\Services\SubscriptionService;
 use App\Modules\Tenancy\TenantContext;
 use App\Modules\Visa\Models\VisaApplication;
 use App\Modules\Visa\Models\VisaApplicationDocument;
@@ -35,6 +36,7 @@ class VisaApplicationService
         private readonly AuditLogger $audit,
         private readonly AgencyServiceManager $services,
         private readonly VisaNotifier $notifier,
+        private readonly SubscriptionService $subscriptions,
     ) {}
 
     /** @param 'customer'|'staff' $actorType */
@@ -154,6 +156,12 @@ class VisaApplicationService
             throw new ApiException('This application already has the maximum number of documents. Remove one first.', 'document_limit', 422);
         }
 
+        try {
+            $this->subscriptions->assertStorageAvailable($this->context->require(), (int) $file->getSize());
+        } catch (ApiException $e) {
+            // Customers are told what to do, not the agency's plan details.
+            throw $actorType === 'customer' ? ApiException::forbidden('The agency cannot accept more files at the moment. Please contact them.', $e->errorCode) : $e;
+        }
         $disk = (string) config('platform.uploads.document_disk', 'local');
         $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
         $path = $file->storeAs(

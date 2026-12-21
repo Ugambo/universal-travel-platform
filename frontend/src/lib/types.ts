@@ -130,8 +130,12 @@ export interface Agency {
 export interface SubscriptionSummary {
   status: string
   billing_cycle: string | null
+  price?: string | null
+  currency?: string | null
   starts_at: string | null
   ends_at: string | null
+  grace_ends_at?: string | null
+  cancel_requested_at?: string | null
   plan: null | {
     key: string
     name: string
@@ -140,6 +144,7 @@ export interface SubscriptionSummary {
     storage_mb: number | null
     custom_domain_allowed: boolean
     services: string[] | null
+    features?: Record<string, boolean>
   }
 }
 
@@ -232,6 +237,7 @@ export interface Plan {
   storage_mb: number | null
   custom_domain_allowed: boolean
   services: string[] | null
+  features: Record<string, boolean>
   is_public: boolean
   is_active: boolean
 }
@@ -812,4 +818,73 @@ export interface InsuranceCoverDetails {
   traveller_ages: number[]
   pre_existing_conditions: boolean
   indicative: { currency: string; price: string; price_basis: string; total: string } | null
+}
+
+// ── Subscriptions ─────────────────────────────────────────────────
+
+export interface PlanFeature { key: string; name: string; description: string }
+
+export interface SubscriptionUsage {
+  staff: { used: number; limit: number | null }
+  bookings_this_month: { used: number; limit: number | null }
+  storage_mb: { used: number; limit: number | null }
+  custom_domains: { used: number; allowed: boolean }
+  features_in_use: Record<string, number>
+}
+
+export interface PlanConflict { code: string; key: string | null; message: string }
+
+export type ChangeKind = 'upgrade' | 'downgrade' | 'change' | 'renewal'
+export type ChangeMode = 'request' | 'immediate' | 'period_end'
+
+export interface PlanOption {
+  plan: Plan
+  cycles: Record<'monthly' | 'annual', { kind: ChangeKind; mode: ChangeMode; price: string } | null>
+  conflicts: PlanConflict[]
+}
+
+export interface SubscriptionChange {
+  id: number
+  kind: ChangeKind
+  billing_cycle: string
+  status: 'pending' | 'scheduled' | 'applied' | 'rejected' | 'withdrawn'
+  effective_at: string | null
+  note: string | null
+  decision_note: string | null
+  from_plan: { key: string; name: string } | null
+  to_plan: { key: string; name: string; price: string; currency: string }
+  requested_at: string
+  decided_at: string | null
+  agency?: { uuid: string; name: string; slug: string; status: string } | null
+  requested_by?: { id: number; name: string; email: string } | null
+}
+
+export interface SubscriptionEvent {
+  id: number
+  event: string
+  label: string
+  plan: string | null
+  data: Record<string, unknown>
+  actor_type: 'agency' | 'platform' | 'system'
+  actor: string | null
+  created_at: string
+}
+
+export interface AgencySubscriptionState {
+  subscription: SubscriptionSummary
+  usage: SubscriptionUsage
+  options: PlanOption[]
+  open_change: SubscriptionChange | null
+  rules: { allow_cancel: boolean; renewal_mode: 'request' | 'automatic'; grace_days: number }
+  features: PlanFeature[]
+  history: SubscriptionEvent[]
+}
+
+export interface SubscriptionRules {
+  upgrade_mode: 'request' | 'immediate'
+  downgrade_mode: 'request' | 'period_end' | 'immediate'
+  renewal_mode: 'request' | 'automatic'
+  allow_cancel: boolean
+  grace_days: number
+  reminder_days: number
 }

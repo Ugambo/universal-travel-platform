@@ -23,7 +23,7 @@ Code is grouped by business module under `backend/app/Modules`:
 | `Tenancy` | `TenantContext`, `TenantResolver`, `AgencyScope`, `BelongsToAgency`, tenant middleware |
 | `Agencies` | Agency, domains, settings schema, services catalogue, registration and lifecycle |
 | `Identity` | Users, roles, permissions, memberships, auth, password reset, staff management |
-| `Platform` | Subscription plans and limits, installer, platform console endpoints |
+| `Platform` | Subscription plans, limits and features (`SubscriptionService`, `SubscriptionUsage`, `FeatureCatalog`), lifecycle (`SubscriptionLifecycle`: changes, renewals, cancellation, grace, expiry, configurable `SubscriptionRules`), subscription e-mails, installer, platform console endpoints |
 | `Customers` | Customers and travellers (CRM), customer portal |
 | `Enquiries` | Public enquiry form and agency inbox |
 | `Media` | Validated uploads with per-agency storage prefixes |
@@ -81,7 +81,7 @@ Branding is applied through CSS custom properties (`--brand-primary`, `--brand-s
 ## Data model (current)
 
 `agencies`, `agency_domains`, `agency_settings`, `agency_modules`, `subscription_plans`,
-`agency_subscriptions`, `platform_settings`, `users`, `roles`, `permissions`, `role_permissions`,
+`agency_subscriptions`, `subscription_changes`, `subscription_events`, `platform_settings`, `users`, `roles`, `permissions`, `role_permissions`,
 `agency_user` (memberships), `user_password_resets`, `sessions`, `media`, `audit_logs`, `customers`,
 `travellers`, `contact_enquiries`, `destinations`, `package_categories`, `tour_packages`,
 `package_itinerary_days`, `package_prices`, `bookings`, `booking_travellers`,

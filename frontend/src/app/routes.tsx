@@ -49,6 +49,7 @@ const PlatformAgenciesPage = lazy(() => import('../features/platform/AgenciesPag
 const PlatformAgencyDetailPage = lazy(() => import('../features/platform/AgencyDetailPage'))
 const PlatformPlansPage = lazy(() => import('../features/platform/PlansPage'))
 const PlatformAuditPage = lazy(() => import('../features/platform/AuditPage'))
+const PlatformSubscriptionsPage = lazy(() => import('../features/platform/SubscriptionsPage'))
 
 const AdminLayout = lazy(() => import('../features/admin/AdminLayout'))
 const DashboardPage = lazy(() => import('../features/admin/DashboardPage'))
@@ -64,6 +65,7 @@ const AgencySettingsPage = lazy(() => import('../features/admin/AgencySettingsPa
 const AuditLogPage = lazy(() => import('../features/admin/AuditLogPage'))
 const AdminInsurancePlansPage = lazy(() => import('../features/admin/InsurancePlansPage'))
 const InsurancePlanEditorPage = lazy(() => import('../features/admin/InsurancePlanEditorPage'))
+const AdminSubscriptionPage = lazy(() => import('../features/admin/SubscriptionPage'))
 const AdminBookingsPage = lazy(() => import('../features/admin/BookingsPage'))
 const AdminBookingDetailPage = lazy(() => import('../features/admin/BookingDetailPage'))
 const AdminPackagesPage = lazy(() => import('../features/admin/PackagesPage'))
@@ -105,6 +107,7 @@ const adminRoutes: RouteObject = {
     { path: 'hotels', element: page(<AdminHotelsPage />) },
     { path: 'hotels/new', element: page(<HotelEditorPage />) },
     { path: 'hotels/:id', element: page(<HotelEditorPage />) },
+    { path: 'subscription', element: page(<AdminSubscriptionPage />) },
     { path: 'insurance', element: page(<AdminInsurancePlansPage />) },
     { path: 'insurance/new', element: page(<InsurancePlanEditorPage />) },
     { path: 'insurance/:id', element: page(<InsurancePlanEditorPage />) },
@@ -151,6 +154,7 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
           { path: 'agencies', element: page(<PlatformAgenciesPage />) },
           { path: 'agencies/:uuid', element: page(<PlatformAgencyDetailPage />) },
           { path: 'plans', element: page(<PlatformPlansPage />) },
+          { path: 'subscriptions', element: page(<PlatformSubscriptionsPage />) },
           { path: 'audit-log', element: page(<PlatformAuditPage />) },
         ],
       },

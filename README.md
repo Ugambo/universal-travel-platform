@@ -13,7 +13,7 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 > platform console, the **package catalogue** and the **enquiry-mode booking workflow** (request →
 > quotation → customer acceptance), and **payments**: per-agency Paystack/Flutterwave/Stripe
 > settings, hosted checkout with server-side verification and signed webhooks, manual payments,
-> deposits, refunds, and quotation/invoice/receipt PDFs. The gateway adapters follow the providers'
+> deposits, refunds, and quotation/invoice/receipt PDFs, and **subscription management** (plan changes, renewals and cancellation under configurable rules, server-enforced feature and storage limits; no subscription billing). The gateway adapters follow the providers'
 > documented APIs but **have not yet been run against real test-mode accounts** (see
 > [docs/roadmap.md](docs/roadmap.md)). Flight booking runs as enquiries (optional Duffel fare search, unverified against a real account); hotels, visa assistance and travel insurance are agency-managed, with no external hotel, visa or insurer API. No external
 > integration is simulated.
@@ -26,6 +26,7 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 | Auth | Staff, customer and platform accounts; SPA cookie sessions (host-only); password reset and invitations linked to the agency's own domain; rate limits |
 | RBAC | 9 system roles + custom roles; privilege-escalation guards; last-owner protection |
 | Agencies | Self-registration (pending verification), platform verification/suspension, plans with server-enforced limits |
+| Subscriptions | Agency owners change, renew or cancel their plan; changes apply now, at the period end or after platform approval per configurable rules; usage checked against the target plan; trials, grace periods, expiry and reminders run hourly. Prices are recorded, not charged |
 | Website | Per-agency branding (logo, colours, font), content, SEO, services; public site with contact form |
 | Domains | Platform subdomains + custom domains verified via DNS TXT record |
 | CRM | Customer records; passport fields encrypted at rest and masked without permission |

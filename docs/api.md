@@ -36,6 +36,12 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | `agency_suspended` | 403 | Agency suspended |
 | `subscription_inactive` | 403 | No usable subscription |
 | `plan_limit_staff` / `plan_limit_service` / `plan_limit_custom_domain` | 403 | Subscription limits |
+| `plan_limit_feature` / `plan_limit_storage` | 403 | The plan does not include the feature (`details.feature`) / the plan's storage is used up |
+| `plan_change_blocked` | 422 | The agency uses more than the target plan allows; `details.conflicts` lists each item |
+| `plan_unavailable` / `plan_unchanged` | 422 / 409 | Plan not offered to agencies / same plan and billing cycle as now |
+| `change_pending` / `change_not_pending` | 409 | A plan change is already open / approving or declining a request that was already handled |
+| `renewal_not_applicable` | 409 | Renewal requests are not used (automatic renewal, trial, no end date or a change is open) |
+| `cancel_not_allowed` / `already_cancelled` / `not_cancelled` | 403 / 409 / 409 | Cancelling when the rules forbid it / twice / resuming without a scheduled cancellation |
 | `instant_not_supported` / `instant_requires_integration` | 422 | Instant booking unavailable for the service / needs a connected provider |
 | `domain_taken` / `domain_reserved` / `domain_unverified` | 409 / 422 / 422 | Domain management |
 | `flight_search_unavailable` | 409 | No flight provider connected (or only a sandbox one, on the public site): send an enquiry instead |
@@ -103,6 +109,7 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | Customer portal | `/customer/*` (payments: `/customer/bookings/{ref}/payment-options`, `…/payments`, `…/payments/{pay}/verify`, `…/refund-requests`; PDFs: `…/quotations/{id}/pdf`, `…/invoice`, `…/payments/{pay}/receipt`) |
 | Agency admin | `/agency/*` (payments: `/agency/payment-gateways`, `/agency/payments`, `/agency/refunds`, `/agency/bookings/{ref}/payments`, `/agency/bookings/{ref}/payment-request`; PDFs: `/agency/quotations/{id}/pdf`, `/agency/bookings/{ref}/invoice`, `/agency/payments/{pay}/receipt`) |
 | Payment webhooks | `POST /webhooks/payments/{gateway}/{agency uuid}` (no session; signature-verified) |
+| Subscriptions | `/agency/subscription` (+ `/change`, `/renewal`, `/cancel`, `/resume`); `/admin/subscription-changes`, `/admin/subscription-rules`, `/admin/agencies/{uuid}/subscription` (+ `/renew`, `/cancel`) |
 | Platform admin | `/admin/*` |
 
 ## Payments
@@ -194,3 +201,32 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
   service enabled (`service_not_enabled`); slugs are unique per agency (`slug_taken`);
   `max_age` must not be below `min_age`; `policy_wording_url` must be an `https://` link or an
   uploaded `/storage/` file. Changes are audit-logged.
+
+## Subscriptions
+
+- The platform takes no subscription payments. Every period records the plan's price for its billing
+  cycle (`price`, `currency` on the subscription); the operator collects it offline.
+- Agency (`subscription.manage`, agency owners only): `GET /agency/subscription` returns
+  `subscription`, `usage` (staff, bookings this month, storage MB, custom domains, features in use),
+  `options` (each selectable plan with, per cycle, the `kind` upgrade/downgrade/change, the `mode`
+  request/immediate/period_end and the `price`, plus `conflicts`), `open_change`, `rules`,
+  `features` and `history`. Every action answers `{message, data}` with the same state.
+- `POST /agency/subscription/change` `{plan_key, billing_cycle: monthly|annual, note?}`. Upgrades
+  (by price, or from a trial) follow `upgrade_mode`, downgrades `downgrade_mode`; a plan change with
+  the same price counts as an upgrade. `period_end` applies immediately when the current plan has no
+  end date or is a trial. Only one change can be open; `DELETE /agency/subscription/change`
+  withdraws it.
+- `POST /agency/subscription/renewal` (when `renewal_mode` is `request`), `POST …/cancel` (at the
+  period end, if `allow_cancel`), `POST …/resume`.
+- Platform (`platform.subscriptions.manage`): `GET /admin/subscription-changes?status=pending|open|…`;
+  `POST /admin/subscription-changes/{id}/approve {billing_cycle?, note?, force?}` starts a new
+  period on the new plan (a renewal extends the current one from its end date);
+  `POST …/reject {note}`; `POST /admin/agencies/{uuid}/subscription/renew {billing_cycle}`;
+  `POST …/cancel {reason, immediately?}`; `PUT /admin/agencies/{uuid}/subscription
+  {plan_key, billing_cycle, force?}`; `GET`/`PUT /admin/subscription-rules`.
+- Status: `trialing`, `active`, `past_due` (period ended, still usable until `grace_ends_at`),
+  `cancelled`, `expired`. `php artisan subscriptions:process` (hourly) applies scheduled changes,
+  renews, moves to grace, expires and sends reminders.
+- Enforcement is in the services: `plan_limit_feature` when enabling a payment gateway or
+  integration without the feature (existing ones stop being offered at checkout / search),
+  `plan_limit_storage` on uploads.

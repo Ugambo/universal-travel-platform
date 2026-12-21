@@ -65,17 +65,19 @@ export interface ApiErrorShape {
   status: number
   message: string
   code?: string
+  details?: Record<string, unknown>
   fieldErrors: Record<string, string[]>
 }
 
 export function toApiError(error: unknown): ApiErrorShape {
   if (axios.isAxiosError(error)) {
-    const data = (error.response?.data ?? {}) as { message?: string; code?: string; errors?: Record<string, string[]> }
+    const data = (error.response?.data ?? {}) as { message?: string; code?: string; details?: Record<string, unknown>; errors?: Record<string, string[]> }
     if (!error.response) return { status: 0, message: 'Network error. Check your connection and try again.', fieldErrors: {} }
     return {
       status: error.response.status,
       message: data.message || (error.response.status === 429 ? 'Too many attempts. Please wait a minute.' : 'Something went wrong. Please try again.'),
       code: data.code,
+      details: data.details,
       fieldErrors: data.errors ?? {},
     }
   }

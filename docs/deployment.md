@@ -20,7 +20,7 @@ Services:
 | `mysql` | MySQL 8 (volume `mysql-data`) |
 | `app` | PHP-FPM API. Runs migrations, `permissions:sync` and the plan seeder on start (`RUN_MIGRATIONS=true`) |
 | `queue` | `queue:work`: e-mails (invitations, resets, enquiry alerts) |
-| `scheduler` | `schedule:work` |
+| `scheduler` | `schedule:work`: `payments:reconcile`, quotation expiry, `subscriptions:process` (hourly: scheduled plan changes, renewals, grace and expiry, reminders) |
 | `web` | nginx: SPA, `/api` and `/sanctum` to PHP-FPM, `/storage` media (volume `media`) |
 
 The stack listens on `HTTP_PORT` (default 8080). Put a TLS-terminating proxy in front (Caddy,

@@ -190,7 +190,7 @@ export default function DashboardPage() {
           <Card title="Subscription">
             <p className="text-lg font-semibold text-slate-900">{subscription.plan?.name ?? 'No active plan'}</p>
             <div className="mt-1"><Badge tone={statusTone(subscription.status)}>{subscription.status}</Badge></div>
-            {subscription.ends_at && <p className="mt-2 text-sm text-slate-500">{subscription.status === 'trialing' ? 'Trial ends' : 'Renews'} {new Date(subscription.ends_at).toLocaleDateString()}</p>}
+            {subscription.ends_at && <p className="mt-2 text-sm text-slate-500">{subscription.status === 'trialing' ? 'Trial ends' : 'Period ends'} {new Date(subscription.ends_at).toLocaleDateString()}</p>}
           </Card>
           <Card title="Getting started">
             <ul className="space-y-3 text-sm">

@@ -5,7 +5,9 @@ namespace App\Modules\Platform\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Agencies\Support\ServiceCatalog;
 use App\Modules\Audit\Services\AuditLogger;
+use App\Modules\Platform\Http\Presenters\SubscriptionPresenter;
 use App\Modules\Platform\Models\SubscriptionPlan;
+use App\Modules\Platform\Support\FeatureCatalog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -24,7 +26,7 @@ class PlanController extends Controller
     {
         return response()->json([
             'data' => SubscriptionPlan::query()->orderBy('sort_order')->get()->map(fn ($p) => $this->present($p)),
-            'meta' => ['services' => collect(ServiceCatalog::all())->map(fn ($s, $key) => ['key' => $key] + $s)->values()],
+            'meta' => ['services' => collect(ServiceCatalog::all())->map(fn ($s, $key) => ['key' => $key] + $s)->values(), 'features' => FeatureCatalog::all()],
         ]);
     }
 
@@ -46,7 +48,7 @@ class PlanController extends Controller
 
     private function validated(Request $request, ?SubscriptionPlan $plan): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'key' => [$plan ? 'sometimes' : 'required', 'string', 'max:50', 'regex:/^[a-z0-9_]+$/', Rule::unique('subscription_plans', 'key')->ignore($plan?->getKey())],
             'name' => [$plan ? 'sometimes' : 'required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:500'],
@@ -60,16 +62,21 @@ class PlanController extends Controller
             'custom_domain_allowed' => ['sometimes', 'boolean'],
             'services' => ['nullable', 'array'],
             'services.*' => ['string', Rule::in(ServiceCatalog::keys())],
-            'features' => ['nullable', 'array'],
+            'features' => ['nullable', 'array:'.implode(',', FeatureCatalog::keys())],
             'features.*' => ['boolean'],
             'is_public' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
+        if (array_key_exists('features', $data)) {
+            $data['features'] = FeatureCatalog::normalize($data['features']);
+        }
+
+        return $data;
     }
 
     private function present(SubscriptionPlan $p): array
     {
-        return $p->only(['id', 'key', 'name', 'description', 'price_monthly', 'price_annual', 'currency', 'trial_days', 'max_staff', 'max_bookings_per_month', 'storage_mb', 'custom_domain_allowed', 'services', 'features', 'is_public', 'is_active', 'sort_order']);
+        return SubscriptionPresenter::plan($p);
     }
 }

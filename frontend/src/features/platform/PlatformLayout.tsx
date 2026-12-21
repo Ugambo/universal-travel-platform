@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, Outlet } from 'react-router'
-import { Building2, ClipboardList, CreditCard, Globe2, LayoutDashboard } from 'lucide-react'
+import { Building2, ClipboardList, Repeat, CreditCard, Globe2, LayoutDashboard } from 'lucide-react'
 import { ConsoleLayout, type NavGroup } from '../../components/layout/ConsoleLayout'
 import { setDocumentMeta } from '../../lib/branding'
 import { can, useSession } from '../auth/session'
@@ -17,6 +17,7 @@ export default function PlatformLayout() {
       ...(can(session, 'platform.dashboard.view') ? [{ to: '/platform', label: 'Overview', icon: LayoutDashboard, end: true }] : []),
       ...(can(session, 'platform.agencies.view') ? [{ to: '/platform/agencies', label: 'Agencies', icon: Building2 }] : []),
       ...(can(session, 'platform.plans.manage') || can(session, 'platform.agencies.view') ? [{ to: '/platform/plans', label: 'Plans', icon: CreditCard }] : []),
+      ...(can(session, 'platform.subscriptions.manage') ? [{ to: '/platform/subscriptions', label: 'Subscriptions', icon: Repeat }] : []),
       ...(can(session, 'platform.audit.view') ? [{ to: '/platform/audit-log', label: 'Audit log', icon: ClipboardList }] : []),
     ] },
   ]

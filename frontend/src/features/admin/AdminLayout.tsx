@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, Outlet } from 'react-router'
-import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Stamp, Umbrella, Users, UsersRound } from 'lucide-react'
+import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Gem, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Stamp, Umbrella, Users, UsersRound } from 'lucide-react'
 import { ConsoleBrand, ConsoleLayout, type NavGroup } from '../../components/layout/ConsoleLayout'
 import { Alert, Badge, FullPageMessage, Select, Spinner } from '../../components/ui'
 import { activeAgency, toApiError } from '../../lib/api'
@@ -69,6 +69,7 @@ export default function AdminLayout() {
     ] },
     { label: 'Agency', items: [
       { to: '/admin/settings', label: 'Agency settings', icon: Settings },
+      ...(can('subscription.manage') ? [{ to: '/admin/subscription', label: 'Subscription', icon: Gem }] : []),
       ...(can('payment_gateways.manage') ? [{ to: '/admin/payment-settings', label: 'Payment settings', icon: Landmark }] : []),
       ...(can('integrations.manage') ? [{ to: '/admin/integrations', label: 'Integrations', icon: PlugZap }] : []),
       ...(can('audit.view') ? [{ to: '/admin/audit-log', label: 'Audit log', icon: ClipboardList }] : []),
