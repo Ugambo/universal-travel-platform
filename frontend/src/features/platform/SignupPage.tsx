@@ -40,7 +40,7 @@ export default function SignupPage() {
   const [slugTouched, setSlugTouched] = useState(false)
   const { register, handleSubmit, setError, setValue, formState: { errors, isSubmitting } } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { agency: { timezone: browserTimezone() } },
+    defaultValues: { agency: { timezone: site.kind === 'platform' && site.platform.defaults ? site.platform.defaults.timezone : browserTimezone(), default_currency: site.kind === 'platform' ? site.platform.defaults?.currency : undefined } },
   })
 
   if (site.kind !== 'platform' || !site.platform.self_registration) return <Navigate to="/" replace />

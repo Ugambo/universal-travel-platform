@@ -43,7 +43,8 @@ function GatewayCard({ g }: { g: GatewaySetting }) {
   return (
     <Card title={<span className="flex flex-wrap items-center gap-2">{g.label}
       {!g.configured ? <Badge>Not set up</Badge> : g.is_enabled ? <Badge tone="green">Enabled</Badge> : <Badge>Disabled</Badge>}
-      {g.configured && <Badge tone={g.mode === 'live' ? 'blue' : 'yellow'}>{g.mode === 'live' ? 'Live' : 'Test mode'}</Badge>}</span>}
+      {g.configured && <Badge tone={g.mode === 'live' ? 'blue' : 'yellow'}>{g.mode === 'live' ? 'Live' : 'Test mode'}</Badge>}
+      {g.offered === false && <Badge tone="red">Not offered by the platform</Badge>}</span>}
       actions={g.configured && <div className="flex gap-2">
         <Button size="sm" variant="secondary" icon={<PlugZap className="size-4" />} loading={check.isPending} onClick={() => check.mutate()}>Test connection</Button>
         <Button size="sm" variant="ghost" icon={<Trash2 className="size-4 text-red-600" />} onClick={() => setRemoving(true)}>Remove</Button>
@@ -74,7 +75,8 @@ function GatewayCard({ g }: { g: GatewaySetting }) {
           <div className="flex gap-2"><Input readOnly value={g.webhook_url} aria-label={`${g.label} webhook URL`} className="font-mono text-xs" onFocus={(e) => e.target.select()} />
             <Button variant="secondary" icon={<Copy className="size-4" />} onClick={() => navigator.clipboard?.writeText(g.webhook_url).then(() => toast.success('Copied'), () => toast.error('Copy failed'))}>Copy</Button></div>
         </div>
-        <Checkbox label="Offer this gateway to customers" description="Customers see it on bookings awaiting payment in a supported currency." checked={v.is_enabled} onChange={(e) => setV({ ...v, is_enabled: e.target.checked })} />
+        {g.offered === false && <Alert tone="warning" title="Not available at the moment">The platform has stopped offering {g.label}. Customers cannot pay with it, and it cannot be switched on. You can still keep your keys here; payments already started are still verified.</Alert>}
+        <Checkbox label="Offer this gateway to customers" description="Customers see it on bookings awaiting payment in a supported currency." checked={v.is_enabled} disabled={g.offered === false && !g.is_enabled} onChange={(e) => setV({ ...v, is_enabled: e.target.checked })} />
         <div className="flex justify-end"><Button type="submit" loading={save.isPending}>Save {g.label}</Button></div>
       </form>
       <ConfirmDialog open={removing} title={`Remove ${g.label}`} confirmLabel="Remove" loading={remove.isPending} onCancel={() => setRemoving(false)} onConfirm={() => remove.mutate()}

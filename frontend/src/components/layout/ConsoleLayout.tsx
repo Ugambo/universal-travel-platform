@@ -15,7 +15,7 @@ export function ConsoleLayout({ brand, groups, topbar, children }: { brand: Reac
   const navigate = useNavigate()
 
   const sidebar = (
-    <nav aria-label="Console" className="flex h-full flex-col gap-6 overflow-y-auto px-3 py-5">
+    <nav aria-label="Console" className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 py-5">
       {groups.filter((g) => g.items.length).map((g, i) => (
         <div key={g.label ?? i}>
           {g.label && <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{g.label}</p>}
@@ -36,15 +36,15 @@ export function ConsoleLayout({ brand, groups, topbar, children }: { brand: Reac
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 hidden w-64 border-r border-slate-200 bg-white lg:block">
-        <div className="flex h-16 items-center border-b border-slate-100 px-5">{brand}</div>
+      <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
+        <div className="flex h-16 shrink-0 items-center border-b border-slate-100 px-5">{brand}</div>
         {sidebar}
       </aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-slate-900/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 bg-white shadow-xl">
-            <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">{brand}<button onClick={() => setOpen(false)} aria-label="Close menu"><X className="size-5" /></button></div>
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white shadow-xl">
+            <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-5">{brand}<button onClick={() => setOpen(false)} aria-label="Close menu"><X className="size-5" /></button></div>
             {sidebar}
           </aside>
         </div>

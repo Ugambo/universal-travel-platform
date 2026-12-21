@@ -93,6 +93,13 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | `visa_service_archived` | 422 | Applying with an archived visa service |
 | `email_verification_required` | 403 | Customer portal data (bookings, visa applications) before the e-mail address is confirmed |
 | `invoice_not_available` / `receipt_not_available` | 409 | Invoice before a quotation is accepted / receipt for a payment that has not succeeded |
+| `gateway_not_offered` | 403 | Enabling a payment gateway the platform does not offer at the moment |
+| `last_super_admin` | 409 | Demoting or suspending the last active platform super administrator |
+| `invitation_accepted` / `user_inactive` | 409 | Resending an invitation to an administrator who already set a password / who is suspended |
+| `already_published` / `not_published` | 409 | Publishing, editing or deleting a published notice / ending a draft |
+| `ticket_closed` | 409 | Replying to or changing a closed support request |
+| `invalid_assignee` | 422 | Assigning a support request to someone who is not an active platform user handling support |
+| `domain_protected` | 422 | Removing an agency's platform subdomain |
 
 ## Endpoint groups
 
@@ -110,6 +117,8 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | Agency admin | `/agency/*` (payments: `/agency/payment-gateways`, `/agency/payments`, `/agency/refunds`, `/agency/bookings/{ref}/payments`, `/agency/bookings/{ref}/payment-request`; PDFs: `/agency/quotations/{id}/pdf`, `/agency/bookings/{ref}/invoice`, `/agency/payments/{pay}/receipt`) |
 | Payment webhooks | `POST /webhooks/payments/{gateway}/{agency uuid}` (no session; signature-verified) |
 | Subscriptions | `/agency/subscription` (+ `/change`, `/renewal`, `/cancel`, `/resume`); `/admin/subscription-changes`, `/admin/subscription-rules`, `/admin/agencies/{uuid}/subscription` (+ `/renew`, `/cancel`) |
+| Notices and support (agency) | `GET /agency/announcements`; `/agency/support-requests` (+ `/{reference}`, `/{reference}/messages`, `/{reference}/close`) |
+| Platform console | `/admin/settings` (+ `/branding`), `/admin/payment-gateways`, `/admin/domains` (+ `/{id}/check`), `/admin/users` (+ `/{id}/invitation`), `/admin/announcements` (+ `/publish`, `/end`), `/admin/support-requests` (+ `/messages`) |
 | Platform admin | `/admin/*` |
 
 ## Payments
@@ -230,3 +239,34 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 - Enforcement is in the services: `plan_limit_feature` when enabling a payment gateway or
   integration without the feature (existing ones stop being offered at checkout / search),
   `plan_limit_storage` on uploads.
+
+## Platform console
+
+- Settings (`platform.settings.manage`): `GET /admin/settings` returns `general` (`name`,
+  `support_email`, `support_phone`, `default_timezone`, `default_currency`,
+  `allow_agency_self_registration`), `branding` (`logo_url`, `favicon_url`, `primary_color`,
+  `accent_color`) and `payment_gateways` (gateway key → offered), with `meta.currencies`,
+  `meta.gateways`, `meta.base_domain`. `PUT /admin/settings` takes any of these groups.
+  `POST /admin/settings/branding` (multipart `slot=logo|favicon`, `file`) uploads an image.
+  `GET /admin/payment-gateways` lists each gateway with `offered`, agencies configured and enabled
+  (test/live) and payments in the last 30 days. The public `/site` payload for the central domain
+  carries `branding`, `support` and `defaults`.
+- Domains (`platform.agencies.view`; changes need `platform.agencies.manage`):
+  `GET /admin/domains?search=&type=subdomain|custom&status=pending|verified|failed`,
+  `POST /admin/domains/{id}/check`, `DELETE /admin/domains/{id} {reason}` (custom domains only;
+  the agency is e-mailed).
+- Administrators (`platform.users.manage`): `GET /admin/users` (`meta.roles`), `POST /admin/users
+  {name, email, role}` (e-mails a link to set a password), `PUT /admin/users/{id} {role?, status?:
+  active|suspended}`, `POST /admin/users/{id}/invitation`.
+- Notices (`platform.notifications.manage`): `GET`/`POST /admin/announcements`, `PUT`/`DELETE
+  /admin/announcements/{id}` (drafts), `POST …/publish {send_email?}`, `POST …/end`. Fields: `title`,
+  `body`, `level` (`info|warning|critical`), `plan_keys` (empty = all agencies), `starts_at`, `ends_at`.
+  E-mails are sent once, by a queued job, to the contact address of each targeted active agency.
+  Agencies read the notices showing for their plan with `GET /agency/announcements`.
+- Support requests: agencies (`support.request`) `GET`/`POST /agency/support-requests
+  {subject, category, priority, body}`, `GET …/{reference}`, `POST …/{reference}/messages {body}`,
+  `POST …/{reference}/close`. Platform (`platform.support.manage`) `GET /admin/support-requests?
+  status=&priority=&category=&assigned=me|none|{id}&search=`, `GET …/{reference}`,
+  `POST …/{reference}/messages {body, internal?, status?}`, `PATCH …/{reference}
+  {status?, priority?, assigned_to?}`. Statuses: `open`, `in_progress`, `waiting_on_agency`,
+  `resolved`, `closed`. Internal notes and platform staff names are never returned to agencies.

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Agencies\Services\AgencyServiceManager;
 use App\Modules\Agencies\Services\AgencySettingsService;
 use App\Modules\Platform\Models\PlatformSetting;
+use App\Modules\Platform\Support\PlatformSettings;
 use App\Modules\Tenancy\TenantContext;
 use Illuminate\Http\JsonResponse;
 
@@ -24,9 +25,12 @@ class SiteController extends Controller
             return response()->json(['data' => [
                 'kind' => 'platform',
                 'platform' => [
-                    'name' => PlatformSetting::get('app_name', config('platform.name')),
+                    'name' => PlatformSettings::name(),
                     'self_registration' => (bool) PlatformSetting::get('allow_agency_self_registration', true),
                     'installed' => PlatformSetting::get('installed_at') !== null,
+                    'branding' => PlatformSettings::branding(),
+                    'support' => ['email' => PlatformSettings::supportEmail(), 'phone' => PlatformSetting::get('support_phone')],
+                    'defaults' => ['timezone' => PlatformSetting::get('default_timezone', config('app.timezone')), 'currency' => PlatformSetting::get('default_currency', 'USD')],
                 ],
             ]]);
         }

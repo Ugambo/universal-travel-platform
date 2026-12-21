@@ -7,6 +7,7 @@ use App\Modules\Agencies\Models\Agency;
 use App\Modules\Agencies\Services\AgencyUrlService;
 use App\Modules\Identity\Notifications\AccountInvitation;
 use App\Modules\Identity\Notifications\ResetPassword;
+use App\Modules\Platform\Support\PlatformSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -40,12 +41,18 @@ class PasswordResetService
 
     public function sendReset(User $user, ?Agency $agency): void
     {
-        $user->notify(new ResetPassword($this->linkFor($user, $agency), $agency?->name ?? config('platform.name')));
+        $user->notify(new ResetPassword($this->linkFor($user, $agency), $agency?->name ?? PlatformSettings::name()));
     }
 
     public function sendInvitation(User $user, Agency $agency): void
     {
         $user->notify(new AccountInvitation($this->linkFor($user, $agency, '/set-password'), $agency->name));
+    }
+
+    /** Invitation to the platform console (central domain). */
+    public function sendPlatformInvitation(User $user, string $platformName): void
+    {
+        $user->notify(new AccountInvitation($this->linkFor($user, null, '/set-password'), $platformName));
     }
 
     public function reset(int $userId, string $token, string $password): ?User

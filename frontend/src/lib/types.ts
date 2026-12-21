@@ -72,7 +72,7 @@ export interface PublicAgency {
 }
 
 export type Site =
-  | { kind: 'platform'; platform: { name: string; self_registration: boolean; installed: boolean } }
+  | { kind: 'platform'; platform: PlatformSite }
   | { kind: 'agency'; agency: PublicAgency; settings: AgencySettings; services: ServiceItem[] }
   | { kind: 'agency_unavailable'; agency: { name: string; status: 'pending' | 'suspended' } }
 
@@ -493,6 +493,8 @@ export interface GatewaySetting {
   label: string
   configured: boolean
   is_enabled: boolean
+  /** false when the platform has withdrawn this gateway */
+  offered?: boolean
   mode: 'test' | 'live'
   public_key: string | null
   secret_key_hint: string | null
@@ -887,4 +889,109 @@ export interface SubscriptionRules {
   allow_cancel: boolean
   grace_days: number
   reminder_days: number
+}
+
+// ── Platform administration ───────────────────────────────────────
+
+export interface PlatformBranding { logo_url: string | null; favicon_url: string | null; primary_color: string | null; accent_color: string | null }
+
+export interface PlatformSite {
+  name: string
+  self_registration: boolean
+  installed: boolean
+  branding?: PlatformBranding
+  support?: { email: string | null; phone: string | null }
+  defaults?: { timezone: string; currency: string }
+}
+
+export interface PlatformSettingsState {
+  general: { name: string; support_email: string | null; support_phone: string | null; default_timezone: string; default_currency: string; allow_agency_self_registration: boolean }
+  branding: PlatformBranding
+  payment_gateways: Record<string, boolean>
+  meta: { currencies: string[]; gateways: Array<{ key: string; label: string }>; base_domain: string; central_domains: string[] }
+}
+
+export interface PlatformGatewayRow {
+  gateway: string
+  label: string
+  offered: boolean
+  agencies_configured: number
+  agencies_enabled_test: number
+  agencies_enabled_live: number
+  payments_30d: { succeeded: number; total: number }
+  supported_currencies: string[] | null
+}
+
+export interface PlatformDomain {
+  id: number
+  domain: string
+  type: 'subdomain' | 'custom'
+  is_primary: boolean
+  verified_at: string | null
+  last_checked_at: string | null
+  last_check_error: string | null
+  created_at: string
+  agency: { uuid: string; name: string; slug: string; status: string } | null
+}
+
+export interface PlatformUser {
+  id: number
+  name: string
+  email: string
+  status: 'active' | 'suspended'
+  role: { key: string; name: string } | null
+  invitation_pending: boolean
+  last_login_at: string | null
+  created_at: string
+  is_you: boolean
+}
+
+export interface PlatformRoleInfo { key: string; name: string; description: string | null; permissions: string[] }
+
+export type NoticeLevel = 'info' | 'warning' | 'critical'
+
+export interface Announcement {
+  id: number
+  title: string
+  body: string
+  level: NoticeLevel
+  starts_at: string | null
+  ends_at: string | null
+  published_at: string | null
+  state?: 'draft' | 'scheduled' | 'showing' | 'ended'
+  plan_keys?: string[] | null
+  emailed_at?: string | null
+  emailed_count?: number
+  author?: string | null
+  created_at?: string
+}
+
+export type SupportStatus = 'open' | 'in_progress' | 'waiting_on_agency' | 'resolved' | 'closed'
+
+export interface SupportMessage { id: number; author_type: 'agency' | 'platform'; author: string; body: string; is_internal: boolean; created_at: string }
+
+export interface SupportTicket {
+  reference: string
+  subject: string
+  category: string
+  category_label: string
+  priority: 'low' | 'normal' | 'high' | 'urgent'
+  status: SupportStatus
+  status_label: string
+  opened_by: string | null
+  last_reply_by: 'agency' | 'platform' | null
+  last_activity_at: string | null
+  resolved_at: string | null
+  closed_at: string | null
+  created_at: string
+  agency?: { uuid: string; name: string; slug: string; status: string } | null
+  assigned_to?: { id: number; name: string } | null
+  messages?: SupportMessage[]
+}
+
+export interface SupportMeta {
+  categories: Record<string, string>
+  priorities: Record<string, string>
+  statuses: Record<string, string>
+  assignees?: Array<{ id: number; name: string }>
 }

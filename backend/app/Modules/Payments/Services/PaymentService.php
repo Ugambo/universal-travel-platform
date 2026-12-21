@@ -16,6 +16,7 @@ use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\PaymentGateway;
 use App\Modules\Payments\Support\DocumentNumbers;
 use App\Modules\Platform\Services\SubscriptionService;
+use App\Modules\Platform\Support\PlatformSettings;
 use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
 use Illuminate\Support\Carbon;
@@ -82,6 +83,7 @@ class PaymentService
                 $supported = $this->gateways->get($g->gateway)->currencies();
 
                 return $g->hasSecret()
+                    && PlatformSettings::gatewayOffered($g->gateway)
                     && ($supported === null || in_array($currency, $supported, true))
                     && (empty($g->currencies) || in_array($currency, $g->currencies, true));
             })->values();

@@ -34,11 +34,16 @@ use App\Modules\Payments\Http\Controllers\PaymentGatewayController;
 use App\Modules\Payments\Http\Controllers\RefundController;
 use App\Modules\Payments\Http\Controllers\WebhookController;
 use App\Modules\Platform\Http\Controllers\AgencySubscriptionController;
+use App\Modules\Platform\Http\Controllers\AnnouncementController;
 use App\Modules\Platform\Http\Controllers\PlanController;
 use App\Modules\Platform\Http\Controllers\PlatformAgencyController;
 use App\Modules\Platform\Http\Controllers\PlatformOverviewController;
+use App\Modules\Platform\Http\Controllers\PlatformSettingsController;
 use App\Modules\Platform\Http\Controllers\PlatformSubscriptionController;
+use App\Modules\Platform\Http\Controllers\PlatformUserController;
 use App\Modules\Platform\Http\Controllers\SetupController;
+use App\Modules\Support\Http\Controllers\AgencySupportController;
+use App\Modules\Support\Http\Controllers\PlatformSupportController;
 use App\Modules\Visa\Http\Controllers\CustomerVisaController;
 use App\Modules\Visa\Http\Controllers\PublicVisaController;
 use App\Modules\Visa\Http\Controllers\VisaApplicationController;
@@ -138,6 +143,15 @@ Route::prefix('v1')->group(function () {
     // --- Agency administration ------------------------------------------------
     Route::prefix('agency')->middleware(['auth:sanctum', 'tenant.staff'])->group(function () {
         Route::get('context', [AgencyAdminController::class, 'context']);
+        Route::get('announcements', [AnnouncementController::class, 'forAgency']);
+
+        Route::middleware('agency.can:support.request')->group(function () {
+            Route::get('support-requests', [AgencySupportController::class, 'index']);
+            Route::post('support-requests', [AgencySupportController::class, 'store'])->middleware('throttle:10,60');
+            Route::get('support-requests/{reference}', [AgencySupportController::class, 'show']);
+            Route::post('support-requests/{reference}/messages', [AgencySupportController::class, 'reply'])->middleware('throttle:30,1');
+            Route::post('support-requests/{reference}/close', [AgencySupportController::class, 'close']);
+        });
         Route::get('dashboard', DashboardController::class)->middleware('agency.can:dashboard.view');
 
         Route::put('profile', [AgencyAdminController::class, 'updateProfile'])->middleware('agency.can:settings.manage');
@@ -330,5 +344,40 @@ Route::prefix('v1')->group(function () {
         Route::put('plans/{plan}', [PlanController::class, 'update'])->middleware('platform.can:platform.plans.manage');
 
         Route::get('audit-logs', [AuditLogController::class, 'platform'])->middleware('platform.can:platform.audit.view');
+
+        Route::middleware('platform.can:platform.settings.manage')->group(function () {
+            Route::get('settings', [PlatformSettingsController::class, 'show']);
+            Route::put('settings', [PlatformSettingsController::class, 'update']);
+            Route::post('settings/branding', [PlatformSettingsController::class, 'uploadBranding'])->middleware('throttle:uploads');
+            Route::get('payment-gateways', [PlatformSettingsController::class, 'gateways']);
+        });
+        Route::get('domains', [PlatformSettingsController::class, 'domains'])->middleware('platform.can:platform.agencies.view');
+        Route::middleware('platform.can:platform.agencies.manage')->group(function () {
+            Route::post('domains/{domain}/check', [PlatformSettingsController::class, 'checkDomain'])->whereNumber('domain')->middleware('throttle:30,1');
+            Route::delete('domains/{domain}', [PlatformSettingsController::class, 'removeDomain'])->whereNumber('domain');
+        });
+
+        Route::middleware('platform.can:platform.users.manage')->group(function () {
+            Route::get('users', [PlatformUserController::class, 'index']);
+            Route::post('users', [PlatformUserController::class, 'store'])->middleware('throttle:20,1');
+            Route::put('users/{user}', [PlatformUserController::class, 'update'])->whereNumber('user');
+            Route::post('users/{user}/invitation', [PlatformUserController::class, 'resend'])->whereNumber('user')->middleware('throttle:10,1');
+        });
+
+        Route::middleware('platform.can:platform.notifications.manage')->group(function () {
+            Route::get('announcements', [AnnouncementController::class, 'index']);
+            Route::post('announcements', [AnnouncementController::class, 'store']);
+            Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->whereNumber('announcement');
+            Route::post('announcements/{announcement}/publish', [AnnouncementController::class, 'publish'])->whereNumber('announcement');
+            Route::post('announcements/{announcement}/end', [AnnouncementController::class, 'end'])->whereNumber('announcement');
+            Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->whereNumber('announcement');
+        });
+
+        Route::middleware('platform.can:platform.support.manage')->group(function () {
+            Route::get('support-requests', [PlatformSupportController::class, 'index']);
+            Route::get('support-requests/{reference}', [PlatformSupportController::class, 'show']);
+            Route::post('support-requests/{reference}/messages', [PlatformSupportController::class, 'reply'])->middleware('throttle:30,1');
+            Route::patch('support-requests/{reference}', [PlatformSupportController::class, 'update']);
+        });
     });
 });

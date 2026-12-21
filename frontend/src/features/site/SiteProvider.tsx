@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
 import { api } from '../../lib/api'
 import { applyBranding, setDocumentMeta } from '../../lib/branding'
-import type { Site } from '../../lib/types'
+import type { Branding, Site } from '../../lib/types'
 import { FullPageMessage, Spinner } from '../../components/ui'
 
 const SiteContext = createContext<Site | null>(null)
@@ -31,6 +31,8 @@ export function SiteProvider({ children }: { children: ReactNode }) {
         noindex: !site.settings.seo.allow_indexing,
       })
     } else if (site?.kind === 'platform') {
+      // Unset platform colours keep the built-in theme.
+      applyBranding(Object.fromEntries(Object.entries(site.platform.branding ?? {}).filter(([, v]) => v)) as Partial<Branding>)
       setDocumentMeta({ title: site.platform.name })
     }
   }, [query.data])

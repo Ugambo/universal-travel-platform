@@ -199,13 +199,17 @@ export function FullPageMessage({ title, children }: { title?: string; children?
 export function Modal({ open, onClose, title, children, footer, size = 'md' }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; size?: 'md' | 'lg' }) {
   const ref = useRef<HTMLDivElement>(null)
   const titleId = useId()
+  // Keep the latest onClose without re-running the focus effect: parents often pass a new
+  // function on every render, which would otherwise pull focus back to the first field.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => { onCloseRef.current = onClose }, [onClose])
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement as HTMLElement | null
     const node = ref.current
     node?.querySelector<HTMLElement>('input, select, textarea, button:not([data-close])')?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') onCloseRef.current()
       if (e.key === 'Tab' && node) {
         const items = Array.from(node.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'))
         if (!items.length) return
@@ -216,7 +220,7 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
     }
     document.addEventListener('keydown', onKey)
     return () => { document.removeEventListener('keydown', onKey); previous?.focus() }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   return (

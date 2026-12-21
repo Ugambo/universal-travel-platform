@@ -76,8 +76,14 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Subscription lifecycle | ✅ | Agency owners upgrade, downgrade, switch billing cycle, request renewal, cancel at the period end and undo it (`/admin/subscription`). Each change applies now, at the period end, or waits for platform approval according to **configurable rules** (`/platform/subscriptions`): upgrade, downgrade and renewal modes, whether agencies may cancel, grace days, reminder days. A change the agency does not fit (more staff, storage, services, custom domains or features in use than the plan allows) is refused with the list of conflicts; a platform admin can force it. Hourly `subscriptions:process` applies scheduled changes (or blocks them if the agency no longer fits), ends trials, renews automatically when that rule is chosen, moves unrenewed periods into a grace period and then expires them, and sends renewal reminders. Every step is recorded in the subscription history, audit-logged where staff act, and e-mailed to the agency. |
 | Subscription billing | ❌ | Deliberately not built: the platform has no payment account of its own. Each period records the plan's price; the operator collects it offline and approves renewals once paid. Screens and e-mails say so. |
 | Feature limits | ✅ | Plan features `online_payments` (gateway settings and checkout) and `integrations` (provider connections and live search) are enforced in the services, not just hidden. Storage counts media and visa documents. Media are never deleted yet, so storage use only grows. |
-| Platform settings, platform users, support requests | ⬜ | Next (10b) |
+| Platform settings and branding | ✅ | Platform name, support e-mail/phone, default time zone and currency for new agencies, whether agencies may self-register, logo/favicon/colours for the central site and console (`/platform/settings`). Changes are audit-logged with the changed values only. |
+| Payment gateway management | ✅ | The platform chooses which gateways it offers (`/platform/payment-gateways`), with per-gateway counts of agencies configured and enabled (test/live) and 30-day payment totals. A withdrawn gateway cannot be newly enabled by agencies (403 `gateway_not_offered`) and is no longer offered at checkout; payments already started are still verified and refunds still work. Credentials stay per agency. |
+| Domain management | ✅ | Every agency domain across the platform with search and filters, DNS re-check for custom domains, and removal of a custom domain with a reason (the agency is e-mailed). Platform subdomains cannot be removed. |
+| Platform administrators | ✅ | Invite platform users with a platform role (e-mailed link to set a password), change role, suspend (sessions and tokens revoked) and reactivate, resend invitations. Nobody can change their own account, grant permissions they do not hold, or demote/suspend the last active super administrator. |
+| Platform notices | ✅ | Notices (info / warning / critical) for all agencies or chosen plans, with an optional schedule. Published notices show as a banner in the agency console (critical ones cannot be dismissed); the platform can also e-mail them once to the contact address of each targeted active agency. Drafts can be deleted; published notices can be ended. |
+| Support requests | ✅ | Agencies open requests (topic, priority) and follow the conversation (`/admin/support`); platform staff assign, prioritise, reply, add internal notes (never shown to agencies) and resolve (`/platform/support`). Platform staff appear to agencies as "{platform} support". E-mails go to the support address, the assignee and the agency; resolved requests close after 14 days (`support:close-resolved`). No file attachments yet. |
 | Platform analytics | ⬜ | Next (10c) |
+| Impersonation | ❌ | Permission defined, not implemented: it needs a separate, audited session design. |
 
 ## Not started (later phases from the specification)
 
@@ -86,8 +92,8 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 - **Notifications**: templated e-mail/SMS/WhatsApp per agency; in-app notifications (fixed booking e-mails exist)
 - **Reports** and dashboards beyond live counts; data exports
 - **CMS pages**, blog, FAQs, testimonials (only if real)
-- Platform: impersonation (permission defined, not implemented), platform user management,
-  platform settings UI, agency data export/deletion, subscription billing
+- Platform: impersonation (permission defined, not implemented), agency data export/deletion,
+  subscription billing, support request attachments
 - Per-agency backups; Caddy on-demand TLS `ask` endpoint for custom domains
 - Multi-language content and currency conversion
 - Two-factor authentication

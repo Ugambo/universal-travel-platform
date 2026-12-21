@@ -23,11 +23,12 @@ Code is grouped by business module under `backend/app/Modules`:
 | `Tenancy` | `TenantContext`, `TenantResolver`, `AgencyScope`, `BelongsToAgency`, tenant middleware |
 | `Agencies` | Agency, domains, settings schema, services catalogue, registration and lifecycle |
 | `Identity` | Users, roles, permissions, memberships, auth, password reset, staff management |
-| `Platform` | Subscription plans, limits and features (`SubscriptionService`, `SubscriptionUsage`, `FeatureCatalog`), lifecycle (`SubscriptionLifecycle`: changes, renewals, cancellation, grace, expiry, configurable `SubscriptionRules`), subscription e-mails, installer, platform console endpoints |
+| `Platform` | Subscription plans, limits and features (`SubscriptionService`, `SubscriptionUsage`, `FeatureCatalog`), lifecycle (`SubscriptionLifecycle`: changes, renewals, cancellation, grace, expiry, configurable `SubscriptionRules`), subscription e-mails, installer, platform console endpoints; platform settings and branding (`PlatformSettings`), platform users (`PlatformUserService`), notices (`PlatformAnnouncement`, `SendAnnouncementEmails`) |
 | `Customers` | Customers and travellers (CRM), customer portal |
 | `Enquiries` | Public enquiry form and agency inbox |
 | `Media` | Validated uploads with per-agency storage prefixes |
 | `Audit` | Append-only audit log |
+| `Support` | Support requests between agencies and the platform (`SupportService`, `SupportPresenter`: internal notes and platform staff names never reach agencies) |
 | `Website` | Site bootstrap payload for the SPA |
 | `Catalogue` | Destinations, package categories, packages, itineraries, pricing options, public catalogue |
 | `Bookings` | Bookings, travellers, status history, quotations, notifications, dashboard metrics |
@@ -67,6 +68,7 @@ Shared conventions:
 | `features/admin` | Agency console |
 | `features/payments` | Payment and refund components shared by the console and the portal |
 | `features/platform` | Platform landing, signup, installer, platform console |
+| `features/support` | Support request thread, reply box and status badges shared by both consoles |
 | `components/ui` | Accessible design-system components |
 | `lib/` | API client (CSRF, errors), branding, forms, list state |
 
@@ -81,7 +83,7 @@ Branding is applied through CSS custom properties (`--brand-primary`, `--brand-s
 ## Data model (current)
 
 `agencies`, `agency_domains`, `agency_settings`, `agency_modules`, `subscription_plans`,
-`agency_subscriptions`, `subscription_changes`, `subscription_events`, `platform_settings`, `users`, `roles`, `permissions`, `role_permissions`,
+`agency_subscriptions`, `subscription_changes`, `subscription_events`, `platform_settings`, `platform_announcements`, `support_tickets`, `support_messages`, `users`, `roles`, `permissions`, `role_permissions`,
 `agency_user` (memberships), `user_password_resets`, `sessions`, `media`, `audit_logs`, `customers`,
 `travellers`, `contact_enquiries`, `destinations`, `package_categories`, `tour_packages`,
 `package_itinerary_days`, `package_prices`, `bookings`, `booking_travellers`,

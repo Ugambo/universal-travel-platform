@@ -40,6 +40,7 @@ final class PermissionCatalog
             'integrations.manage' => ['settings', 'Manage integrations'],
             'subscription.manage' => ['settings', 'Manage the agency subscription'],
             'notifications.manage' => ['settings', 'Manage notification templates'],
+            'support.request' => ['settings', 'Open and follow support requests with the platform'],
             'reports.view' => ['reports', 'View reports'],
             'audit.view' => ['reports', 'View the audit log'],
         ];
@@ -54,6 +55,8 @@ final class PermissionCatalog
             'platform.users.manage' => ['platform', 'Manage platform administrators'],
             'platform.settings.manage' => ['platform', 'Manage platform settings'],
             'platform.audit.view' => ['platform', 'View platform audit logs'],
+            'platform.support.manage' => ['platform', 'Answer agency support requests'],
+            'platform.notifications.manage' => ['platform', 'Publish system notifications to agencies'],
         ];
 
         $out = [];
@@ -88,7 +91,7 @@ final class PermissionCatalog
             'platform_support' => [
                 'name' => 'Platform Support Administrator', 'scope' => 'platform',
                 'description' => 'Read access to agencies and support tooling.',
-                'permissions' => ['platform.dashboard.view', 'platform.agencies.view', 'platform.agencies.impersonate', 'platform.audit.view'],
+                'permissions' => ['platform.dashboard.view', 'platform.agencies.view', 'platform.agencies.impersonate', 'platform.audit.view', 'platform.support.manage'],
             ],
             'agency_owner' => [
                 'name' => 'Agency Owner', 'scope' => 'agency',
@@ -103,7 +106,7 @@ final class PermissionCatalog
             'travel_manager' => [
                 'name' => 'Travel Manager', 'scope' => 'agency',
                 'description' => 'Manages products, bookings and customers.',
-                'permissions' => ['dashboard.view', 'bookings.view', 'bookings.create', 'bookings.update', 'bookings.confirm', 'bookings.cancel', 'quotations.manage', 'visa.manage', 'customers.view', 'customers.manage', 'customers.view_sensitive', 'packages.manage', 'destinations.manage', 'services.manage', 'payments.view', 'reports.view', 'staff.view'],
+                'permissions' => ['dashboard.view', 'bookings.view', 'bookings.create', 'bookings.update', 'bookings.confirm', 'bookings.cancel', 'quotations.manage', 'visa.manage', 'customers.view', 'customers.manage', 'customers.view_sensitive', 'packages.manage', 'destinations.manage', 'services.manage', 'payments.view', 'reports.view', 'staff.view', 'support.request'],
             ],
             'booking_officer' => [
                 'name' => 'Booking Officer', 'scope' => 'agency',

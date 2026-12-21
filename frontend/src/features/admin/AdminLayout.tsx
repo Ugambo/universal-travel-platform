@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, Outlet } from 'react-router'
-import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Gem, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Stamp, Umbrella, Users, UsersRound } from 'lucide-react'
+import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Gem, Globe2, Inbox, LifeBuoy, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Stamp, Umbrella, Users, UsersRound } from 'lucide-react'
 import { ConsoleBrand, ConsoleLayout, type NavGroup } from '../../components/layout/ConsoleLayout'
 import { Alert, Badge, FullPageMessage, Select, Spinner } from '../../components/ui'
 import { activeAgency, toApiError } from '../../lib/api'
@@ -9,6 +9,7 @@ import { applyBranding, setDocumentMeta } from '../../lib/branding'
 import { useSession } from '../auth/session'
 import { useSite } from '../site/SiteProvider'
 import { AdminContext, useAgencyContextQuery } from './context'
+import { PlatformNotices } from './Notices'
 
 export default function AdminLayout() {
   const site = useSite()
@@ -73,6 +74,7 @@ export default function AdminLayout() {
       ...(can('payment_gateways.manage') ? [{ to: '/admin/payment-settings', label: 'Payment settings', icon: Landmark }] : []),
       ...(can('integrations.manage') ? [{ to: '/admin/integrations', label: 'Integrations', icon: PlugZap }] : []),
       ...(can('audit.view') ? [{ to: '/admin/audit-log', label: 'Audit log', icon: ClipboardList }] : []),
+      ...(can('support.request') ? [{ to: '/admin/support', label: 'Support', icon: LifeBuoy }] : []),
     ] },
   ]
 
@@ -93,6 +95,7 @@ export default function AdminLayout() {
         {ctx.agency.status === 'pending_verification' && (
           <div className="mb-6"><Alert tone="info" title="Your agency is awaiting verification">You can configure everything now. Your public website goes live once the platform team verifies your agency.</Alert></div>
         )}
+        <PlatformNotices agencyUuid={ctx.agency.uuid} />
         <Outlet />
       </ConsoleLayout>
     </AdminContext.Provider>

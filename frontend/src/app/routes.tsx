@@ -50,6 +50,15 @@ const PlatformAgencyDetailPage = lazy(() => import('../features/platform/AgencyD
 const PlatformPlansPage = lazy(() => import('../features/platform/PlansPage'))
 const PlatformAuditPage = lazy(() => import('../features/platform/AuditPage'))
 const PlatformSubscriptionsPage = lazy(() => import('../features/platform/SubscriptionsPage'))
+const PlatformSupportPage = lazy(() => import('../features/platform/SupportPage'))
+const PlatformSupportDetailPage = lazy(() => import('../features/platform/SupportDetailPage'))
+const PlatformNoticesPage = lazy(() => import('../features/platform/NoticesPage'))
+const PlatformDomainsPage = lazy(() => import('../features/platform/DomainsPage'))
+const PlatformUsersPage = lazy(() => import('../features/platform/UsersPage'))
+const PlatformSettingsPage = lazy(() => import('../features/platform/SettingsPage'))
+const PlatformPaymentGatewaysPage = lazy(() => import('../features/platform/PaymentGatewaysPage'))
+const AdminSupportPage = lazy(() => import('../features/admin/SupportPage'))
+const AdminSupportDetailPage = lazy(() => import('../features/admin/SupportDetailPage'))
 
 const AdminLayout = lazy(() => import('../features/admin/AdminLayout'))
 const DashboardPage = lazy(() => import('../features/admin/DashboardPage'))
@@ -108,6 +117,8 @@ const adminRoutes: RouteObject = {
     { path: 'hotels/new', element: page(<HotelEditorPage />) },
     { path: 'hotels/:id', element: page(<HotelEditorPage />) },
     { path: 'subscription', element: page(<AdminSubscriptionPage />) },
+    { path: 'support', element: page(<AdminSupportPage />) },
+    { path: 'support/:reference', element: page(<AdminSupportDetailPage />) },
     { path: 'insurance', element: page(<AdminInsurancePlansPage />) },
     { path: 'insurance/new', element: page(<InsurancePlanEditorPage />) },
     { path: 'insurance/:id', element: page(<InsurancePlanEditorPage />) },
@@ -155,6 +166,13 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
           { path: 'agencies/:uuid', element: page(<PlatformAgencyDetailPage />) },
           { path: 'plans', element: page(<PlatformPlansPage />) },
           { path: 'subscriptions', element: page(<PlatformSubscriptionsPage />) },
+          { path: 'support', element: page(<PlatformSupportPage />) },
+          { path: 'support/:reference', element: page(<PlatformSupportDetailPage />) },
+          { path: 'notices', element: page(<PlatformNoticesPage />) },
+          { path: 'domains', element: page(<PlatformDomainsPage />) },
+          { path: 'users', element: page(<PlatformUsersPage />) },
+          { path: 'settings', element: page(<PlatformSettingsPage />) },
+          { path: 'payment-gateways', element: page(<PlatformPaymentGatewaysPage />) },
           { path: 'audit-log', element: page(<PlatformAuditPage />) },
         ],
       },

@@ -47,3 +47,12 @@ They are not environment variables. The server needs outbound HTTPS to `api.pays
 Inventory provider credentials (currently Duffel for flights) are entered per agency under
 **Admin → Integrations**, encrypted the same way, and need outbound HTTPS to `api.duffel.com`.
 Hotel and insurance providers and SMS/WhatsApp providers are not implemented yet.
+
+## Platform settings (stored in the database)
+
+The platform name, support e-mail and phone, the defaults suggested to new agencies (time zone,
+currency), whether agencies may register themselves, the platform branding and the payment gateways
+offered to agencies are set by a platform administrator under **Platform → Settings** and
+**Platform → Payment gateways**. They are not environment variables. `APP_NAME` is only the
+fallback name until a platform name is saved. New support requests are e-mailed to the support
+e-mail address when one is set; without it, platform staff see them only in the console.

@@ -88,7 +88,7 @@ export function toApiError(error: unknown): ApiErrorShape {
 export async function get<T>(url: string, params?: Record<string, unknown>): Promise<T> {
   return (await api.get<{ data: T }>(url, { params })).data.data
 }
-export async function send<T>(method: 'post' | 'put' | 'delete', url: string, body?: unknown): Promise<T> {
+export async function send<T>(method: 'post' | 'put' | 'patch' | 'delete', url: string, body?: unknown): Promise<T> {
   await ensureCsrf()
   const res = await api.request<{ data: T }>({ method, url, data: body })
   return res.data.data

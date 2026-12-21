@@ -25,7 +25,7 @@ export default function PlatformHomePage() {
     <div className="min-h-screen bg-white text-slate-800">
       <header className="border-b border-slate-100">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900"><Globe2 className="size-6 text-brand" aria-hidden />{platform?.name}</Link>
+          <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900">{platform?.branding?.logo_url ? <img src={platform.branding.logo_url} alt="" className="h-8 w-auto" /> : <Globe2 className="size-6 text-brand" aria-hidden />}{platform?.name}</Link>
           <nav className="flex items-center gap-2 text-sm">
             <a href="#plans" className="hidden rounded-lg px-3 py-2 hover:bg-slate-50 sm:block">Plans</a>
             {consoleLink ? <Link to={consoleLink} className="rounded-lg bg-brand px-4 py-2 font-medium text-on-brand">Open console</Link> : (
@@ -86,7 +86,11 @@ export default function PlatformHomePage() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-slate-100 px-4 py-8 text-center text-sm text-slate-500">© {new Date().getFullYear()} {platform?.name}</footer>
+      <footer className="border-t border-slate-100 px-4 py-8 text-center text-sm text-slate-500">
+        © {new Date().getFullYear()} {platform?.name}
+        {platform?.support?.email && <> · <a className="hover:text-slate-700" href={`mailto:${platform.support.email}`}>{platform.support.email}</a></>}
+        {platform?.support?.phone && <> · {platform.support.phone}</>}
+      </footer>
     </div>
   )
 }

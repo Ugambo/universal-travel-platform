@@ -10,6 +10,7 @@ use App\Modules\Payments\Gateways\GatewayRegistry;
 use App\Modules\Payments\Models\Payment;
 use App\Modules\Payments\Models\PaymentGateway;
 use App\Modules\Platform\Services\SubscriptionService;
+use App\Modules\Platform\Support\PlatformSettings;
 use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
 
@@ -45,6 +46,7 @@ class GatewaySettingsService
             'label' => $adapter->label(),
             'configured' => (bool) $config?->hasSecret(),
             'is_enabled' => (bool) $config?->is_enabled,
+            'offered' => PlatformSettings::gatewayOffered($adapter->key()),
             'mode' => $config->mode ?? 'test',
             'public_key' => $config?->public_key,
             'secret_key_hint' => PaymentGateway::hint($config?->secret_key),
@@ -77,6 +79,9 @@ class GatewaySettingsService
         $enabled = (bool) ($data['is_enabled'] ?? $config->is_enabled);
         if ($enabled && ! $config->is_enabled) {
             $this->subscriptions->assertFeature($agency, 'online_payments');
+            if (! PlatformSettings::gatewayOffered($key)) {
+                throw ApiException::forbidden("{$adapter->label()} is not offered on this platform at the moment.", 'gateway_not_offered');
+            }
         }
         if ($enabled && blank($secret)) {
             throw new ApiException('Add the secret key before enabling this gateway.', 'gateway_not_configured', 422, ['field' => 'secret_key']);
