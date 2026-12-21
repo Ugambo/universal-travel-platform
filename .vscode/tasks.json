@@ -1,0 +1,77 @@
+{
+  // Terminal → Run Task… → "Dev: start everything" runs the API, queue worker,
+  // scheduler and Vite dev server side by side (see docs/local-development.md).
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backend: API server (:8000)",
+      "type": "shell",
+      "command": "php artisan serve --host=127.0.0.1 --port=8000",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "dev", "panel": "dedicated" }
+    },
+    {
+      "label": "Backend: queue worker",
+      "type": "shell",
+      "command": "php artisan queue:work --tries=3",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "dev", "panel": "dedicated" }
+    },
+    {
+      "label": "Backend: scheduler",
+      "type": "shell",
+      "command": "php artisan schedule:work",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "dev", "panel": "dedicated" }
+    },
+    {
+      "label": "Frontend: Vite dev server (:5173)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "group": "dev", "panel": "dedicated" }
+    },
+    {
+      "label": "Dev: start everything",
+      "dependsOn": ["Backend: API server (:8000)", "Backend: queue worker", "Backend: scheduler", "Frontend: Vite dev server (:5173)"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: backend",
+      "type": "shell",
+      "command": "php artisan test",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: frontend",
+      "type": "shell",
+      "command": "npm test",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: start local stack (:8080)",
+      "type": "shell",
+      "command": "docker compose up -d --build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Docker: stop local stack",
+      "type": "shell",
+      "command": "docker compose down",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Keep LF line endings on every platform. On Windows, Git may otherwise check
+# files out with CRLF, and the container start-up script then fails with
+# "/bin/sh^M: not found".
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary

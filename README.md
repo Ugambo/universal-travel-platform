@@ -48,6 +48,9 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 
 ## Quick start (development)
 
+Step-by-step guide for running the platform on your own computer in VS Code, with Docker Desktop
+(easiest on Windows) or natively: [docs/local-development.md](docs/local-development.md).
+
 Requirements: PHP 8.3 with `pdo_mysql intl gd zip mbstring`, Composer, Node 22, MySQL 8.
 
 ```bash
@@ -121,6 +124,7 @@ docker compose exec app php artisan system:status
 - [Architecture](docs/architecture.md)
 - [Multi-tenancy and isolation](docs/tenancy.md)
 - [Security](docs/security.md) · [Performance](docs/performance.md) · [Testing and accessibility](docs/testing.md)
+- [Running locally in VS Code](docs/local-development.md)
 - [Deployment](docs/deployment.md) · [Backup and restore](docs/backup-restore.md) · [Operations and monitoring](docs/operations.md)
 - [Environment variables](docs/environment.md)
 - [API](docs/api.md) · [OpenAPI spec](docs/openapi.json)

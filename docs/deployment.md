@@ -66,6 +66,9 @@ cp .env.docker.example .env
 chmod 600 .env
 ```
 
+Use `.env.docker.example`. `.env.docker.local.example` is only for running the stack on your own
+computer ([local-development.md](local-development.md)).
+
 Fill in `.env` (all variables: [environment.md](environment.md)):
 
 - `APP_URL`, `FRONTEND_URL`: `https://platform.example.com`

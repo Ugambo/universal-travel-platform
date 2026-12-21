@@ -61,6 +61,8 @@ See [backup-restore.md](backup-restore.md).
 Docker-only (`.env.docker.example`): `DB_ROOT_PASSWORD`; `HTTP_BIND` (default `0.0.0.0`; `127.0.0.1`
 when Caddy is in front) and `HTTP_PORT` (default `8080`) for nginx; `TLS_DOMAINS` (central domains,
 separated by spaces), `ACME_EMAIL` and `ACME_CA` (default Let's Encrypt) for the `tls` profile.
+`.env.docker.local.example` holds the same keys with values for running the stack on your own
+computer over plain HTTP ([local-development.md](local-development.md)). Don't use it on a server.
 
 `MEDIA_DISK=s3` uses Laravel's `s3` disk (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
 `AWS_DEFAULT_REGION`, `AWS_BUCKET`, `AWS_URL`, `AWS_ENDPOINT`); the bucket must serve the files
