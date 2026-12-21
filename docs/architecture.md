@@ -35,6 +35,7 @@ Code is grouped by business module under `backend/app/Modules`:
 | `Flights` | Airport reference data, flight search and offer re-pricing through the connected provider, flight request details (`FlightRequestDetails`) |
 | `Hotels` | Agency-managed hotels and room types, public hotel search (capacity-aware), hotel stay request details (`HotelRequestDetails`). No external hotel provider adapter yet: `Integrations\\Contracts\\HotelProvider` defines the contract |
 | `Visa` | Visa services (`VisaServiceManager`), applications with their own `VA-` references, workflow (`VisaStatus`), private documents and status history (`VisaApplicationService`), e-mails (`VisaNotifier`). Applications are not bookings: they carry applicant identity data and documents that bookings never hold |
+| `Insurance` | Agency travel insurance plans (`InsurancePlanService`), public plan list, quote request details (`InsuranceRequestDetails`). No insurer adapter yet: `Integrations\\Contracts\\InsuranceProvider` defines the contract |
 | `Payments` | Gateway adapters (`Gateways/`: Paystack, Flutterwave, Stripe behind `GatewayAdapter`), gateway settings, payments, ledger, refunds, webhooks, reconcile job, PDF documents |
 
 Each module holds its own `Models`, `Services`, `Http/Controllers`, `Http/Requests` and `Http/Resources`.
@@ -45,7 +46,7 @@ Shared conventions:
 
 - JSON envelope `{data, meta}`; errors `{message, code, details}` (`App\Support\Http\ApiException`).
 - Listing endpoints use `App\Support\Query\ListQuery`: whitelisted search and sort, `per_page` ≤ 100.
-- Service-specific request data (a flight itinerary, later hotel stays and insurance cover) is
+- Service-specific request data (a flight itinerary, a hotel stay, insurance cover) is
   validated by a `ServiceDetailsHandler` registered in `Bookings\\Support\\ServiceDetailsRegistry` and
   stored as JSON in `bookings.service_details`; the booking keeps its common columns (dates,
   destination text, party) derived from it.
@@ -85,7 +86,7 @@ Branding is applied through CSS custom properties (`--brand-primary`, `--brand-s
 `travellers`, `contact_enquiries`, `destinations`, `package_categories`, `tour_packages`,
 `package_itinerary_days`, `package_prices`, `bookings`, `booking_travellers`,
 `booking_status_history`, `quotations`, `quotation_items`, `payment_gateways`, `payments`, `refunds`,
-`payment_events`, `document_sequences`, `integration_connections`, `hotels`, `hotel_rooms`, `visa_services`, `visa_applications`, `visa_application_documents`, `visa_application_status_history`, `airports` (global reference
+`payment_events`, `document_sequences`, `integration_connections`, `hotels`, `hotel_rooms`, `visa_services`, `visa_applications`, `visa_application_documents`, `visa_application_status_history`, `insurance_plans`, `airports` (global reference
 data loaded from `database/data/airports.csv`), plus Laravel's `cache`, `jobs` and `personal_access_tokens` tables.
 
 All tenant-owned tables carry `agency_id` with an index. Child tables reference their parent through

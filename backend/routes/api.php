@@ -24,6 +24,8 @@ use App\Modules\Hotels\Http\Controllers\PublicHotelController;
 use App\Modules\Identity\Http\Controllers\AuthController;
 use App\Modules\Identity\Http\Controllers\RoleController;
 use App\Modules\Identity\Http\Controllers\StaffController;
+use App\Modules\Insurance\Http\Controllers\InsurancePlanController;
+use App\Modules\Insurance\Http\Controllers\PublicInsuranceController;
 use App\Modules\Integrations\Http\Controllers\IntegrationController;
 use App\Modules\Payments\Http\Controllers\CustomerPaymentController;
 use App\Modules\Payments\Http\Controllers\DocumentController;
@@ -83,6 +85,7 @@ Route::prefix('v1')->group(function () {
         Route::get('hotels/{slug}', [PublicHotelController::class, 'show']);
         Route::get('visa', [PublicVisaController::class, 'index']);
         Route::get('visa/{slug}', [PublicVisaController::class, 'show']);
+        Route::get('insurance-plans', [PublicInsuranceController::class, 'index']);
     });
 
     // --- Authentication -------------------------------------------------------
@@ -252,6 +255,14 @@ Route::prefix('v1')->group(function () {
             Route::delete('hotels/{hotel}', [HotelController::class, 'destroy']);
         });
 
+        Route::get('insurance-options', [InsurancePlanController::class, 'options'])->middleware('agency.can:services.manage,bookings.view');
+        Route::get('insurance-plans', [InsurancePlanController::class, 'index'])->middleware('agency.can:services.manage,bookings.view');
+        Route::get('insurance-plans/{insurancePlan}', [InsurancePlanController::class, 'show'])->middleware('agency.can:services.manage,bookings.view');
+        Route::middleware('agency.can:services.manage')->group(function () {
+            Route::post('insurance-plans', [InsurancePlanController::class, 'store']);
+            Route::put('insurance-plans/{insurancePlan}', [InsurancePlanController::class, 'update']);
+            Route::delete('insurance-plans/{insurancePlan}', [InsurancePlanController::class, 'destroy']);
+        });
         Route::get('visa-options', [VisaServiceController::class, 'options'])->middleware('agency.can:services.manage,visa.manage');
         Route::get('visa-services', [VisaServiceController::class, 'index'])->middleware('agency.can:services.manage,visa.manage');
         Route::get('visa-services/{visaService}', [VisaServiceController::class, 'show'])->middleware('agency.can:services.manage,visa.manage');

@@ -750,3 +750,66 @@ export interface VisaApplication {
   internal_notes?: string | null
   passport_visible?: boolean
 }
+
+// ── Travel insurance ──────────────────────────────────────────────
+
+export type InsurancePlanStatus = 'draft' | 'published' | 'archived'
+
+export interface InsuranceBenefit { label: string; limit: string }
+
+export interface InsurancePlan {
+  id: number
+  name: string
+  slug: string
+  insurer_name: string
+  plan_type: string
+  plan_type_label: string
+  regions: string[]
+  summary: string | null
+  description: string | null
+  benefits: InsuranceBenefit[]
+  excess: string | null
+  exclusions: string | null
+  max_trip_days: number | null
+  min_age: number | null
+  max_age: number | null
+  price: string | null
+  price_basis: string
+  price_basis_label: string
+  currency: string
+  policy_wording_url: string | null
+  is_featured: boolean
+  status?: InsurancePlanStatus
+  sort_order?: number
+  created_at?: string
+  updated_at?: string
+}
+
+export interface InsuranceOptions {
+  plan_types: Record<string, string>
+  regions: Record<string, string>
+  price_basis: Record<string, string>
+  disclaimer: string
+  mode: 'plans'
+  provider: string | null
+}
+
+export interface InsuranceMeta {
+  plan_types: Record<string, string>
+  regions: Record<string, string>
+  max_travellers: number
+  disclaimer: string
+  mode: 'plans'
+}
+
+export interface InsuranceCoverDetails {
+  plan: { id: number; slug: string; name: string; insurer_name: string; plan_type: string } | null
+  destination: string
+  region: string | null
+  start_date: string
+  end_date: string
+  days: number
+  traveller_ages: number[]
+  pre_existing_conditions: boolean
+  indicative: { currency: string; price: string; price_basis: string; total: string } | null
+}

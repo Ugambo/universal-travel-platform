@@ -54,7 +54,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Dashboard | ✅ | Collected (verified only), refunded, awaiting payment, refund requests and payments needing review |
 | Multiple currencies | 🟡 | Each booking is paid in its own currency; no conversion |
 
-## Milestone 4: advanced travel services (in progress)
+## Milestone 4: advanced travel services
 
 | Item | Status | Notes |
 |---|---|---|
@@ -66,14 +66,14 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | External hotel inventory | ❌ | Contract defined (`HotelProvider`), no adapter: hotel APIs (e.g. wholesalers, channel managers) need commercial agreements and credentials that are not available here. |
 | Visa assistance | ✅ | Visa services per destination country and visa type (requirements list, processing time, validity, entries, maximum stay, agency service fee, indicative government fee); applications by verified customers (or by staff for a customer) with encrypted passport numbers, private document uploads (PDF/JPG/PNG, 5 MB, 30 per application), per-document review, workflow Submitted → Under review ⇄ Documents required → Processing → Approved/Rejected → Completed (or Cancelled/withdrawn), status history, e-mails to applicant and agency, assignment and internal notes. Approved/Rejected record the authority's decision; the disclaimer that the authority decides is shown on every visa page and e-mail. Visa fees are not charged online yet: the agency invoices them through a booking or offline. |
 | Visa provider / e-visa portals | ❌ | No integration: governments' e-visa portals and visa outsourcing centres offer no general agency API. Staff lodge applications themselves and record the outcome. |
-| Travel insurance | ❌ | Next sub-milestone |
+| Travel insurance (agency plans) | ✅ | Plans with the underwriting insurer's name, plan type (single trip, annual multi-trip, student, pilgrimage, business), area of cover, cover limits, excess, exclusions, longest trip, age range, policy wording link and an indicative price (per traveller, per traveller per day or per policy). Public comparison page and quote requests (destination, area, cover dates up to 366 days, each traveller's age, pre-existing conditions flag) checked against the chosen plan; the server computes the indicative total. Requests are enquiries: the agency gets the insurer's quote and replies with a quotation. The disclaimer that the insurer underwrites cover and that cover starts only when the policy is issued is shown with every plan and request. |
+| Insurer API (online quote, policy issue) | ❌ | Contract defined (`InsuranceProvider`), no adapter: insurer APIs require a distribution agreement and credentials that are not available here. No policy is issued or simulated by the platform. |
 
 ## Not started (later phases from the specification)
 
 - Booking **instant mode**, inventory reservation and post-payment recovery (needs inventory providers)
 - **PDFs**: booking confirmations, vouchers and itineraries (needs supplier confirmations)
 - **Notifications**: templated e-mail/SMS/WhatsApp per agency; in-app notifications (fixed booking e-mails exist)
-- **Travel insurance** module (next sub-milestone; flights, hotels and visa: see milestone 4)
 - **Reports** and dashboards beyond live counts; data exports
 - **CMS pages**, blog, FAQs, testimonials (only if real)
 - Platform: impersonation (permission defined, not implemented), platform user management,

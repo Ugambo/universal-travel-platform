@@ -91,6 +91,9 @@
       "name": "Hotels"
     },
     {
+      "name": "Insurance"
+    },
+    {
       "name": "Visa"
     }
   ],
@@ -7097,6 +7100,328 @@
         "parameters": [
           {
             "name": "hotel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/insurance-plans": {
+      "get": {
+        "operationId": "getInsurancePlans",
+        "tags": [
+          "Insurance"
+        ],
+        "summary": "Published travel insurance plans of the agency (404 if the travel_insurance service is off). Each plan names its insurer; meta carries plan types, regions, max_travellers, the disclaimer and mode (plans: no insurer API is connected). Quote requests are POST /bookings with service_key travel_insurance and details {plan_slug?, destination, region?, start_date, end_date, traveller_ages[], pre_existing_conditions}",
+        "description": "No authentication; requires an active agency resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": []
+      }
+    },
+    "/agency/insurance-options": {
+      "get": {
+        "operationId": "getAgencyInsuranceOptions",
+        "tags": [
+          "Insurance"
+        ],
+        "summary": "Plan types, regions, price bases, the disclaimer and the integration mode",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `services.manage or bookings.view`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      }
+    },
+    "/agency/insurance-plans": {
+      "get": {
+        "operationId": "getAgencyInsurancePlans",
+        "tags": [
+          "Insurance"
+        ],
+        "summary": "Insurance plans; filters status, plan_type; search name, slug, insurer_name",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `services.manage or bookings.view`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          },
+          {
+            "$ref": "#/components/parameters/Search"
+          },
+          {
+            "$ref": "#/components/parameters/Sort"
+          },
+          {
+            "$ref": "#/components/parameters/Page"
+          },
+          {
+            "$ref": "#/components/parameters/PerPage"
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postAgencyInsurancePlans",
+        "tags": [
+          "Insurance"
+        ],
+        "summary": "Create a plan (publishing needs the travel_insurance service enabled)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `services.manage`.",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/insurance-plans/{insurancePlan}": {
+      "get": {
+        "operationId": "getAgencyInsurancePlansByInsuranceplan",
+        "tags": [
+          "Insurance"
+        ],
+        "summary": "Plan with staff-only fields",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `services.manage or bookings.view`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "insurancePlan",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putAgencyInsurancePlansByInsuranceplan",
+        "tags": [
+          "Insurance"
+        ],
+        "summary": "Update a plan",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `services.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "insurancePlan",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Numeric id (scoped to the current agency; ids of other agencies return 404)"
+          },
+          {
+            "$ref": "#/components/parameters/AgencyId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteAgencyInsurancePlansByInsuranceplan",
+        "tags": [
+          "Insurance"
+        ],
+        "summary": "Delete a plan (soft delete; existing quote requests keep the plan snapshot)",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `services.manage`.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "insurancePlan",
             "in": "path",
             "required": true,
             "schema": {

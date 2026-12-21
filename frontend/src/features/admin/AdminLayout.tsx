@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, Outlet } from 'react-router'
-import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Stamp, Users, UsersRound } from 'lucide-react'
+import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Stamp, Umbrella, Users, UsersRound } from 'lucide-react'
 import { ConsoleBrand, ConsoleLayout, type NavGroup } from '../../components/layout/ConsoleLayout'
 import { Alert, Badge, FullPageMessage, Select, Spinner } from '../../components/ui'
 import { activeAgency, toApiError } from '../../lib/api'
@@ -55,6 +55,7 @@ export default function AdminLayout() {
       ...(can('destinations.manage') ? [{ to: '/admin/destinations', label: 'Destinations', icon: MapIcon }] : []),
       ...((can('services.manage') || can('bookings.view')) && ctx.services.some((s) => s.key === 'hotels' && s.allowed_by_plan) ? [{ to: '/admin/hotels', label: 'Hotels', icon: BedDouble }] : []),
       ...((can('services.manage') || can('visa.manage')) && ctx.services.some((s) => s.key === 'visa_assistance' && s.allowed_by_plan) ? [{ to: '/admin/visa/services', label: 'Visa services', icon: Stamp }] : []),
+      ...((can('services.manage') || can('bookings.view')) && ctx.services.some((s) => s.key === 'travel_insurance' && s.allowed_by_plan) ? [{ to: '/admin/insurance', label: 'Insurance plans', icon: Umbrella }] : []),
     ] },
     { label: 'Website', items: [
       ...(can('appearance.manage') || can('settings.manage') ? [{ to: '/admin/website/branding', label: 'Appearance', icon: Palette }] : []),

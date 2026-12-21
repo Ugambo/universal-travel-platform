@@ -174,3 +174,23 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
   internal notes and staff names are not.
 - Each application keeps a `service` snapshot (name, fees, requirements) from the time it was made.
 
+## Travel insurance
+
+- Public: `GET /insurance-plans` returns the agency's published plans (featured first) with `meta`:
+  plan types, regions, `max_travellers` (9), the disclaimer and `mode: "plans"` (no insurer API is
+  connected). 404 when the agency does not offer travel insurance. Staff-only fields (`status`,
+  `sort_order`, timestamps) are not included.
+- A quote request is a booking request with `service_key: "travel_insurance"` and `details`:
+  `destination`, optional `region` and `plan_slug` (a published plan of the agency; omit it to ask
+  for a recommendation), `start_date` (today or later, within a year), `end_date` (at most 366 days of
+  cover, counted inclusively), `traveller_ages` (one per adult, child and infant) and
+  `pre_existing_conditions`. With a plan, the trip length (except annual plans) and each age are
+  checked against the plan. When the plan has a price, the server stores an `indicative` total
+  (price × travellers × days, × travellers, or per policy); the booking total stays 0 until the agency
+  sends a quotation with the insurer's premium.
+- Staff: `GET /agency/insurance-options`, `GET /agency/insurance-plans` (filters `status`,
+  `plan_type`), `GET /agency/insurance-plans/{id}` (`services.manage` or `bookings.view`);
+  `POST`, `PUT`, `DELETE` with `services.manage`. Publishing a plan needs the travel_insurance
+  service enabled (`service_not_enabled`); slugs are unique per agency (`slug_taken`);
+  `max_age` must not be below `min_age`; `policy_wording_url` must be an `https://` link or an
+  uploaded `/storage/` file. Changes are audit-logged.

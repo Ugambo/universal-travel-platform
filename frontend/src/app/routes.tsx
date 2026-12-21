@@ -21,6 +21,7 @@ const FlightsPage = lazy(() => import('../features/public/FlightsPage'))
 const HotelsPage = lazy(() => import('../features/public/HotelsPage'))
 const HotelDetailPage = lazy(() => import('../features/public/HotelDetailPage'))
 const VisaPage = lazy(() => import('../features/public/VisaPage'))
+const InsurancePage = lazy(() => import('../features/public/InsurancePage'))
 const VisaDetailPage = lazy(() => import('../features/public/VisaDetailPage'))
 const AccountVisaApplicationsPage = lazy(() => import('../features/account/VisaApplicationsPage'))
 const AccountVisaApplyPage = lazy(() => import('../features/account/VisaApplyPage'))
@@ -61,6 +62,8 @@ const StaffPage = lazy(() => import('../features/admin/StaffPage'))
 const RolesPage = lazy(() => import('../features/admin/RolesPage'))
 const AgencySettingsPage = lazy(() => import('../features/admin/AgencySettingsPage'))
 const AuditLogPage = lazy(() => import('../features/admin/AuditLogPage'))
+const AdminInsurancePlansPage = lazy(() => import('../features/admin/InsurancePlansPage'))
+const InsurancePlanEditorPage = lazy(() => import('../features/admin/InsurancePlanEditorPage'))
 const AdminBookingsPage = lazy(() => import('../features/admin/BookingsPage'))
 const AdminBookingDetailPage = lazy(() => import('../features/admin/BookingDetailPage'))
 const AdminPackagesPage = lazy(() => import('../features/admin/PackagesPage'))
@@ -102,6 +105,9 @@ const adminRoutes: RouteObject = {
     { path: 'hotels', element: page(<AdminHotelsPage />) },
     { path: 'hotels/new', element: page(<HotelEditorPage />) },
     { path: 'hotels/:id', element: page(<HotelEditorPage />) },
+    { path: 'insurance', element: page(<AdminInsurancePlansPage />) },
+    { path: 'insurance/new', element: page(<InsurancePlanEditorPage />) },
+    { path: 'insurance/:id', element: page(<InsurancePlanEditorPage />) },
     { path: 'visa/services', element: page(<AdminVisaServicesPage />) },
     { path: 'visa/services/new', element: page(<VisaServiceEditorPage />) },
     { path: 'visa/services/:id', element: page(<VisaServiceEditorPage />) },
@@ -173,6 +179,7 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
         { path: 'hotels/:slug', element: page(<HotelDetailPage />) },
         { path: 'visa', element: page(<VisaPage />) },
         { path: 'visa/:slug', element: page(<VisaDetailPage />) },
+        { path: 'insurance', element: page(<InsurancePage />) },
         ...authRoutes,
         { path: 'register', element: page(<RegisterPage />) },
         { path: 'verify-email', element: page(<VerifyEmailPage />) },
