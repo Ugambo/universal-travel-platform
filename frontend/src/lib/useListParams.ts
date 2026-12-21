@@ -37,6 +37,7 @@ export function useListParams(defaults: { sort: string; filters?: string[] }) {
     setSort: (sort: string) => update({ sort, page: null }),
     setPage: (page: number) => update({ page: String(page) }),
     setFilter: (key: string, value: string | null) => update({ [key]: value, page: null }),
+    setFilters: (changes: Record<string, string | null>) => update({ ...changes, page: null }),
   }
 }
 

@@ -66,9 +66,9 @@ describe('public catalogue and booking requests', () => {
 
   it('validates traveller numbers before sending a general request', async () => {
     const server = fakeServer().on('GET /site', [200, { data: agencySite }]).on('GET /auth/me', [401, {}])
-    renderApp('/book?service=visa_assistance')
+    renderApp('/book?service=tour_packages')
     const form = await screen.findByRole('form', { name: 'Booking request' })
-    expect(within(form).getByLabelText(/Service/)).toHaveValue('visa_assistance')
+    expect(within(form).getByLabelText(/Service/)).toHaveValue('tour_packages')
     await userEvent.clear(within(form).getByLabelText(/Adults/))
     await userEvent.type(within(form).getByLabelText(/Adults/), '1')
     await userEvent.clear(within(form).getByLabelText(/Infants/))

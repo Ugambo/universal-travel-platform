@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, Outlet } from 'react-router'
-import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Users, UsersRound } from 'lucide-react'
+import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Globe2, Inbox, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Stamp, Users, UsersRound } from 'lucide-react'
 import { ConsoleBrand, ConsoleLayout, type NavGroup } from '../../components/layout/ConsoleLayout'
 import { Alert, Badge, FullPageMessage, Select, Spinner } from '../../components/ui'
 import { activeAgency, toApiError } from '../../lib/api'
@@ -45,6 +45,7 @@ export default function AdminLayout() {
     { label: 'Operations', items: [
       ...(can('bookings.view') ? [{ to: '/admin/bookings', label: 'Bookings', icon: Luggage }] : []),
       ...(can('bookings.view') && ctx.services.some((s) => s.key === 'flights' && s.enabled) ? [{ to: '/admin/flights', label: 'Flight requests', icon: Plane }] : []),
+      ...(can('visa.manage') && ctx.services.some((s) => s.key === 'visa_assistance' && s.allowed_by_plan) ? [{ to: '/admin/visa/applications', label: 'Visa applications', icon: Stamp }] : []),
       ...(can('customers.view') || can('bookings.view') ? [{ to: '/admin/enquiries', label: 'Enquiries', icon: Inbox }] : []),
       ...(can('payments.view') || can('refunds.process') ? [{ to: '/admin/payments', label: 'Payments', icon: CreditCard }] : []),
       ...(can('customers.view') ? [{ to: '/admin/customers', label: 'Customers', icon: UsersRound }] : []),
@@ -53,6 +54,7 @@ export default function AdminLayout() {
       ...(can('packages.manage') ? [{ to: '/admin/packages', label: 'Tour packages', icon: Package }] : []),
       ...(can('destinations.manage') ? [{ to: '/admin/destinations', label: 'Destinations', icon: MapIcon }] : []),
       ...((can('services.manage') || can('bookings.view')) && ctx.services.some((s) => s.key === 'hotels' && s.allowed_by_plan) ? [{ to: '/admin/hotels', label: 'Hotels', icon: BedDouble }] : []),
+      ...((can('services.manage') || can('visa.manage')) && ctx.services.some((s) => s.key === 'visa_assistance' && s.allowed_by_plan) ? [{ to: '/admin/visa/services', label: 'Visa services', icon: Stamp }] : []),
     ] },
     { label: 'Website', items: [
       ...(can('appearance.manage') || can('settings.manage') ? [{ to: '/admin/website/branding', label: 'Appearance', icon: Palette }] : []),

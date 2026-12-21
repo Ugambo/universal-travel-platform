@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Modules\Visa\Http\Resources;
+
+use App\Modules\Visa\Models\VisaApplication;
+use App\Modules\Visa\Models\VisaApplicationDocument;
+use App\Modules\Visa\Models\VisaApplicationStatusHistory;
+use App\Modules\Visa\Support\VisaCatalog;
+use App\Modules\Visa\Support\VisaStatus;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * A visa application for staff or for the applicant. The passport number is
+ * masked unless the viewer is the applicant or holds customers.view_sensitive.
+ * Internal notes and staff names never reach the applicant.
+ *
+ * @mixin VisaApplication
+ */
+class VisaApplicationResource extends JsonResource
+{
+    private string $audience = 'customer';
+
+    private bool $sensitive = false;
+
+    public function for(string $audience, bool $sensitive = false): self
+    {
+        $this->audience = $audience;
+        $this->sensitive = $sensitive;
+
+        return $this;
+    }
+
+    public function toArray(Request $request): array
+    {
+        $staff = $this->audience === 'staff';
+        $service = $this->service_snapshot ?? [];
+        $open = VisaStatus::isOpen($this->status);
+
+        return [
+            'reference' => $this->reference,
+            'status' => $this->status,
+            'status_label' => VisaStatus::LABELS[$this->status] ?? $this->status,
+            'destination_country' => $this->destination_country,
+            'visa_category' => $this->visa_category,
+            'visa_category_label' => VisaCatalog::CATEGORIES[$this->visa_category] ?? $this->visa_category,
+            'service' => $service + [
+                // Current slug, if the service is still published, for linking back to it.
+                'current_slug' => $this->relationLoaded('service') && $this->service && ! $this->service->trashed() ? $this->service->slug : null,
+            ],
+            'applicant' => [
+                'first_name' => $this->first_name,
+                'last_name' => $this->last_name,
+                'email' => $this->email,
+                'phone' => $this->phone,
+                'date_of_birth' => $this->date_of_birth?->toDateString(),
+                'nationality' => $this->nationality,
+                'passport_number' => $this->sensitive ? $this->passport_number : $this->maskedPassport(),
+                'passport_expiry' => $this->passport_expiry?->toDateString(),
+            ],
+            'travel_date' => $this->travel_date?->toDateString(),
+            'return_date' => $this->return_date?->toDateString(),
+            'purpose' => $this->purpose,
+            'submitted_at' => $this->submitted_at?->toIso8601String(),
+            'decided_at' => $this->decided_at?->toIso8601String(),
+            'completed_at' => $this->completed_at?->toIso8601String(),
+            'cancelled_at' => $this->cancelled_at?->toIso8601String(),
+            'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+            'disclaimer' => VisaCatalog::DISCLAIMER,
+            'documents_count' => $this->documents_count ?? ($this->relationLoaded('documents') ? $this->documents->count() : null),
+            'documents' => $this->whenLoaded('documents', fn () => $this->documents->map(fn (VisaApplicationDocument $d) => $this->document($d, $staff, $open))->all()),
+            'history' => $this->whenLoaded('history', fn () => $this->history->map(fn (VisaApplicationStatusHistory $h) => [
+                'id' => $h->id,
+                'from_status' => $h->from_status,
+                'to_status' => $h->to_status,
+                'to_label' => VisaStatus::LABELS[$h->to_status] ?? $h->to_status,
+                'actor_type' => $h->actor_type,
+                'actor_name' => $staff ? $h->actor?->name : null,
+                'note' => $h->note,
+                'created_at' => $h->created_at?->toIso8601String(),
+            ])->all()),
+            'can_upload' => $open,
+            $this->mergeWhen(! $staff, fn () => [
+                'can_withdraw' => in_array($this->status, VisaStatus::CUSTOMER_CANCELLABLE, true),
+                'can_resubmit' => $this->status === VisaStatus::DOCUMENTS_REQUIRED,
+            ]),
+            $this->mergeWhen($staff, fn () => [
+                'id' => $this->id,
+                'next_statuses' => VisaStatus::TRANSITIONS[$this->status] ?? [],
+                'customer' => $this->whenLoaded('customer', fn () => $this->customer ? [
+                    'id' => $this->customer->id, 'reference' => $this->customer->reference, 'full_name' => $this->customer->full_name,
+                ] : null),
+                'assigned_to' => $this->assigned_to,
+                'assignee' => $this->whenLoaded('assignee', fn () => $this->assignee ? ['id' => $this->assignee->id, 'name' => $this->assignee->name] : null),
+                'internal_notes' => $this->internal_notes,
+                'passport_visible' => $this->sensitive,
+            ]),
+        ];
+    }
+
+    private function document(VisaApplicationDocument $d, bool $staff, bool $open): array
+    {
+        return [
+            'id' => $d->id,
+            'requirement' => $d->requirement,
+            'original_name' => $d->original_name,
+            'mime_type' => $d->mime_type,
+            'size' => $d->size,
+            'uploaded_by_type' => $d->uploaded_by_type,
+            'uploaded_by_name' => $staff ? $d->uploader?->name : null,
+            'status' => $d->status,
+            'review_note' => $d->review_note,
+            'reviewed_at' => $d->reviewed_at?->toIso8601String(),
+            'reviewed_by_name' => $staff ? $d->reviewer?->name : null,
+            'created_at' => $d->created_at?->toIso8601String(),
+            'can_remove' => ! $staff && $open && $d->uploaded_by_type === 'customer' && $d->status === VisaApplicationDocument::PENDING,
+        ];
+    }
+}

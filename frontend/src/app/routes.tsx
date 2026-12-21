@@ -20,6 +20,11 @@ const BookPage = lazy(() => import('../features/public/BookPage'))
 const FlightsPage = lazy(() => import('../features/public/FlightsPage'))
 const HotelsPage = lazy(() => import('../features/public/HotelsPage'))
 const HotelDetailPage = lazy(() => import('../features/public/HotelDetailPage'))
+const VisaPage = lazy(() => import('../features/public/VisaPage'))
+const VisaDetailPage = lazy(() => import('../features/public/VisaDetailPage'))
+const AccountVisaApplicationsPage = lazy(() => import('../features/account/VisaApplicationsPage'))
+const AccountVisaApplyPage = lazy(() => import('../features/account/VisaApplyPage'))
+const AccountVisaApplicationPage = lazy(() => import('../features/account/VisaApplicationPage'))
 const VerifyEmailPage = lazy(() => import('../features/auth/VerifyEmailPage'))
 const AccountBookingsPage = lazy(() => import('../features/account/BookingsPage'))
 const AccountBookingDetailPage = lazy(() => import('../features/account/BookingDetailPage'))
@@ -68,6 +73,11 @@ const IntegrationsPage = lazy(() => import('../features/admin/IntegrationsPage')
 const FlightRequestsPage = lazy(() => import('../features/admin/FlightRequestsPage'))
 const AdminHotelsPage = lazy(() => import('../features/admin/HotelsPage'))
 const HotelEditorPage = lazy(() => import('../features/admin/HotelEditorPage'))
+const AdminVisaServicesPage = lazy(() => import('../features/admin/VisaServicesPage'))
+const VisaServiceEditorPage = lazy(() => import('../features/admin/VisaServiceEditorPage'))
+const AdminVisaApplicationsPage = lazy(() => import('../features/admin/VisaApplicationsPage'))
+const AdminVisaApplicationNewPage = lazy(() => import('../features/admin/VisaApplicationNewPage'))
+const AdminVisaApplicationDetailPage = lazy(() => import('../features/admin/VisaApplicationDetailPage'))
 
 const page = (node: ReactNode) => <Suspense fallback={<FullPageMessage><Spinner /></FullPageMessage>}>{node}</Suspense>
 
@@ -92,6 +102,12 @@ const adminRoutes: RouteObject = {
     { path: 'hotels', element: page(<AdminHotelsPage />) },
     { path: 'hotels/new', element: page(<HotelEditorPage />) },
     { path: 'hotels/:id', element: page(<HotelEditorPage />) },
+    { path: 'visa/services', element: page(<AdminVisaServicesPage />) },
+    { path: 'visa/services/new', element: page(<VisaServiceEditorPage />) },
+    { path: 'visa/services/:id', element: page(<VisaServiceEditorPage />) },
+    { path: 'visa/applications', element: page(<AdminVisaApplicationsPage />) },
+    { path: 'visa/applications/new', element: page(<AdminVisaApplicationNewPage />) },
+    { path: 'visa/applications/:reference', element: page(<AdminVisaApplicationDetailPage />) },
     { path: 'packages', element: page(<AdminPackagesPage />) },
     { path: 'packages/new', element: page(<PackageEditorPage />) },
     { path: 'packages/:id', element: page(<PackageEditorPage />) },
@@ -155,6 +171,8 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
         { path: 'flights', element: page(<FlightsPage />) },
         { path: 'hotels', element: page(<HotelsPage />) },
         { path: 'hotels/:slug', element: page(<HotelDetailPage />) },
+        { path: 'visa', element: page(<VisaPage />) },
+        { path: 'visa/:slug', element: page(<VisaDetailPage />) },
         ...authRoutes,
         { path: 'register', element: page(<RegisterPage />) },
         { path: 'verify-email', element: page(<VerifyEmailPage />) },
@@ -166,6 +184,9 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
             { path: 'bookings', element: page(<AccountBookingsPage />) },
             { path: 'bookings/:reference', element: page(<AccountBookingDetailPage />) },
             { path: 'bookings/:reference/payment', element: page(<PaymentReturnPage />) },
+            { path: 'visa', element: page(<AccountVisaApplicationsPage />) },
+            { path: 'visa/new', element: page(<AccountVisaApplyPage />) },
+            { path: 'visa/:reference', element: page(<AccountVisaApplicationPage />) },
             { path: 'profile', element: page(<AccountProfilePage />) },
             { path: 'security', element: page(<AccountSecurityPage />) },
           ],

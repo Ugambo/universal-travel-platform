@@ -19,6 +19,7 @@ final class PermissionCatalog
             'bookings.confirm' => ['bookings', 'Confirm bookings'],
             'bookings.cancel' => ['bookings', 'Cancel bookings'],
             'quotations.manage' => ['bookings', 'Create and send quotations'],
+            'visa.manage' => ['bookings', 'Review and process visa applications'],
             'payments.view' => ['finance', 'View payments'],
             'payments.record' => ['finance', 'Record and request payments'],
             'refunds.process' => ['finance', 'Process refunds'],
@@ -102,12 +103,12 @@ final class PermissionCatalog
             'travel_manager' => [
                 'name' => 'Travel Manager', 'scope' => 'agency',
                 'description' => 'Manages products, bookings and customers.',
-                'permissions' => ['dashboard.view', 'bookings.view', 'bookings.create', 'bookings.update', 'bookings.confirm', 'bookings.cancel', 'quotations.manage', 'customers.view', 'customers.manage', 'customers.view_sensitive', 'packages.manage', 'destinations.manage', 'services.manage', 'payments.view', 'reports.view', 'staff.view'],
+                'permissions' => ['dashboard.view', 'bookings.view', 'bookings.create', 'bookings.update', 'bookings.confirm', 'bookings.cancel', 'quotations.manage', 'visa.manage', 'customers.view', 'customers.manage', 'customers.view_sensitive', 'packages.manage', 'destinations.manage', 'services.manage', 'payments.view', 'reports.view', 'staff.view'],
             ],
             'booking_officer' => [
                 'name' => 'Booking Officer', 'scope' => 'agency',
                 'description' => 'Handles enquiries, quotations and bookings.',
-                'permissions' => ['dashboard.view', 'bookings.view', 'bookings.create', 'bookings.update', 'quotations.manage', 'customers.view', 'customers.manage', 'customers.view_sensitive', 'payments.view'],
+                'permissions' => ['dashboard.view', 'bookings.view', 'bookings.create', 'bookings.update', 'quotations.manage', 'visa.manage', 'customers.view', 'customers.manage', 'customers.view_sensitive', 'payments.view'],
             ],
             'finance_officer' => [
                 'name' => 'Finance Officer', 'scope' => 'agency',

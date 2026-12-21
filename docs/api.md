@@ -80,6 +80,12 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 | `refund_not_open` | 409 | Approving or declining a refund request that was already handled |
 | `invalid_signature` | 401 | Webhook signature check failed (the event is logged and ignored) |
 | `webhook_processing_failed` | 503 | Webhook accepted but could not be processed; the gateway retries it |
+| `invalid_transition` | 422 | Visa application status change not allowed from its current status |
+| `note_required` | 422 | Visa status change to Documents required / Rejected / Cancelled, or a rejected document, without a note for the applicant |
+| `visa_application_closed` | 422 | Adding, removing or editing while the visa application is no longer open |
+| `document_limit` / `document_locked` | 422 / 403 | 30 documents per application / removing a reviewed or agency document |
+| `visa_service_archived` | 422 | Applying with an archived visa service |
+| `email_verification_required` | 403 | Customer portal data (bookings, visa applications) before the e-mail address is confirmed |
 | `invoice_not_available` / `receipt_not_available` | 409 | Invoice before a quotation is accepted / receipt for a payment that has not succeeded |
 
 ## Endpoint groups
@@ -140,4 +146,31 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
   and able to sleep the party (infants are not counted). The stored details include the hotel and
   room names and, when the room has a listed rate, an `indicative` total (rate × nights × rooms)
   computed by the server; the booking total stays 0 until the agency sends a quotation.
+
+## Visa assistance
+
+- Public: `GET /visa` (published services; filters `country`, `category`, `search`; `meta` holds the
+  categories, the destination countries and the disclaimer) and `GET /visa/{slug}`. Both return 404
+  when the agency does not offer visa assistance.
+- Customer (signed in, verified e-mail): `GET|POST /customer/visa-applications`,
+  `GET /customer/visa-applications/{reference}`, `POST …/documents` (multipart `file`, optional
+  `requirement`), `DELETE|GET …/documents/{id}`, `POST …/resubmit` (Documents required → Under review),
+  `POST …/withdraw` (until the application is lodged). Applying takes `visa_service` (a published
+  service's slug) and the applicant: `first_name`, `last_name`, `email`, `phone`, `date_of_birth`,
+  `nationality` (ISO alpha-2), `passport_number`, `passport_expiry` (must be in the future),
+  optional `travel_date`, `return_date`, `purpose`.
+- Staff: `visa-options`, `visa-services` CRUD (`services.manage`; read also with `visa.manage`), and
+  with `visa.manage`: `GET|POST /agency/visa-applications` (staff create for an existing customer,
+  draft services allowed), `GET|PUT /agency/visa-applications/{reference}` (applicant details while
+  open, `assigned_to`, `internal_notes`), `POST …/status` (`status`, `note`),
+  `POST …/documents`, `PUT …/documents/{id}` (`status`: `accepted` | `rejected` | `pending_review`,
+  `note`), `GET …/documents/{id}` (also needs `customers.view_sensitive`). List filters: `status`,
+  `open=1`, `assigned_to` (id, `me`, `none`), `destination_country`, `visa_category`, `customer_id`.
+- Workflow: submitted → under_review | documents_required | cancelled; under_review →
+  documents_required | processing | rejected | cancelled; documents_required → under_review |
+  cancelled; processing → documents_required | approved | rejected | cancelled; approved and
+  rejected → completed. `approved` / `rejected` record the authority's decision. Every change is kept
+  in `history` and e-mailed to the applicant; notes on status changes are visible to the applicant,
+  internal notes and staff names are not.
+- Each application keeps a `service` snapshot (name, fees, requirements) from the time it was made.
 

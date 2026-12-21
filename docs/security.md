@@ -29,11 +29,20 @@
   Quotation acceptance runs in a locked transaction and copies the server-computed totals; client
   amounts are never trusted. Public booking requests never overwrite an existing customer record.
 - **Personal data**: passport number/expiry encrypted at rest (`encrypted` cast, `APP_KEY`) and
-  masked unless `customers.view_sensitive`; never present in public payloads. Internal settings
+  masked unless `customers.view_sensitive`; never present in public payloads. Visa applications store
+  their own encrypted passport number, masked for staff without `customers.view_sensitive`; such
+  staff cannot change it or open applicant documents. Audit entries redact it. Internal settings
   (`compliance`) never leave the admin API.
 - **Uploads**: MIME and extension allow-list, size limit, random filenames, per-agency directories,
   SVG sanitised (scripts, event handlers, external references removed). nginx serves `/storage` with
   `nosniff` and a sandboxing CSP.
+- **Visa documents**: stored on the private disk (`UPLOAD_DOCUMENT_DISK`, default `local` =
+  `storage/app/private`), never under the public `/storage` path, as
+  `agencies/{agency}/visa/{application}/{uuid}.{ext}`. PDF/JPG/PNG only (content-checked), size limit
+  `UPLOAD_DOCUMENT_MAX_KB`, 30 per application. Served only through the API to the applicant
+  (own application, verified e-mail) or to staff with `visa.manage` and `customers.view_sensitive`,
+  as attachments with `nosniff` and `no-store`. Uploads are rate-limited; the file is removed if the
+  database write fails.
 - **Audit**: append-only log of administrative actions; secrets and sensitive fields redacted.
 - **Installer**: CLI by default; web installer only with a ≥ 32-character `SETUP_TOKEN`, compared in
   constant time, and permanently disabled (410) once installed.

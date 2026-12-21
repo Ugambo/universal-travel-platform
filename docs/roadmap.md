@@ -64,14 +64,16 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Instant flight booking (order creation, ticketing) | ❌ | Deliberately not built: it needs the agency's Duffel balance or payment set-up and must be verified against a real account first. Flights stay enquiry → quotation → payment → manual confirmation. |
 | Hotels (agency listings) | ✅ | Hotels with room types (capacity, bed, size, board, amenities, images, indicative nightly rate, availability status, visibility), public search by destination/standard/amenities and party size, hotel pages, stay requests for a listed room or any hotel in a destination, stay card for staff and customers. Availability is a status the agency maintains, not a live allotment: every request is confirmed with the hotel by staff. |
 | External hotel inventory | ❌ | Contract defined (`HotelProvider`), no adapter: hotel APIs (e.g. wholesalers, channel managers) need commercial agreements and credentials that are not available here. |
-| Visa assistance, travel insurance | ❌ | Next sub-milestones |
+| Visa assistance | ✅ | Visa services per destination country and visa type (requirements list, processing time, validity, entries, maximum stay, agency service fee, indicative government fee); applications by verified customers (or by staff for a customer) with encrypted passport numbers, private document uploads (PDF/JPG/PNG, 5 MB, 30 per application), per-document review, workflow Submitted → Under review ⇄ Documents required → Processing → Approved/Rejected → Completed (or Cancelled/withdrawn), status history, e-mails to applicant and agency, assignment and internal notes. Approved/Rejected record the authority's decision; the disclaimer that the authority decides is shown on every visa page and e-mail. Visa fees are not charged online yet: the agency invoices them through a booking or offline. |
+| Visa provider / e-visa portals | ❌ | No integration: governments' e-visa portals and visa outsourcing centres offer no general agency API. Staff lodge applications themselves and record the outcome. |
+| Travel insurance | ❌ | Next sub-milestone |
 
 ## Not started (later phases from the specification)
 
 - Booking **instant mode**, inventory reservation and post-payment recovery (needs inventory providers)
 - **PDFs**: booking confirmations, vouchers and itineraries (needs supplier confirmations)
 - **Notifications**: templated e-mail/SMS/WhatsApp per agency; in-app notifications (fixed booking e-mails exist)
-- **Hotels, visa, insurance** modules (flights: see milestone 4)
+- **Travel insurance** module (next sub-milestone; flights, hotels and visa: see milestone 4)
 - **Reports** and dashboards beyond live counts; data exports
 - **CMS pages**, blog, FAQs, testimonials (only if real)
 - Platform: impersonation (permission defined, not implemented), platform user management,

@@ -23,6 +23,8 @@ documented by Laravel; the ones with platform-specific meaning are listed here.
 | `SEED_PASSWORD` | | Dev seeder only: fixed demo password (random when empty). |
 | `MEDIA_DISK` | `public` | Filesystem disk for uploads (`public` or `s3`). |
 | `UPLOAD_IMAGE_MAX_KB` | `4096` | Maximum image upload size. |
+| `UPLOAD_DOCUMENT_DISK` | `local` | Disk for private customer documents (visa applications). Must not be a public disk. |
+| `UPLOAD_DOCUMENT_MAX_KB` | `5120` | Maximum size of one customer document. |
 | `SANCTUM_STATEFUL_DOMAINS` | | Extra first-party SPA origins (the request's own host is always included). |
 | `SESSION_DOMAIN` | `null` | Keep `null`: host-only cookies isolate agencies. |
 | `SESSION_SECURE_COOKIE` | | `true` in production (HTTPS). |

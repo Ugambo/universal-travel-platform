@@ -35,6 +35,10 @@ use App\Modules\Platform\Http\Controllers\PlanController;
 use App\Modules\Platform\Http\Controllers\PlatformAgencyController;
 use App\Modules\Platform\Http\Controllers\PlatformOverviewController;
 use App\Modules\Platform\Http\Controllers\SetupController;
+use App\Modules\Visa\Http\Controllers\CustomerVisaController;
+use App\Modules\Visa\Http\Controllers\PublicVisaController;
+use App\Modules\Visa\Http\Controllers\VisaApplicationController;
+use App\Modules\Visa\Http\Controllers\VisaServiceController;
 use App\Modules\Website\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -77,6 +81,8 @@ Route::prefix('v1')->group(function () {
         Route::post('flights/search', [FlightController::class, 'search'])->middleware('throttle:flight-search');
         Route::get('hotels', [PublicHotelController::class, 'index']);
         Route::get('hotels/{slug}', [PublicHotelController::class, 'show']);
+        Route::get('visa', [PublicVisaController::class, 'index']);
+        Route::get('visa/{slug}', [PublicVisaController::class, 'show']);
     });
 
     // --- Authentication -------------------------------------------------------
@@ -109,6 +115,14 @@ Route::prefix('v1')->group(function () {
         Route::post('bookings/{reference}/payments', [CustomerPaymentController::class, 'store'])->middleware('throttle:payments');
         Route::post('bookings/{reference}/payments/{payment}/verify', [CustomerPaymentController::class, 'verify'])->middleware('throttle:payments');
         Route::post('bookings/{reference}/refund-requests', [CustomerPaymentController::class, 'requestRefund'])->middleware('throttle:public-forms');
+        Route::get('visa-applications', [CustomerVisaController::class, 'index']);
+        Route::post('visa-applications', [CustomerVisaController::class, 'store'])->middleware('throttle:public-forms');
+        Route::get('visa-applications/{reference}', [CustomerVisaController::class, 'show']);
+        Route::post('visa-applications/{reference}/documents', [CustomerVisaController::class, 'uploadDocument'])->middleware('throttle:uploads');
+        Route::delete('visa-applications/{reference}/documents/{document}', [CustomerVisaController::class, 'removeDocument'])->whereNumber('document');
+        Route::get('visa-applications/{reference}/documents/{document}', [CustomerVisaController::class, 'downloadDocument'])->whereNumber('document')->middleware('throttle:documents');
+        Route::post('visa-applications/{reference}/resubmit', [CustomerVisaController::class, 'resubmit']);
+        Route::post('visa-applications/{reference}/withdraw', [CustomerVisaController::class, 'withdraw']);
         Route::middleware('throttle:documents')->group(function () {
             Route::get('bookings/{reference}/quotations/{quotation}/pdf', [DocumentController::class, 'customerQuotation'])->whereNumber('quotation');
             Route::get('bookings/{reference}/invoice', [DocumentController::class, 'customerInvoice']);
@@ -236,6 +250,25 @@ Route::prefix('v1')->group(function () {
             Route::post('hotels', [HotelController::class, 'store']);
             Route::put('hotels/{hotel}', [HotelController::class, 'update']);
             Route::delete('hotels/{hotel}', [HotelController::class, 'destroy']);
+        });
+
+        Route::get('visa-options', [VisaServiceController::class, 'options'])->middleware('agency.can:services.manage,visa.manage');
+        Route::get('visa-services', [VisaServiceController::class, 'index'])->middleware('agency.can:services.manage,visa.manage');
+        Route::get('visa-services/{visaService}', [VisaServiceController::class, 'show'])->middleware('agency.can:services.manage,visa.manage');
+        Route::middleware('agency.can:services.manage')->group(function () {
+            Route::post('visa-services', [VisaServiceController::class, 'store']);
+            Route::put('visa-services/{visaService}', [VisaServiceController::class, 'update']);
+            Route::delete('visa-services/{visaService}', [VisaServiceController::class, 'destroy']);
+        });
+        Route::middleware('agency.can:visa.manage')->group(function () {
+            Route::get('visa-applications', [VisaApplicationController::class, 'index']);
+            Route::post('visa-applications', [VisaApplicationController::class, 'store']);
+            Route::get('visa-applications/{application}', [VisaApplicationController::class, 'show']);
+            Route::put('visa-applications/{application}', [VisaApplicationController::class, 'update']);
+            Route::post('visa-applications/{application}/status', [VisaApplicationController::class, 'status']);
+            Route::post('visa-applications/{application}/documents', [VisaApplicationController::class, 'uploadDocument'])->middleware('throttle:uploads');
+            Route::put('visa-applications/{application}/documents/{document}', [VisaApplicationController::class, 'reviewDocument'])->whereNumber('document');
+            Route::get('visa-applications/{application}/documents/{document}', [VisaApplicationController::class, 'downloadDocument'])->whereNumber('document')->middleware('throttle:documents');
         });
         Route::get('flights/availability', [FlightController::class, 'staffAvailability'])->middleware('agency.can:bookings.view,quotations.manage');
         Route::post('flights/search', [FlightController::class, 'staffSearch'])->middleware(['agency.can:bookings.view,quotations.manage', 'throttle:flight-search']);

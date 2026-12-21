@@ -621,3 +621,132 @@ export interface HotelStayDetails {
   board_basis: string | null
   indicative: { currency: string; price_per_night: string; total: string } | null
 }
+
+// --- Visa assistance -------------------------------------------------------
+export type VisaStatus = 'submitted' | 'under_review' | 'documents_required' | 'processing' | 'approved' | 'rejected' | 'completed' | 'cancelled'
+export type VisaDocumentStatus = 'pending_review' | 'accepted' | 'rejected'
+
+export interface VisaRequirement { label: string; description: string | null; required: boolean }
+
+export interface VisaService {
+  id: number
+  name: string
+  slug: string
+  country_code: string
+  visa_category: string
+  visa_category_label: string
+  short_description: string | null
+  description: string | null
+  requirements: VisaRequirement[]
+  processing_time: string | null
+  validity: string | null
+  entry_type: string | null
+  entry_type_label: string | null
+  max_stay: string | null
+  service_fee: string | null
+  government_fee: string | null
+  currency: string
+  important_notes: string | null
+  is_featured: boolean
+  disclaimer: string
+  status?: 'draft' | 'published' | 'archived'
+  sort_order?: number
+  applications_count?: number | null
+  created_at?: string
+  updated_at?: string
+}
+
+export interface VisaOptions {
+  categories: Record<string, string>
+  entry_types: Record<string, string>
+  statuses: Record<VisaStatus, string>
+  transitions: Record<VisaStatus, VisaStatus[]>
+  note_required: VisaStatus[]
+  document_types: string[]
+  document_max_kb: number
+  max_documents: number
+  disclaimer: string
+}
+
+export interface VisaDocument {
+  id: number
+  requirement: string | null
+  original_name: string
+  mime_type: string
+  size: number
+  uploaded_by_type: 'customer' | 'staff'
+  uploaded_by_name: string | null
+  status: VisaDocumentStatus
+  review_note: string | null
+  reviewed_at: string | null
+  reviewed_by_name: string | null
+  created_at: string
+  can_remove: boolean
+}
+
+export interface VisaHistoryEntry {
+  id: number
+  from_status: VisaStatus | null
+  to_status: VisaStatus
+  to_label: string
+  actor_type: 'staff' | 'customer' | 'system'
+  actor_name: string | null
+  note: string | null
+  created_at: string
+}
+
+export interface VisaApplication {
+  id?: number
+  reference: string
+  status: VisaStatus
+  status_label: string
+  destination_country: string
+  visa_category: string
+  visa_category_label: string
+  service: {
+    name: string
+    slug: string
+    country_code: string
+    visa_category: string
+    processing_time: string | null
+    validity: string | null
+    entry_type: string | null
+    service_fee: string | null
+    government_fee: string | null
+    currency: string
+    requirements: VisaRequirement[]
+    current_slug: string | null
+  }
+  applicant: {
+    first_name: string
+    last_name: string
+    email: string
+    phone: string | null
+    date_of_birth: string | null
+    nationality: string
+    passport_number: string | null
+    passport_expiry: string | null
+  }
+  travel_date: string | null
+  return_date: string | null
+  purpose: string | null
+  submitted_at: string | null
+  decided_at: string | null
+  completed_at: string | null
+  cancelled_at: string | null
+  created_at: string
+  updated_at: string
+  disclaimer: string
+  documents_count: number | null
+  documents?: VisaDocument[]
+  history?: VisaHistoryEntry[]
+  can_upload: boolean
+  can_withdraw?: boolean
+  can_resubmit?: boolean
+  next_statuses?: VisaStatus[]
+  customer?: { id: number; reference: string; full_name: string } | null
+  assigned_to?: number | null
+  assignee?: { id: number; name: string } | null
+  internal_notes?: string | null
+  passport_visible?: boolean
+}

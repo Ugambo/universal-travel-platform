@@ -18,6 +18,9 @@ return [
     'uploads' => [
         'image_max_kb' => (int) env('UPLOAD_IMAGE_MAX_KB', 4096),
         'image_mimes' => ['jpg', 'jpeg', 'png', 'webp', 'svg', 'ico'],
+        // Private customer documents (visa applications). Never a public disk.
+        'document_disk' => env('UPLOAD_DOCUMENT_DISK', 'local'),
+        'document_max_kb' => (int) env('UPLOAD_DOCUMENT_MAX_KB', 5120),
     ],
 
     'password_reset_expire_minutes' => 60,

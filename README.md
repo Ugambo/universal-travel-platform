@@ -15,7 +15,7 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 > settings, hosted checkout with server-side verification and signed webhooks, manual payments,
 > deposits, refunds, and quotation/invoice/receipt PDFs. The gateway adapters follow the providers'
 > documented APIs but **have not yet been run against real test-mode accounts** (see
-> [docs/roadmap.md](docs/roadmap.md)). Flight/hotel/visa provider modules are not built. No external
+> [docs/roadmap.md](docs/roadmap.md)). Flight booking runs as enquiries (optional Duffel fare search, unverified against a real account); hotels and visa assistance are agency-managed, with no external hotel or visa provider. No external
 > integration is simulated.
 
 ## What works today
@@ -34,6 +34,7 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 | Payments | Per-agency gateway keys (encrypted, write-only), hosted checkout, verification by API/webhook/reconcile job, manual payments, deposits, refunds, payment dashboard and history |
 | Flights | Flight request form (one-way, round trip, multi-city; airport lookup; passengers and class) handled as an enquiry; optional live fare search through the agency's own Duffel account; flight request dashboard and itinerary editing for staff |
 | Hotels | Agency-managed hotel listings with room types, images, amenities, indicative nightly rates and availability status; public search by destination, dates and party; stay requests for a listed hotel/room or any hotel in a destination |
+| Visa assistance | Visa services per destination and type (requirements, processing information, service and indicative government fees); applications by signed-in customers with private document uploads, staff review of each document, a status workflow with history and e-mails, and the statement that visa decisions are made by the authority, not the agency |
 | Integrations | Per-agency provider connections with encrypted, write-only credentials, sandbox/production modes and connection tests |
 | Documents | Branded quotation, invoice and receipt PDFs with sequential numbers per agency |
 | Enquiries | Website enquiries → agency inbox with status, assignee and internal notes |
