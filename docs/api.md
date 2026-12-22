@@ -135,6 +135,17 @@ the nginx access log and every Laravel log line for the request.
 | Platform console | `/admin/settings` (+ `/branding`), `/admin/payment-gateways`, `/admin/domains` (+ `/{id}/check`), `/admin/users` (+ `/{id}/invitation`), `/admin/announcements` (+ `/publish`, `/end`), `/admin/support-requests` (+ `/messages`) |
 | Platform admin | `/admin/*` |
 
+## Customer records and sign-in e-mail
+
+- `PUT /agency/customers/{id}` (`customers.manage`): when the customer has an online account
+  (`has_portal_account`), a changed `email` also becomes their sign-in address. The new address must
+  be confirmed from the link e-mailed to it (until then `/customer/*` bookings and visa data return
+  `email_verification_required`), outstanding password-reset links are invalidated, the old address
+  gets a notice, and the change is audited as `customer.sign_in_email_changed`.
+- 422 on `email` when it is removed from such a customer, or another customer login of the agency
+  already uses it (deleted accounts included). Staff and other agencies' logins do not conflict.
+- Customers cannot change their own sign-in e-mail from the portal.
+
 ## Payments
 
 - Amounts are always computed by the server from the booking. A payment becomes `succeeded` only

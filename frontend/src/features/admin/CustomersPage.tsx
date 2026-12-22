@@ -51,7 +51,8 @@ function CustomerForm({ customer, canSensitive, onDone }: { customer: Customer |
     try {
       await send(c ? 'put' : 'post', c ? `/agency/customers/${c.id}` : '/agency/customers', body)
       await qc.invalidateQueries({ queryKey: ['customers'] })
-      toast.success(c ? 'Customer updated' : 'Customer created')
+      const signInMoved = !!c?.has_portal_account && (v.email ?? '').trim().toLowerCase() !== (c.email ?? '').toLowerCase()
+      toast.success(signInMoved ? 'Customer updated. A confirmation link was sent to the new address.' : c ? 'Customer updated' : 'Customer created')
       onDone()
     } catch (e) {
       const err = applyServerErrors(e, setError)
@@ -64,7 +65,10 @@ function CustomerForm({ customer, canSensitive, onDone }: { customer: Customer |
       {error && <div className="sm:col-span-2"><Alert>{error}</Alert></div>}
       <Field label="First name" error={errors.first_name?.message} required>{(p) => <Input {...p} {...register('first_name')} />}</Field>
       <Field label="Last name" error={errors.last_name?.message} required>{(p) => <Input {...p} {...register('last_name')} />}</Field>
-      <Field label="E-mail" error={errors.email?.message}>{(p) => <Input {...p} type="email" {...register('email')} />}</Field>
+      <Field label="E-mail" error={errors.email?.message} required={!!c?.has_portal_account}
+        hint={c?.has_portal_account ? 'The customer signs in with this address. If you change it, they must confirm the new address from a link we e-mail them, and the old address is told about the change.' : undefined}>
+        {(p) => <Input {...p} type="email" {...register('email')} />}
+      </Field>
       <Field label="Phone" error={errors.phone?.message}>{(p) => <Input {...p} type="tel" {...register('phone')} />}</Field>
       <Field label="City" error={errors.city?.message}>{(p) => <Input {...p} {...register('city')} />}</Field>
       <Field label="Country (ISO)" error={errors.country_code?.message}>{(p) => <Input {...p} maxLength={2} {...register('country_code')} />}</Field>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Customers\Http\Requests\CustomerRequest;
 use App\Modules\Customers\Http\Resources\CustomerResource;
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Customers\Services\CustomerAccountEmailService;
 use App\Modules\Customers\Services\CustomerService;
 use App\Modules\Identity\Services\AccessControl;
 use App\Modules\Tenancy\TenantContext;
@@ -20,7 +21,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  */
 class CustomerController extends Controller
 {
-    public function __construct(private readonly CustomerService $customers, private readonly AccessControl $access, private readonly TenantContext $context) {}
+    public function __construct(
+        private readonly CustomerService $customers,
+        private readonly CustomerAccountEmailService $accountEmail,
+        private readonly AccessControl $access,
+        private readonly TenantContext $context,
+    ) {}
 
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -49,7 +55,8 @@ class CustomerController extends Controller
 
     public function update(CustomerRequest $request, Customer $customer): CustomerResource
     {
-        return $this->present($request, $this->customers->update($customer, $request->validated()));
+        // A new e-mail on a customer with an online account also moves their sign-in address.
+        return $this->present($request, $this->accountEmail->update($customer, $request->validated()));
     }
 
     public function destroy(Customer $customer): JsonResponse

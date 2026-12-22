@@ -1470,7 +1470,7 @@
           "Customers"
         ],
         "summary": "Update customer",
-        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `customers.manage`.",
+        "description": "Authenticated agency staff with an active membership. Agency = the Host's agency, or on the central host the X-Agency-Id header (membership re-verified).\n\nRequired permission: `customers.manage`.\n\nIf the customer has an online account, a changed `email` also becomes their sign-in address. The account then needs the new address confirmed (a link is e-mailed to it; portal bookings and visa data return `email_verification_required` until then), outstanding password-reset links stop working, and the old address receives a notice. Returns 422 when the address is removed or is already used by another customer login of the agency.",
         "responses": {
           "200": {
             "description": "Success",
