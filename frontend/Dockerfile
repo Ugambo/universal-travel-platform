@@ -2,7 +2,7 @@
 # Builds the SPA and serves it with nginx, which also forwards /api, /sanctum
 # and /storage to Laravel. The browser's Host header is passed through so the
 # API resolves the agency from the domain.
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
