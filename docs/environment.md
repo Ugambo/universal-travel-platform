@@ -6,7 +6,7 @@ documented by Laravel; the ones with platform-specific meaning are listed here.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `APP_KEY` | (none) | Encryption key. Also encrypts passport fields; never rotate without re-encrypting. |
+| `APP_KEY` | (none) | Encryption key. Also encrypts passport fields, gateway keys and two-step sign-in secrets; never rotate without re-encrypting. |
 | `APP_URL` | | Base URL of the API (central domain). |
 | `API_URL` | `APP_URL` | Public base URL of the API, used to build the webhook URLs agencies paste into their gateway dashboards. Must be reachable from the internet over HTTPS in production. |
 | `PAYSTACK_BASE_URL` / `FLUTTERWAVE_BASE_URL` / `STRIPE_BASE_URL` | provider API hosts | Override only for a provider sandbox or proxy. |

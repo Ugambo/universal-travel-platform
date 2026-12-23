@@ -131,6 +131,7 @@ class QueryBudgetTest extends TestCase
             $request = match (true) {
                 str_starts_with($uri, 'api/v1/agency/') => fn () => $this->asStaffOf($this->owner, $agency)->getJson($path),
                 str_starts_with($uri, 'api/v1/admin/') => fn () => $this->actingAs($this->admin)->getJson($path),
+                $uri === 'api/v1/auth/two-factor' => fn () => $this->actingAs($this->owner)->getJson($path),
                 str_starts_with($uri, 'api/v1/customer/'), $uri === 'api/v1/auth/me' => fn () => $this->actingAs($this->customer)->getJson($site),
                 default => fn () => $this->getJson($site),
             };

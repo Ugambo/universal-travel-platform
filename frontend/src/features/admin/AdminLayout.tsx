@@ -10,6 +10,7 @@ import { useSession } from '../auth/session'
 import { useSite } from '../site/SiteProvider'
 import { AdminContext, useAgencyContextQuery } from './context'
 import { PlatformNotices } from './Notices'
+import { TwoFactorGate } from '../auth/MyAccountPage'
 
 export default function AdminLayout() {
   const site = useSite()
@@ -31,6 +32,14 @@ export default function AdminLayout() {
 
   if (isCentral && memberships.length === 0) {
     return <FullPageMessage title="No agency access">Your account is not a member of any agency yet. Ask an agency owner to invite you.</FullPageMessage>
+  }
+  // The agency requires two-step sign-in and this person has not set it up: only the setup is available.
+  const activeUuid = site.kind === 'agency' ? site.agency.uuid : activeAgency.get()
+  const active = memberships.find((m) => m.agency.uuid === activeUuid)
+  const setupError = query.isError && toApiError(query.error).code === 'two_factor_setup_required'
+  if ((active?.agency.require_two_factor && !session?.two_factor?.enabled) || setupError) {
+    const name = active?.agency.name ?? (site.kind === 'agency' ? site.agency.name : 'This agency')
+    return <ConsoleLayout brand={<ConsoleBrand name={name} to="/admin" />} groups={[]}><TwoFactorGate who={name} /></ConsoleLayout>
   }
   if (query.isPending) return <FullPageMessage><Spinner label="Loading agency" /></FullPageMessage>
   if (query.isError) {
@@ -90,7 +99,7 @@ export default function AdminLayout() {
 
   return (
     <AdminContext.Provider value={ctx}>
-      <ConsoleLayout brand={<ConsoleBrand name={ctx.agency.name} logo={ctx.settings.branding.logo_url} to="/admin" />} groups={groups}
+      <ConsoleLayout brand={<ConsoleBrand name={ctx.agency.name} logo={ctx.settings.branding.logo_url} to="/admin" />} groups={groups} accountTo="/admin/account"
         topbar={<>{switcher}{ctx.agency.status !== 'active' && <Badge tone={ctx.agency.status === 'suspended' ? 'red' : 'yellow'}>{ctx.agency.status === 'pending_verification' ? 'Awaiting platform verification' : ctx.agency.status}</Badge>}</>}>
         {ctx.agency.status === 'pending_verification' && (
           <div className="mb-6"><Alert tone="info" title="Your agency is awaiting verification">You can configure everything now. Your public website goes live once the platform team verifies your agency.</Alert></div>

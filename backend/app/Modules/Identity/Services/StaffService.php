@@ -123,6 +123,29 @@ class StaffService
         return $role;
     }
 
+    /**
+     * Turns off two-step sign-in for a member who lost their phone and recovery codes.
+     * A staff account can belong to several agencies, so one agency may only reset it when
+     * the person works for no other agency; otherwise a platform administrator does it.
+     */
+    public function resetTwoFactor(Agency $agency, User $actor, AgencyMembership $membership): void
+    {
+        $this->assertBelongs($agency, $membership);
+        if ($membership->user_id === $actor->getKey()) {
+            throw ApiException::forbidden('Use My account to change your own two-step sign-in.', 'self_modification');
+        }
+        $this->assertCanManage($agency, $actor, $membership->role);
+        $user = $membership->user;
+        if (! $user->hasTwoFactorEnabled()) {
+            throw new ApiException('Two-step sign-in is already off for this person.', 'two_factor_not_enabled', 409);
+        }
+        $elsewhere = AgencyMembership::query()->where('user_id', $user->getKey())->where('agency_id', '!=', $agency->getKey())->exists();
+        if ($elsewhere) {
+            throw ApiException::forbidden('This person also works for another agency. Ask platform support to reset their two-step sign-in.', 'shared_account');
+        }
+        app(TwoFactorService::class)->disable($user, $actor, 'reset by agency staff manager');
+    }
+
     private function assertCanManage(Agency $agency, User $actor, Role $role): void
     {
         $missing = array_diff($role->loadMissing('permissions')->permissionKeys(), $this->access->agencyPermissions($actor, $agency));

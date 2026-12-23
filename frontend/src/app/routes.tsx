@@ -39,6 +39,7 @@ const ResetPasswordPage = lazy(() => import('../features/auth/ResetPasswordPage'
 const AccountLayout = lazy(() => import('../features/account/AccountLayout'))
 const AccountProfilePage = lazy(() => import('../features/account/ProfilePage'))
 const AccountSecurityPage = lazy(() => import('../features/account/SecurityPage'))
+const MyAccountPage = lazy(() => import('../features/auth/MyAccountPage'))
 
 const PlatformHomePage = lazy(() => import('../features/platform/PlatformHomePage'))
 const SignupPage = lazy(() => import('../features/platform/SignupPage'))
@@ -144,6 +145,7 @@ const adminRoutes: RouteObject = {
     { path: 'roles', element: page(<RolesPage />) },
     { path: 'settings', element: page(<AgencySettingsPage />) },
     { path: 'audit-log', element: page(<AuditLogPage />) },
+    { path: 'account', element: page(<MyAccountPage />) },
   ],
 }
 
@@ -176,6 +178,7 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
           { path: 'payment-gateways', element: page(<PlatformPaymentGatewaysPage />) },
           { path: 'audit-log', element: page(<PlatformAuditPage />) },
           { path: 'system', element: page(<PlatformSystemStatusPage />) },
+          { path: 'account', element: page(<MyAccountPage />) },
         ],
       },
       adminRoutes,

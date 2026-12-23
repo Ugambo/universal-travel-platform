@@ -24,6 +24,7 @@ use App\Modules\Hotels\Http\Controllers\PublicHotelController;
 use App\Modules\Identity\Http\Controllers\AuthController;
 use App\Modules\Identity\Http\Controllers\RoleController;
 use App\Modules\Identity\Http\Controllers\StaffController;
+use App\Modules\Identity\Http\Controllers\TwoFactorController;
 use App\Modules\Insurance\Http\Controllers\InsurancePlanController;
 use App\Modules\Insurance\Http\Controllers\PublicInsuranceController;
 use App\Modules\Integrations\Http\Controllers\IntegrationController;
@@ -110,6 +111,7 @@ Route::prefix('v1')->group(function () {
 
     // --- Authentication -------------------------------------------------------
     Route::prefix('auth')->group(function () {
+        Route::post('two-factor-challenge', [TwoFactorController::class, 'challenge'])->middleware('throttle:two-factor');
         Route::middleware('throttle:auth')->group(function () {
             Route::post('login', [AuthController::class, 'login']);
             Route::post('forgot-password', [AuthController::class, 'forgotPassword']);
@@ -122,6 +124,13 @@ Route::prefix('v1')->group(function () {
             Route::get('me', [AuthController::class, 'me']);
             Route::put('profile', [AuthController::class, 'updateProfile']);
             Route::put('password', [AuthController::class, 'changePassword']);
+            Route::get('two-factor', [TwoFactorController::class, 'show']);
+            Route::middleware('throttle:two-factor-settings')->group(function () {
+                Route::post('two-factor', [TwoFactorController::class, 'enable']);
+                Route::post('two-factor/confirm', [TwoFactorController::class, 'confirm']);
+                Route::post('two-factor/recovery-codes', [TwoFactorController::class, 'recoveryCodes']);
+                Route::delete('two-factor', [TwoFactorController::class, 'disable']);
+            });
             Route::post('verify-email/resend', [AuthController::class, 'resendVerification'])->middleware(['tenant.public', 'tenant.customer', 'throttle:auth']);
         });
     });
@@ -168,6 +177,7 @@ Route::prefix('v1')->group(function () {
         Route::get('dashboard', DashboardController::class)->middleware('agency.can:dashboard.view');
 
         Route::put('profile', [AgencyAdminController::class, 'updateProfile'])->middleware('agency.can:settings.manage');
+        Route::put('security', [AgencyAdminController::class, 'updateSecurity'])->middleware('agency.can:settings.manage');
         Route::get('settings', [AgencyAdminController::class, 'settings'])->middleware('agency.can:settings.manage,appearance.manage,content.manage,payment_gateways.manage');
         Route::put('settings', [AgencyAdminController::class, 'updateSettings'])->middleware('agency.can:settings.manage,appearance.manage,content.manage,payment_gateways.manage');
         Route::post('branding', [AgencyAdminController::class, 'uploadBranding'])->middleware(['agency.can:appearance.manage', 'throttle:uploads']);
@@ -196,6 +206,7 @@ Route::prefix('v1')->group(function () {
         Route::post('staff', [StaffController::class, 'store'])->middleware('agency.can:staff.manage');
         Route::put('staff/{membership}', [StaffController::class, 'update'])->middleware('agency.can:staff.manage');
         Route::delete('staff/{membership}', [StaffController::class, 'destroy'])->middleware('agency.can:staff.manage');
+        Route::delete('staff/{membership}/two-factor', [StaffController::class, 'resetTwoFactor'])->whereNumber('membership')->middleware('agency.can:staff.manage');
 
         Route::get('roles', [RoleController::class, 'index'])->middleware('agency.can:staff.view,staff.manage,roles.manage');
         Route::post('roles', [RoleController::class, 'store'])->middleware('agency.can:roles.manage');
@@ -376,6 +387,7 @@ Route::prefix('v1')->group(function () {
             Route::post('users', [PlatformUserController::class, 'store'])->middleware('throttle:20,1');
             Route::put('users/{user}', [PlatformUserController::class, 'update'])->whereNumber('user');
             Route::post('users/{user}/invitation', [PlatformUserController::class, 'resend'])->whereNumber('user')->middleware('throttle:10,1');
+            Route::delete('users/{user}/two-factor', [PlatformUserController::class, 'resetTwoFactor'])->whereNumber('user');
         });
 
         Route::middleware('platform.can:platform.notifications.manage')->group(function () {

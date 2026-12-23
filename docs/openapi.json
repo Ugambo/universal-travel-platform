@@ -10819,6 +10819,259 @@
           }
         ]
       }
+    },
+    "/auth/two-factor-challenge": {
+      "post": {
+        "summary": "Second sign-in step: a code from the authenticator app or a recovery code",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed in: the session payload"
+          },
+          "409": {
+            "description": "two_factor_expired: no pending sign-in, it expired or too many wrong codes"
+          },
+          "422": {
+            "description": "Wrong code"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "example": "123456"
+                  },
+                  "recovery_code": {
+                    "type": "string",
+                    "example": "abcde-12345"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/auth/two-factor": {
+      "get": {
+        "summary": "Own two-step sign-in status (staff and administrators)",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "summary": "Start two-step setup: returns secret, otpauth_url and qr_svg (not active until confirmed)",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "current_password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "current_password"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Turn two-step sign-in off",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "current_password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "current_password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/two-factor/confirm": {
+      "post": {
+        "summary": "Confirm setup with a code; returns the recovery codes once",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "On"
+          },
+          "422": {
+            "description": "invalid_two_factor_code"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/two-factor/recovery-codes": {
+      "post": {
+        "summary": "Replace the recovery codes; returns the new ones once",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "current_password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "current_password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/security": {
+      "put": {
+        "summary": "Require two-step sign-in for all staff (the caller must use it)",
+        "tags": [
+          "Agency admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "require_two_factor": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "require_two_factor"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agency/staff/{membership}/two-factor": {
+      "delete": {
+        "summary": "Reset a staff member's two-step sign-in (only for staff of no other agency)",
+        "tags": [
+          "Team"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "membership",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
+    },
+    "/admin/users/{user}/two-factor": {
+      "delete": {
+        "summary": "Reset another administrator's two-step sign-in",
+        "tags": [
+          "Platform administrators"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "parameters": [
+          {
+            "name": "user",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {

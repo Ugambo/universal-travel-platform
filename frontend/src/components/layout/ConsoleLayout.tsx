@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { LogOut, Menu, X, type LucideIcon } from 'lucide-react'
+import { LogOut, Menu, UserCog, X, type LucideIcon } from 'lucide-react'
 import { cx } from '../ui'
 import { RouteAnnouncer } from './RouteAnnouncer'
 import { useAuthActions, useSession } from '../../features/auth/session'
@@ -9,7 +9,7 @@ export interface NavItem { to: string; label: string; icon: LucideIcon; end?: bo
 export interface NavGroup { label?: string; items: NavItem[] }
 
 /** Professional SaaS shell: sidebar, top bar, user menu. Used by agency and platform consoles. */
-export function ConsoleLayout({ brand, groups, topbar, children }: { brand: ReactNode; groups: NavGroup[]; topbar?: ReactNode; children?: ReactNode }) {
+export function ConsoleLayout({ brand, groups, topbar, children, accountTo }: { brand: ReactNode; groups: NavGroup[]; topbar?: ReactNode; children?: ReactNode; accountTo?: string }) {
   const [open, setOpen] = useState(false)
   const { data: session } = useSession()
   const { logout } = useAuthActions()
@@ -62,6 +62,11 @@ export function ConsoleLayout({ brand, groups, topbar, children }: { brand: Reac
                 <p className="text-xs text-slate-500">{session.user.email}</p>
               </div>
               <span className="flex size-9 items-center justify-center rounded-full bg-brand text-sm font-semibold text-on-brand" aria-hidden>{session.user.name.slice(0, 1).toUpperCase()}</span>
+              {accountTo && (
+                <Link to={accountTo} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="My account" title="My account">
+                  <UserCog className="size-5" />
+                </Link>
+              )}
               <button className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Sign out" title="Sign out"
                 onClick={async () => { await logout(); navigate('/login', { replace: true }) }}>
                 <LogOut className="size-5" />

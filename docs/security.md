@@ -6,7 +6,22 @@
 - **Authentication**: Sanctum SPA sessions (httpOnly, host-only, SameSite=Lax; set
   `SESSION_SECURE_COOKIE=true` in production), CSRF via `XSRF-TOKEN`, session regeneration on login,
   constant-time login (dummy hash for unknown users), identical errors for wrong e-mail or password.
-- **Rate limiting**: login/registration/reset 10/min per IP and 5/min per e-mail+IP; public forms
+- **Two-step sign-in** (staff and platform administrators): authenticator-app codes (TOTP,
+  RFC 6238: 6 digits, 30 seconds, one step of clock drift allowed). The secret is encrypted with
+  `APP_KEY` and only becomes active after the person enters a working code. After the password, the
+  session holds a *pending* sign-in for 10 minutes; it is not signed in until a code is accepted,
+  and 5 wrong codes cancel it. Each accepted code's time step is stored so the same code cannot be
+  used twice. Eight one-time recovery codes are shown once and stored as SHA-256 hashes. Turning it
+  on, off or creating new recovery codes asks for the password again; every change, failed code and
+  reset is in the audit log. An agency can require it for all its staff (**Agency settings → Sign-in
+  security**) and the platform for its administrators (**Settings**); people without it then only
+  see the setup screen, and the API answers `403 two_factor_setup_required`. The person switching a
+  requirement on must use it themselves. Resetting it for someone who lost their phone: an agency
+  manager can reset staff who work only for that agency; platform administrators can reset other
+  administrators; as a last resort `php artisan users:reset-two-factor <email>` on the server.
+  Customers do not use two-step sign-in.
+- **Rate limiting**: login/registration/reset 10/min per IP and 5/min per e-mail+IP; two-step codes
+  10/min per IP (and 5 per pending sign-in); two-step settings 10/min per user; public forms
   10/min; uploads; global API 180/min.
 - **Passwords**: bcrypt; minimum 10 characters with letters and numbers (12 with mixed case, number
   and symbol for platform administrators). No default administrator passwords: the installer prompts

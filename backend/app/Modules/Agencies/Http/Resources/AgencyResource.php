@@ -37,6 +37,7 @@ class AgencyResource extends JsonResource
             'verified_at' => $this->verified_at?->toIso8601String(),
             'suspended_at' => $this->suspended_at?->toIso8601String(),
             'suspension_reason' => $this->suspension_reason,
+            'require_two_factor' => (bool) $this->require_two_factor,
             'primary_domain' => $this->whenLoaded('primaryDomain', fn () => $this->primaryDomain?->domain),
             'created_at' => $this->created_at?->toIso8601String(),
         ];

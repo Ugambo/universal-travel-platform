@@ -80,6 +80,9 @@ export default function SettingsPage() {
               <Field label="Default currency" error={err('general.default_currency')}>{(p) => <Select {...p} value={d.general.default_currency} onChange={(e) => setGeneral({ default_currency: e.target.value })}>{q.data.meta.currencies.map((c) => <option key={c}>{c}</option>)}</Select>}</Field>
             </div>
             <Checkbox label="Agencies can register themselves" description="New agencies wait for platform verification before their website goes live." checked={d.general.allow_agency_self_registration} onChange={(e) => setGeneral({ allow_agency_self_registration: e.target.checked })} />
+            <Checkbox label="Require two-step sign-in for platform administrators" description="Administrators without it are asked to set it up before they can use the console. Turn it on for your own account first (My account)."
+              checked={!!d.general.require_admin_two_factor} onChange={(e) => setGeneral({ require_admin_two_factor: e.target.checked })} />
+            {err('general.require_admin_two_factor') && <Alert>{err('general.require_admin_two_factor')}</Alert>}
           </div>
         </Card>
         <Card title="Branding">

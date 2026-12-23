@@ -49,6 +49,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by('auth-email:'.strtolower((string) $request->input('email')).'|'.$request->ip()),
         ]);
 
+        // Second sign-in step: no e-mail in the request; each pending sign-in also allows only 5 wrong codes.
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(10)->by('two-factor-ip:'.$request->ip()));
+
+        // Two-step settings (each asks for the password or a code): per signed-in user, so colleagues behind one office IP do not share it.
+        RateLimiter::for('two-factor-settings', fn (Request $request) => Limit::perMinute(10)->by('two-factor-settings:'.($request->user()?->getKey() ?: $request->ip())));
+
         RateLimiter::for('uploads', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->getKey() ?: $request->ip()));
         RateLimiter::for('public-forms', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         // Starting or checking payments calls the gateway's API.

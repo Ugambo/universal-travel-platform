@@ -5,6 +5,7 @@ namespace App\Modules\Platform\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Modules\Identity\Models\Role;
+use App\Modules\Identity\Services\TwoFactorService;
 use App\Modules\Platform\Services\PlatformUserService;
 use App\Support\Http\ApiException;
 use Illuminate\Http\JsonResponse;
@@ -55,6 +56,20 @@ class PlatformUserController extends Controller
         return response()->json(['message' => 'Invitation sent again.']);
     }
 
+    public function resetTwoFactor(Request $request, int $user, TwoFactorService $twoFactor): JsonResponse
+    {
+        $target = $this->find($user);
+        if ($target->is($request->user())) {
+            throw ApiException::forbidden('Use My account to change your own two-step sign-in.', 'self_modification');
+        }
+        if (! $target->hasTwoFactorEnabled()) {
+            throw new ApiException('Two-step sign-in is already off for this administrator.', 'two_factor_not_enabled', 409);
+        }
+        $twoFactor->disable($target, $request->user(), 'reset by platform administrator');
+
+        return response()->json(['message' => 'Two-step sign-in was turned off.', 'data' => $this->present($target, $request->user())]);
+    }
+
     private function find(int $id): User
     {
         return User::query()->where('type', User::TYPE_PLATFORM)->with('platformRole')->find($id) ?? throw ApiException::notFound('Administrator not found.');
@@ -71,6 +86,7 @@ class PlatformUserController extends Controller
             'invitation_pending' => $u->email_verified_at === null,
             'last_login_at' => $u->last_login_at?->toIso8601String(),
             'created_at' => $u->created_at?->toIso8601String(),
+            'two_factor_enabled' => $u->hasTwoFactorEnabled(),
             'is_you' => $u->is($actor),
         ];
     }

@@ -25,12 +25,25 @@ export interface LoginInput {
   remember?: boolean
 }
 
+/** The password was right and the account uses two-step sign-in: a code is needed next. */
+export interface TwoFactorRequired { two_factor_required: true }
+
+export function needsTwoFactor(result: Session | TwoFactorRequired): result is TwoFactorRequired {
+  return 'two_factor_required' in result && result.two_factor_required === true
+}
+
 export function useAuthActions() {
   const qc = useQueryClient()
   return {
-    async login(input: LoginInput) {
+    async login(input: LoginInput): Promise<Session | TwoFactorRequired> {
       await ensureCsrf(true)
-      const session = await send<Session>('post', '/auth/login', input)
+      const result = await send<Session | TwoFactorRequired>('post', '/auth/login', input)
+      if (!needsTwoFactor(result)) qc.setQueryData(sessionKey, result)
+      return result
+    },
+    /** Second sign-in step: a code from the authenticator app, or one recovery code. */
+    async completeTwoFactor(input: { code: string } | { recovery_code: string }) {
+      const session = await send<Session>('post', '/auth/two-factor-challenge', input)
       qc.setQueryData(sessionKey, session)
       return session
     },

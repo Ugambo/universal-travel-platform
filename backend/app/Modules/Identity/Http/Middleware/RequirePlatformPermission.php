@@ -3,6 +3,7 @@
 namespace App\Modules\Identity\Http\Middleware;
 
 use App\Modules\Identity\Services\AccessControl;
+use App\Modules\Platform\Support\PlatformSettings;
 use App\Support\Http\ApiException;
 use Closure;
 use Illuminate\Http\Request;
@@ -19,6 +20,9 @@ class RequirePlatformPermission
 
         if (! $user?->isPlatformUser() || ! $user->isActive()) {
             throw ApiException::forbidden('Platform administrator access is required.', 'platform_required');
+        }
+        if (PlatformSettings::requiresAdminTwoFactor() && ! $user->hasTwoFactorEnabled()) {
+            throw ApiException::forbidden('Two-step sign-in is required for platform administrators. Turn it on in My account to continue.', 'two_factor_setup_required');
         }
 
         foreach ($permissions as $permission) {

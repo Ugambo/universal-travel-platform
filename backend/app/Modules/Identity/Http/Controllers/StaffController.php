@@ -57,6 +57,13 @@ class StaffController extends Controller
         return response()->json(['message' => 'Staff member removed.']);
     }
 
+    public function resetTwoFactor(Request $request, int $membership): JsonResponse
+    {
+        $this->staff->resetTwoFactor($this->context->require(), $request->user(), $this->find($membership));
+
+        return response()->json(['message' => 'Two-step sign-in was turned off. They can set it up again after signing in.']);
+    }
+
     private function find(int $id): AgencyMembership
     {
         return AgencyMembership::query()->where('agency_id', $this->context->require()->getKey())->with(['user', 'role.permissions'])->find($id)
@@ -67,7 +74,7 @@ class StaffController extends Controller
     {
         return [
             'id' => $m->id,
-            'user' => ['id' => $m->user->id, 'name' => $m->user->name, 'email' => $m->user->email, 'last_login_at' => $m->user->last_login_at?->toIso8601String()],
+            'user' => ['id' => $m->user->id, 'name' => $m->user->name, 'email' => $m->user->email, 'last_login_at' => $m->user->last_login_at?->toIso8601String(), 'two_factor_enabled' => $m->user->hasTwoFactorEnabled()],
             'role' => ['id' => $m->role->id, 'key' => $m->role->key, 'name' => $m->role->name],
             'status' => $m->status,
             'job_title' => $m->job_title,

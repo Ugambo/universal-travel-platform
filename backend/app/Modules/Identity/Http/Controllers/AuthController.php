@@ -47,6 +47,23 @@ class AuthController extends Controller
             throw ApiException::forbidden('This account is suspended.', 'account_suspended');
         }
 
+        if ($user->hasTwoFactorEnabled() && ! $user->isCustomer()) {
+            // Password is right; the session is not signed in until a code from the app is given.
+            if (! $request->hasSession()) {
+                throw new ApiException('Two-step sign-in needs a browser session.', 'session_required', 400);
+            }
+            $request->session()->regenerate();
+            $request->session()->put(TwoFactorController::PENDING, [
+                'user_id' => $user->getKey(),
+                'remember' => (bool) ($data['remember'] ?? false),
+                'portal' => $data['portal'],
+                'expires_at' => now()->addMinutes(TwoFactorController::PENDING_MINUTES)->getTimestamp(),
+                'attempts' => 0,
+            ]);
+
+            return response()->json(['data' => ['two_factor_required' => true]]);
+        }
+
         Auth::guard('web')->login($user, (bool) ($data['remember'] ?? false));
         if ($request->hasSession()) {
             $request->session()->regenerate();
@@ -90,6 +107,9 @@ class AuthController extends Controller
     public function logout(Request $request): JsonResponse
     {
         Auth::guard('web')->logout();
+        if ($request->hasSession()) {
+            $request->session()->forget(TwoFactorController::PENDING);
+        }
         if ($request->hasSession()) {
             $request->session()->invalidate();
             $request->session()->regenerateToken();

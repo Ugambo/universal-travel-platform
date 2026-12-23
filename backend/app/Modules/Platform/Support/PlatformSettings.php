@@ -24,6 +24,7 @@ final class PlatformSettings
                 'default_timezone' => PlatformSetting::get('default_timezone', config('app.timezone')),
                 'default_currency' => PlatformSetting::get('default_currency', 'USD'),
                 'allow_agency_self_registration' => (bool) PlatformSetting::get('allow_agency_self_registration', true),
+                'require_admin_two_factor' => self::requiresAdminTwoFactor(),
             ],
             'branding' => self::branding(),
             'payment_gateways' => self::gateways($gatewayKeys),
@@ -41,6 +42,12 @@ final class PlatformSettings
         $tz = (string) PlatformSetting::get('default_timezone', config('app.timezone'));
 
         return in_array($tz, \DateTimeZone::listIdentifiers(), true) ? $tz : 'UTC';
+    }
+
+    /** Platform administrators must use two-step sign-in. */
+    public static function requiresAdminTwoFactor(): bool
+    {
+        return (bool) PlatformSetting::get('require_admin_two_factor', false);
     }
 
     public static function supportEmail(): ?string
@@ -71,7 +78,8 @@ final class PlatformSettings
     public static function update(array $data): void
     {
         $map = ['name' => 'app_name', 'support_email' => 'support_email', 'support_phone' => 'support_phone', 'default_timezone' => 'default_timezone',
-            'default_currency' => 'default_currency', 'allow_agency_self_registration' => 'allow_agency_self_registration'];
+            'default_currency' => 'default_currency', 'allow_agency_self_registration' => 'allow_agency_self_registration',
+            'require_admin_two_factor' => 'require_admin_two_factor'];
         foreach ($data['general'] ?? [] as $field => $value) {
             if (isset($map[$field])) {
                 PlatformSetting::put($map[$field], $value);

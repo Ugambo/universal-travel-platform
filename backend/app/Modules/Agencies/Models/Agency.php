@@ -38,6 +38,7 @@ class Agency extends Model
         return [
             'verified_at' => 'datetime',
             'suspended_at' => 'datetime',
+            'require_two_factor' => 'boolean',
         ];
     }
 

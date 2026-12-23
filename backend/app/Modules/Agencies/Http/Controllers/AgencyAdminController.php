@@ -17,6 +17,7 @@ use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 /** The current agency's own configuration (profile, settings, branding, services). */
 class AgencyAdminController extends Controller
@@ -53,6 +54,19 @@ class AgencyAdminController extends Controller
         $this->audit->logChanges('agency.profile.updated', $agency);
 
         return new AgencyResource($agency->load('primaryDomain'));
+    }
+
+    public function updateSecurity(Request $request): JsonResponse
+    {
+        $data = $request->validate(['require_two_factor' => ['required', 'boolean']]);
+        $agency = $this->context->require();
+        if ($data['require_two_factor'] && ! $request->user()->hasTwoFactorEnabled()) {
+            throw ValidationException::withMessages(['require_two_factor' => 'Turn on two-step sign-in for your own account first (My account).']);
+        }
+        $agency->forceFill(['require_two_factor' => $data['require_two_factor']])->save();
+        $this->audit->logChanges('agency.security.updated', $agency);
+
+        return response()->json(['message' => 'Saved.', 'data' => ['require_two_factor' => $agency->require_two_factor]]);
     }
 
     public function settings(): JsonResponse

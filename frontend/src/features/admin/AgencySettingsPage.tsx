@@ -7,8 +7,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Alert, Badge, Button, Card, Checkbox, Field, Input, PageHeader, Textarea, statusTone, useToast } from '../../components/ui'
 import { send } from '../../lib/api'
 import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
-import { ChangePasswordForm } from '../account/SecurityPage'
-import { useAdmin } from './context'
+import { toApiError } from '../../lib/api'
+import { useSession } from '../auth/session'
+import { agencyContextKey, useAdmin } from './context'
 import { useSettingsActions } from './settingsApi'
 
 const timezones = Intl.supportedValuesOf?.('timeZone') ?? ['UTC']
@@ -29,6 +30,51 @@ const profileSchema = z.object({
   postal_code: z.string().max(30).optional(),
 })
 type ProfileValues = z.infer<typeof profileSchema>
+
+/** Agency-wide rule: every staff member must use two-step sign-in. */
+function SecurityCard() {
+  const { agency, can } = useAdmin()
+  const { data: session } = useSession()
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // Shows the new value at once while it saves; falls back to the saved value on error.
+  const [pending, setPending] = useState<boolean | null>(null)
+  const required = pending ?? !!agency.require_two_factor
+  const toggle = async (value: boolean) => {
+    setBusy(true)
+    setPending(value)
+    setError(null)
+    try {
+      await send('put', '/agency/security', { require_two_factor: value })
+      await qc.invalidateQueries({ queryKey: agencyContextKey() })
+      await qc.invalidateQueries({ queryKey: ['session'] })
+      toast.success(value ? 'Two-step sign-in is now required for all staff' : 'Two-step sign-in is now optional')
+    } catch (e) {
+      const err = toApiError(e)
+      setError(err.fieldErrors.require_two_factor?.[0] ?? err.message)
+    } finally {
+      setPending(null)
+      setBusy(false)
+    }
+  }
+  return (
+    <Card title="Sign-in security">
+      <div className="space-y-3 text-sm text-slate-600">
+        <p>Your own password and two-step sign-in are in <Link to="/admin/account" className="font-medium text-brand hover:underline">My account</Link>.</p>
+        {can('settings.manage') && (
+          <>
+            <Checkbox label="Require two-step sign-in for all staff" checked={required} disabled={busy} onChange={(e) => void toggle(e.target.checked)}
+              description="Staff without it are asked to set it up (with an authenticator app) before they can use this console." />
+            {!required && !session?.two_factor?.enabled && <p className="text-xs text-slate-500">Turn it on for your own account first.</p>}
+            {error && <Alert>{error}</Alert>}
+          </>
+        )}
+      </div>
+    </Card>
+  )
+}
 
 function ComplianceCard() {
   const { settings, can } = useAdmin()
@@ -113,10 +159,10 @@ export default function AgencySettingsPage() {
               ? <Link to="/admin/subscription" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Manage subscription</Link>
               : <p className="mt-3 text-xs text-slate-500">The agency owner manages the subscription.</p>}
           </Card>
+          <SecurityCard />
           {settings.compliance && <ComplianceCard />}
         </div>
       </div>
-      <div className="mt-6"><ChangePasswordForm /></div>
     </>
   )
 }

@@ -20,6 +20,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /** Platform-wide settings and branding, payment gateways offered to agencies, and agency domains. */
 class PlatformSettingsController extends Controller
@@ -48,6 +49,7 @@ class PlatformSettingsController extends Controller
             'general.default_timezone' => ['sometimes', 'required', 'timezone:all'],
             'general.default_currency' => ['sometimes', 'required', Rule::in(PlatformSettings::CURRENCIES)],
             'general.allow_agency_self_registration' => ['sometimes', 'boolean'],
+            'general.require_admin_two_factor' => ['sometimes', 'boolean'],
             'branding' => ['sometimes', 'array'],
             'branding.logo_url' => $image,
             'branding.favicon_url' => $image,
@@ -56,6 +58,10 @@ class PlatformSettingsController extends Controller
             'payment_gateways' => ['sometimes', 'array:'.implode(',', $keys)],
             'payment_gateways.*' => ['boolean'],
         ], ['branding.*_url.regex' => 'Use an https:// link or upload an image.']);
+
+        if (($data['general']['require_admin_two_factor'] ?? false) && ! $request->user()->hasTwoFactorEnabled()) {
+            throw ValidationException::withMessages(['general.require_admin_two_factor' => 'Turn on two-step sign-in for your own account first (My account).']);
+        }
 
         $before = PlatformSettings::all($keys);
         PlatformSettings::update($data);

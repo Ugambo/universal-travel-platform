@@ -25,6 +25,7 @@ export default function StaffPage() {
   const toast = useToast()
   const [inviting, setInviting] = useState(false)
   const [removing, setRemoving] = useState<StaffMember | null>(null)
+  const [resetting, setResetting] = useState<StaffMember | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const staff = useQuery({ queryKey: ['staff'], queryFn: () => get<StaffMember[]>('/agency/staff') })
   const roles = useRoles()
@@ -40,6 +41,12 @@ export default function StaffPage() {
     mutationFn: (m: StaffMember) => send('delete', `/agency/staff/${m.id}`),
     onSuccess: () => { toast.success('Staff member removed'); setRemoving(null); qc.invalidateQueries({ queryKey: ['staff'] }) },
     onError: (e) => toast.error(toApiError(e).message),
+  })
+
+  const resetTwoFactor = useMutation({
+    mutationFn: (m: StaffMember) => send('delete', `/agency/staff/${m.id}/two-factor`),
+    onSuccess: () => { toast.success('Two-step sign-in was reset'); setResetting(null); qc.invalidateQueries({ queryKey: ['staff'] }) },
+    onError: (e) => { toast.error(toApiError(e).message); setResetting(null) },
   })
 
   const onInvite = handleSubmit(async (v) => {
@@ -65,10 +72,12 @@ export default function StaffPage() {
     ) : m.role.name },
     { key: 'job_title', header: 'Job title', render: (m) => m.job_title ?? '—' },
     { key: 'status', header: 'Status', render: (m) => <Badge tone={statusTone(m.status)}>{m.status}</Badge> },
+    { key: 'two_factor', header: 'Two-step', render: (m) => m.user.two_factor_enabled ? <Badge tone="green">On</Badge> : <Badge tone="gray">Off</Badge> },
     { key: 'last', header: 'Last sign-in', render: (m) => m.user.last_login_at ? new Date(m.user.last_login_at).toLocaleString() : 'Never' },
     ...(canManage ? [{ key: 'actions', header: '', className: 'text-right', render: (m: StaffMember) => isSelf(m) ? null : (
       <div className="flex justify-end gap-1">
         <Button size="sm" variant="ghost" onClick={() => update.mutate({ id: m.id, data: { status: m.status === 'disabled' ? 'active' : 'disabled' } })}>{m.status === 'disabled' ? 'Enable' : 'Disable'}</Button>
+        {m.user.two_factor_enabled && <Button size="sm" variant="ghost" onClick={() => setResetting(m)}>Reset two-step</Button>}
         <Button size="sm" variant="ghost" className="text-red-600" onClick={() => setRemoving(m)}>Remove</Button>
       </div>
     ) }] : []),
@@ -92,6 +101,9 @@ export default function StaffPage() {
           <div className="flex justify-end gap-2"><Button variant="secondary" onClick={() => setInviting(false)}>Cancel</Button><Button type="submit" loading={isSubmitting}>Send invitation</Button></div>
         </form>
       </Modal>
+      <ConfirmDialog open={!!resetting} title="Reset two-step sign-in" confirmLabel="Reset" loading={resetTwoFactor.isPending}
+        message={<>Turn off two-step sign-in for <strong>{resetting?.user.name}</strong>? Do this only when they lost their phone and their recovery codes, and you have confirmed it is really them (in person or by phone). They can sign in with their password and should set it up again straight away.</>}
+        onConfirm={() => resetting && resetTwoFactor.mutate(resetting)} onCancel={() => setResetting(null)} />
       <ConfirmDialog open={!!removing} title="Remove staff member" confirmLabel="Remove" loading={remove.isPending} message={<>Remove <strong>{removing?.user.name}</strong> from this agency? They will lose access immediately.</>}
         onCancel={() => setRemoving(null)} onConfirm={() => removing && remove.mutate(removing)} />
     </>

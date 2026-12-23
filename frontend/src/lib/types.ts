@@ -89,7 +89,7 @@ export interface User {
 }
 
 export interface Membership {
-  agency: { uuid: string; name: string; slug: string; status: string }
+  agency: { uuid: string; name: string; slug: string; status: string; require_two_factor?: boolean }
   role: { key: string; name: string }
   permissions: string[]
 }
@@ -99,6 +99,15 @@ export interface Session {
   platform_permissions: string[]
   memberships: Membership[]
   customer_agency: { uuid: string; name: string; slug: string } | null
+  /** Staff and administrators only (null for customers). */
+  two_factor?: { enabled: boolean; required_by_platform: boolean } | null
+}
+
+export interface TwoFactorStatus {
+  enabled: boolean
+  pending_setup: boolean
+  recovery_codes_left: number
+  confirmed_at: string | null
 }
 
 export interface Agency {
@@ -123,6 +132,7 @@ export interface Agency {
   verified_at: string | null
   suspended_at: string | null
   suspension_reason: string | null
+  require_two_factor?: boolean
   primary_domain?: string | null
   created_at: string
 }
@@ -194,7 +204,7 @@ export interface Domain {
 
 export interface StaffMember {
   id: number
-  user: { id: number; name: string; email: string; last_login_at: string | null }
+  user: { id: number; name: string; email: string; last_login_at: string | null; two_factor_enabled?: boolean }
   role: { id: number; key: string; name: string }
   status: 'active' | 'invited' | 'disabled'
   job_title: string | null
@@ -905,7 +915,7 @@ export interface PlatformSite {
 }
 
 export interface PlatformSettingsState {
-  general: { name: string; support_email: string | null; support_phone: string | null; default_timezone: string; default_currency: string; allow_agency_self_registration: boolean }
+  general: { name: string; support_email: string | null; support_phone: string | null; default_timezone: string; default_currency: string; allow_agency_self_registration: boolean; require_admin_two_factor?: boolean }
   branding: PlatformBranding
   payment_gateways: Record<string, boolean>
   meta: { currencies: string[]; gateways: Array<{ key: string; label: string }>; base_domain: string; central_domains: string[] }
@@ -943,6 +953,7 @@ export interface PlatformUser {
   invitation_pending: boolean
   last_login_at: string | null
   created_at: string
+  two_factor_enabled?: boolean
   is_you: boolean
 }
 

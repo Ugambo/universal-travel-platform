@@ -20,6 +20,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Contact enquiries | ✅ | Website form → admin inbox |
 | Customer portal | ✅ | Profile, password, e-mail confirmation, bookings (travellers, accept/decline quotations), online payment, payment history, receipts, invoice and quotation PDFs, refund requests |
 | Audit log | ✅ | Agency and platform views |
+| Two-step sign-in | ✅ | Staff and platform administrators: authenticator app (TOTP) with replay protection, 8 one-time recovery codes, password re-check for changes, requirement per agency and for platform administrators (setup screen until met), resets by managers, administrators or a server command, all audited. Customers do not use it. |
 | Docker / deployment | ✅ | Compose stack verified locally |
 | OpenAPI | 🟡 | Every endpoint, auth, permission and error documented; request/response bodies are generic objects |
 
@@ -118,7 +119,6 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 - Per-agency data export and restore (backups cover the whole platform)
 - Media on S3 (`MEDIA_DISK=s3`): the adapter is installed but serving uploads from S3 has not been exercised
 - Multi-language content and currency conversion
-- Two-factor authentication
 
 ## Needs external credentials or decisions
 

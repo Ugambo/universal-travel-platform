@@ -16,6 +16,26 @@ GET  /api/v1/auth/me
 
 Requests must come from the same host (Origin/Referer matching Host) to be treated as first-party.
 
+**Two-step sign-in.** When a staff or administrator account has it on, `POST /auth/login` answers
+`200 {"data": {"two_factor_required": true}}` and the session is *not* signed in yet. Send the code
+next, in the same session (10 minutes, 5 tries):
+
+```http
+POST /api/v1/auth/two-factor-challenge   { "code": "123456" }  or  { "recovery_code": "abcde-12345" }
+     → 200 { "data": <session> }   422 wrong code   409 two_factor_expired (sign in again)
+```
+
+Own settings (signed in, staff and administrators only): `GET /auth/two-factor` (status),
+`POST /auth/two-factor {current_password}` (start: returns `secret`, `otpauth_url`, `qr_svg`),
+`POST /auth/two-factor/confirm {code}` (turns it on, returns the 8 recovery codes once),
+`POST /auth/two-factor/recovery-codes {current_password}`, `DELETE /auth/two-factor {current_password}`.
+Requirements and resets: `PUT /agency/security {require_two_factor}` (`settings.manage`),
+`DELETE /agency/staff/{membership}/two-factor` (`staff.manage`, only for staff of no other agency),
+`DELETE /admin/users/{user}/two-factor` (`platform.users.manage`), and the platform setting
+`general.require_admin_two_factor`. While a requirement is not met, agency or platform routes answer
+`403 two_factor_setup_required`; `/auth/me` carries `two_factor.enabled`,
+`two_factor.required_by_platform` and `memberships[].agency.require_two_factor`.
+
 ## Tenancy
 
 The agency is determined by the Host. On the central host, staff choose the agency to administer

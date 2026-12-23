@@ -39,7 +39,7 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'phone', 'password'];
 
-    protected $hidden = ['password', 'remember_token', 'agency_scope'];
+    protected $hidden = ['password', 'remember_token', 'agency_scope', 'two_factor_secret', 'two_factor_recovery_codes'];
 
     protected function casts(): array
     {
@@ -47,6 +47,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_last_step' => 'integer',
         ];
     }
 
@@ -63,6 +67,12 @@ class User extends Authenticatable
     public function isCustomer(): bool
     {
         return $this->type === self::TYPE_CUSTOMER;
+    }
+
+    /** Two-step sign-in is on: an authenticator app was set up and confirmed with a code. */
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
     public function isActive(): bool

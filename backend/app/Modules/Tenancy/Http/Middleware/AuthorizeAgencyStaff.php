@@ -62,6 +62,10 @@ class AuthorizeAgencyStaff
             throw ApiException::forbidden('This agency account is suspended. Contact platform support.', 'agency_suspended');
         }
 
+        if ($agency->require_two_factor && ! $user->hasTwoFactorEnabled()) {
+            throw ApiException::forbidden('This agency requires two-step sign-in. Turn it on in My account to continue.', 'two_factor_setup_required');
+        }
+
         if (! $this->context->has()) {
             $this->context->set($agency, 'header');
         }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Badge, Button, DataTable, Field, Input, Modal, PageHeader, Select, useToast, type Column } from '../../components/ui'
+import { Alert, Badge, Button, ConfirmDialog, DataTable, Field, Input, Modal, PageHeader, Select, useToast, type Column } from '../../components/ui'
 import { api, send, toApiError } from '../../lib/api'
 import { formatDateTime } from '../../lib/format'
 import type { PlatformRoleInfo, PlatformUser } from '../../lib/types'
@@ -39,15 +39,24 @@ export default function UsersPage() {
     onError: fail,
   })
 
+  const [resetting, setResetting] = useState<PlatformUser | null>(null)
+  const resetTwoFactor = useMutation({
+    mutationFn: (u: PlatformUser) => send('delete', `/admin/users/${u.id}/two-factor`),
+    onSuccess: () => { toast.success('Two-step sign-in was reset'); setResetting(null); refresh() },
+    onError: (e) => { setResetting(null); fail(e) },
+  })
+
   const roles = q.data?.meta.roles ?? []
   const columns: Column<PlatformUser>[] = [
     { key: 'name', header: 'Administrator', render: (u) => <div><p className="font-medium text-slate-900">{u.name}{u.is_you && <span className="ml-2 text-xs font-normal text-slate-500">(you)</span>}</p><p className="text-xs text-slate-500">{u.email}</p></div> },
     { key: 'role', header: 'Role', render: (u) => u.role?.name ?? '—' },
     { key: 'status', header: 'Status', render: (u) => u.status === 'suspended' ? <Badge tone="red">Suspended</Badge> : u.invitation_pending ? <Badge tone="yellow">Invitation sent</Badge> : <Badge tone="green">Active</Badge> },
+    { key: 'two_factor', header: 'Two-step', render: (u) => u.two_factor_enabled ? <Badge tone="green">On</Badge> : <Badge tone="gray">Off</Badge> },
     { key: 'last_login_at', header: 'Last sign-in', render: (u) => <span className="text-sm">{u.last_login_at ? formatDateTime(u.last_login_at) : 'Never'}</span> },
     { key: 'actions', header: '', render: (u) => !u.is_you && (
       <div className="flex justify-end gap-2">
         {u.invitation_pending && u.status === 'active' && <Button size="sm" variant="ghost" loading={resend.isPending && resend.variables?.id === u.id} onClick={() => resend.mutate(u)}>Resend invitation</Button>}
+        {u.two_factor_enabled && <Button size="sm" variant="ghost" onClick={() => setResetting(u)}>Reset two-step</Button>}
         <Button size="sm" variant="secondary" onClick={() => { setEditing(u); setRole(u.role?.key ?? '') }}>Change role</Button>
         <Button size="sm" variant={u.status === 'active' ? 'ghost' : 'secondary'} loading={update.isPending && update.variables?.id === u.id && 'status' in update.variables.body}
           onClick={() => update.mutate({ id: u.id, body: { status: u.status === 'active' ? 'suspended' : 'active' } })}>{u.status === 'active' ? 'Suspend' : 'Reactivate'}</Button>
@@ -86,6 +95,9 @@ export default function UsersPage() {
         <Field label="Role">{(p) => <Select {...p} value={role} onChange={(e) => setRole(e.target.value)}>{roles.map((r) => <option key={r.key} value={r.key}>{r.name}</option>)}</Select>}</Field>
         <p className="mt-2 text-sm text-slate-600">{roles.find((r) => r.key === role)?.description}</p>
       </Modal>
+      <ConfirmDialog open={!!resetting} title="Reset two-step sign-in" confirmLabel="Reset" loading={resetTwoFactor.isPending}
+        message={<>Turn off two-step sign-in for <strong>{resetting?.name}</strong>? Only when they lost their phone and recovery codes and you have confirmed it is really them.</>}
+        onConfirm={() => resetting && resetTwoFactor.mutate(resetting)} onCancel={() => setResetting(null)} />
     </>
   )
 }
