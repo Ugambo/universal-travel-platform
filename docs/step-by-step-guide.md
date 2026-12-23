@@ -32,7 +32,7 @@ Install these, accepting the default options unless a line below says otherwise:
 | Git for Windows | git-scm.com | Includes **Git Bash**, the terminal used in this guide. |
 | VS Code | code.visualstudio.com | |
 | Laravel Herd | herd.laravel.com/windows | Gives you PHP and Composer. After installing, open Herd → **PHP** and make sure **8.3** is installed and selected. |
-| Node.js 22 LTS | nodejs.org | Choose the 22.x LTS installer. |
+| Node.js 24 LTS | nodejs.org | Choose the installer marked **LTS** (24.x, or 22.x). Not an odd-numbered "Current" version such as 25: some of the test tools refuse it. |
 | MySQL 8.4 | dev.mysql.com/downloads/installer | Choose **Server only**. Set a **root password** and write it down. Keep "Start the MySQL Server at System Startup" ticked. |
 
 Restart the computer after installing everything, so the new programs are found.
@@ -48,7 +48,7 @@ npm -v
 git --version
 ```
 
-You should see PHP **8.3.x**, Composer **2.x**, Node **v22.x**, npm 10 or later, and a git version.
+You should see PHP **8.3.x**, Composer **2.x**, Node **v24.x** (or v22.x), npm 10 or later, and a git version.
 
 - `composer: command not found`: install Composer from getcomposer.org (**Composer-Setup.exe**).
   When it asks for PHP, choose the `php.exe` that Herd installed. Close and reopen VS Code.
@@ -235,6 +235,9 @@ Then start everything again (step 6).
 | The page loads but sign-in fails | The API panel stopped. Look at its last lines, then run the task again. |
 | No e-mail link in `laravel.log` | The **queue worker** panel must be running: it writes the e-mails. |
 | `composer install` stops with `curl error 28 … Operation timed out` | The connection is slow. Run it again with fewer downloads at once (PowerShell: `$env:COMPOSER_MAX_PARALLEL_HTTP=2`, then `composer install`; Git Bash: `COMPOSER_MAX_PARALLEL_HTTP=2 composer install`). Finished downloads are kept, so it carries on where it stopped. Don't run `php artisan` until it ends with `Generating optimized autoload files`. |
+| `npm ci` stops with `EPERM: operation not permitted, unlink … oxlint…node` | VS Code's Oxc extension has that file open. Close VS Code completely, open a separate PowerShell window, go to the `frontend` folder and run `npm ci` there. Then reopen VS Code. |
+| `npm warn EBADENGINE Unsupported engine` with `current: { node: 'v25…` | Node 25 isn't an LTS version. Install Node 24 LTS from nodejs.org (it replaces 25), reopen VS Code, run `npm ci` again. |
+| `npm.ps1 cannot be loaded because running scripts is disabled` | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once in PowerShell, answer `Y`. |
 | `vendor/autoload.php: Failed to open stream` | `composer install` didn't finish. Run it again (see the row above). |
 | `include_path='C:\xampp\php\PEAR'` in an error, or `php -v` below 8.3 | Windows is using XAMPP's PHP, not Herd's. Laravel 13 needs PHP 8.3. Remove `C:\xampp\php` from the Windows **Path** setting (Start → "Edit the system environment variables" → Environment Variables), then reopen VS Code. |
 | Images uploaded in the console don't show | Run `php artisan storage:link` in `backend`. |
