@@ -371,6 +371,8 @@ export interface BookingTraveller {
 
 export interface BookingHistoryEntry { from_status?: string | null; to_status: BookingStatus; actor_type?: string; actor?: string | null; note?: string | null; created_at: string }
 
+export interface SupplierReference { label: string; reference: string; note?: string }
+
 export interface Booking {
   reference: string
   id?: number
@@ -407,6 +409,8 @@ export interface Booking {
   contact_email: string
   contact_phone: string | null
   can_edit_travellers: boolean
+  supplier_references?: SupplierReference[]
+  has_confirmation?: boolean
   confirmed_at: string | null
   cancelled_at: string | null
   cancellation_reason: string | null

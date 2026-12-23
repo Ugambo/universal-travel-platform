@@ -20,6 +20,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Contact enquiries | ✅ | Website form → admin inbox |
 | Customer portal | ✅ | Profile, password, e-mail confirmation, bookings (travellers, accept/decline quotations), online payment, payment history, receipts, invoice and quotation PDFs, refund requests |
 | Audit log | ✅ | Agency and platform views |
+| Booking confirmation PDF | ✅ | Once confirmed: trip, traveller names, itinerary, supplier references recorded by staff (airline, hotel; shown to the customer only after confirmation), payment summary. Staff and customer download; the confirmation e-mail points to it. |
 | Finance exports | ✅ | CSV of bookings, payments and refunds for a period (agency time zone, up to a year), Operations → Exports; needs *View reports* plus the matching view permission; formula-safe cells; audit-logged. |
 | Unused image clean-up | ✅ | Nightly `media:prune`: replaced or removed images are deleted from storage once nothing references them, so storage use (and the plan limit) reflects what is shown. |
 | Error tracking | ✅ | Optional Sentry for server exceptions (off without a DSN), website crash reports through the platform's own API with a crash screen instead of a blank page; personal data scrubbed on the server before anything is logged or sent. |

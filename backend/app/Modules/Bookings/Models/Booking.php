@@ -31,6 +31,7 @@ class Booking extends Model
         return [
             'travel_date' => 'date',
             'service_details' => 'array',
+            'supplier_references' => 'array',
             'return_date' => 'date',
             'adults' => 'integer',
             'children' => 'integer',
@@ -47,6 +48,12 @@ class Booking extends Model
             'confirmed_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];
+    }
+
+    /** A confirmation document exists once the agency has confirmed the booking. */
+    public function hasConfirmation(): bool
+    {
+        return in_array($this->status, [BookingStatus::CONFIRMED, BookingStatus::COMPLETED], true);
     }
 
     public function getRouteKeyName(): string

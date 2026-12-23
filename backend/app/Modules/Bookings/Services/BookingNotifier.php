@@ -74,6 +74,7 @@ class BookingNotifier
                 "The status of your booking {$booking->reference} with {$agency->name} is now: {$label}.",
                 $to === BookingStatus::AWAITING_CUSTOMER ? 'The agency needs more information from you. Please check your account or reply to the agency.' : null,
                 $to === BookingStatus::CANCELLED && $booking->cancellation_reason ? "Reason: {$booking->cancellation_reason}" : null,
+                $to === BookingStatus::CONFIRMED ? 'Your booking confirmation (PDF) is ready to download from your booking page.' : null,
             ]),
             'View booking', $this->portalUrl($agency, $booking),
         ));

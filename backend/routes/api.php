@@ -161,6 +161,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('throttle:documents')->group(function () {
             Route::get('bookings/{reference}/quotations/{quotation}/pdf', [DocumentController::class, 'customerQuotation'])->whereNumber('quotation');
             Route::get('bookings/{reference}/invoice', [DocumentController::class, 'customerInvoice']);
+            Route::get('bookings/{reference}/confirmation', [DocumentController::class, 'customerConfirmation']);
             Route::get('bookings/{reference}/payments/{payment}/receipt', [DocumentController::class, 'customerReceipt']);
         });
     });
@@ -253,6 +254,7 @@ Route::prefix('v1')->group(function () {
         // Per-target permission (update / confirm / cancel) is checked in the controller.
         Route::post('bookings/{booking}/status', [BookingController::class, 'transition'])->middleware('agency.can:bookings.update,bookings.confirm,bookings.cancel');
         Route::put('bookings/{booking}/travellers', [BookingController::class, 'travellers'])->middleware('agency.can:bookings.update');
+        Route::put('bookings/{booking}/supplier-references', [BookingController::class, 'supplierReferences'])->middleware('agency.can:bookings.update');
 
         Route::middleware('agency.can:quotations.manage')->group(function () {
             Route::post('bookings/{booking}/quotations', [QuotationController::class, 'store']);
@@ -339,6 +341,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('throttle:documents')->group(function () {
             Route::get('quotations/{quotation}/pdf', [DocumentController::class, 'staffQuotation'])->middleware('agency.can:quotations.manage,bookings.view');
             Route::get('bookings/{booking}/invoice', [DocumentController::class, 'staffInvoice'])->middleware('agency.can:invoices.manage,payments.view,bookings.view');
+            Route::get('bookings/{booking}/confirmation', [DocumentController::class, 'staffConfirmation'])->middleware('agency.can:bookings.view');
             Route::get('payments/{payment}/receipt', [DocumentController::class, 'staffReceipt'])->middleware('agency.can:invoices.manage,payments.view');
         });
     });

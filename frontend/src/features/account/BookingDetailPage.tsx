@@ -6,6 +6,7 @@ import { Alert, Badge, Button, Card, Field, Modal, Spinner, Textarea, useToast }
 import { get, send, toApiError } from '../../lib/api'
 import { bookingTone, formatDate, formatMoney, humanize } from '../../lib/format'
 import type { Booking, Quotation } from '../../lib/types'
+import { CustomerConfirmationCard } from '../bookings/SupplierReferences'
 import { HistoryList, QuotationView, StatusBadge, TravellersEditor, TravellersTable, travellerSummary } from '../bookings/shared'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
 import { PayCard, PaymentHistoryCard } from './Payments'
@@ -52,7 +53,8 @@ export default function AccountBookingDetailPage() {
       )}
       {b.status === 'payment_processing' && <Alert tone="info" title="Payment processing">We are waiting for the payment provider to confirm your payment.</Alert>}
       {b.status === 'paid' && <Alert tone="success" title="Payment received">The agency is now securing your reservations and will confirm your booking by e-mail. Until then your booking is not confirmed.</Alert>}
-      {b.status === 'confirmed' && <Alert tone="success" title="Booking confirmed">The agency has confirmed your booking.</Alert>}
+      {b.status === 'confirmed' && <Alert tone="success" title="Booking confirmed">The agency has confirmed your booking. Download your confirmation below.</Alert>}
+      <CustomerConfirmationCard b={b} />
       <PayCard b={b} />
       {b.status === 'awaiting_customer' && <Alert tone="warning" title="The agency needs more information">Please check your e-mail or contact the agency. Adding traveller details below may help.</Alert>}
       {b.status === 'cancelled' && <Alert title="This booking was cancelled">{b.cancellation_reason}</Alert>}

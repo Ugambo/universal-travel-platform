@@ -100,6 +100,52 @@ class DocumentService
         ]);
     }
 
+    /**
+     * The agency's confirmation of a booking, with the trip, travellers (names
+     * only), itinerary, supplier references the agency recorded, and payments.
+     * Only for confirmed or completed bookings.
+     */
+    public function confirmation(Booking $booking): Response
+    {
+        if (! $booking->hasConfirmation()) {
+            throw ApiException::conflict('A confirmation is available once the agency has confirmed the booking.', 'confirmation_not_available');
+        }
+        $booking->loadMissing(['travellers', 'package.itinerary']);
+        $references = array_values($booking->supplier_references ?? []);
+
+        return $this->render('confirmation', "Confirmation-{$booking->reference}.pdf", [
+            'title' => 'Booking confirmation',
+            'number' => $booking->reference,
+            'date' => ($booking->confirmed_at ?? $booking->updated_at)->toDateString(),
+            'booking' => $booking,
+            'items' => [],
+            'totals' => ['total' => $booking->total],
+            'currency' => $booking->currency,
+            'meta' => array_filter([
+                'Status' => BookingStatus::LABELS[$booking->status] ?? $booking->status,
+                'Confirmed on' => $booking->confirmed_at?->setTimezone($this->context->require()->timezone ?: 'UTC')->format('j M Y'),
+                'Invoice' => $booking->invoice_number,
+            ]),
+            'travellers' => $booking->travellers->map(fn ($t) => [
+                'name' => trim(implode(' ', array_filter([$t->title, $t->first_name, $t->last_name]))),
+                'type' => ucfirst((string) $t->traveller_type),
+                'lead' => (bool) $t->is_lead,
+            ])->all(),
+            'itinerary' => $booking->package?->itinerary->map(fn ($d) => [
+                'day' => $d->day_number, 'title' => $d->title, 'description' => $d->description, 'meals' => $d->meals, 'accommodation' => $d->accommodation,
+            ])->all() ?? [],
+            'supplierReferences' => $references,
+            'paid' => $booking->amount_paid,
+            'refunded' => Money::toMinor($booking->amount_refunded) > 0 ? $booking->amount_refunded : null,
+            'outstanding' => $booking->outstanding(),
+            'notes' => $booking->special_requests ? 'Your requests: '.$booking->special_requests : null,
+            'terms' => null,
+            'footnote' => $references === []
+                ? 'Airline, hotel or other supplier references have not been added to this booking yet. Ask the agency if you need them.'
+                : 'Supplier references are as recorded by the agency. For any change, contact the agency using the details above.',
+        ]);
+    }
+
     public function receipt(Payment $payment): Response
     {
         if ($payment->status !== Payment::SUCCEEDED || $payment->receipt_number === null) {

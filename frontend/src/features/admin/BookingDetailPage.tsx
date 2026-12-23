@@ -12,6 +12,7 @@ import { HistoryList, QuotationView, StatusBadge, TravellersEditor, TravellersTa
 import { useAdmin } from './context'
 import { QuotationEditor } from './QuotationEditor'
 import { BookingPayments } from './BookingPayments'
+import { SupplierReferencesCard } from '../bookings/SupplierReferences'
 import { DocumentButton } from '../payments/shared'
 import { ServiceDetailsCard } from '../bookings/ServiceDetails'
 import { FlightItineraryEditor } from './FlightItineraryEditor'
@@ -162,6 +163,9 @@ export default function BookingDetailPage() {
 
           {(can('payments.view') || can('payments.record') || can('refunds.process')) && Number(b.total) > 0 && <BookingPayments b={b} onChanged={() => refresh()} />}
 
+          {['pending_supplier_confirmation', 'paid', 'confirmed', 'completed'].includes(b.status) || (b.supplier_references ?? []).length > 0
+            ? <SupplierReferencesCard b={b} editable={can('bookings.update')} onSaved={(nb) => { refresh(nb); toast.success('Supplier references saved') }} />
+            : null}
           <Card title="Travellers" actions={canEdit && !editingTravellers && <Button size="sm" variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setEditingTravellers(true)}>Edit</Button>}>
             {editingTravellers
               ? <TravellersEditor booking={b} endpoint={`/agency/bookings/${b.reference}/travellers`} showFullPassport={can('customers.view_sensitive')} onCancel={() => setEditingTravellers(false)} onSaved={(nb) => { refresh(nb); setEditingTravellers(false); toast.success('Travellers saved') }} />

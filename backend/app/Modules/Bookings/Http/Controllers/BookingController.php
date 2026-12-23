@@ -3,6 +3,7 @@
 namespace App\Modules\Bookings\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Bookings\Http\Requests\StaffBookingRequest;
 use App\Modules\Bookings\Http\Requests\TravellersRequest;
 use App\Modules\Bookings\Http\Resources\BookingResource;
@@ -95,6 +96,27 @@ class BookingController extends Controller
     public function travellers(TravellersRequest $request, Booking $booking): BookingResource
     {
         return $this->present($request, $this->bookings->saveTravellers($booking, $request->travellers(), 'staff'));
+    }
+
+    /** Airline, hotel or other supplier references (shown on the confirmation once confirmed). */
+    public function supplierReferences(Request $request, Booking $booking, AuditLogger $audit): BookingResource
+    {
+        $data = $request->validate([
+            'references' => ['present', 'array', 'max:10'],
+            'references.*.label' => ['required', 'string', 'max:80'],
+            'references.*.reference' => ['required', 'string', 'max:80'],
+            'references.*.note' => ['nullable', 'string', 'max:200'],
+        ]);
+        $new = array_map(fn (array $r) => array_filter([
+            'label' => trim($r['label']), 'reference' => trim($r['reference']), 'note' => isset($r['note']) ? trim($r['note']) : null,
+        ], fn ($v) => $v !== null && $v !== ''), $data['references']);
+        $old = $booking->supplier_references ?? [];
+        if ($new !== $old) {
+            $booking->forceFill(['supplier_references' => $new === [] ? null : $new])->save();
+            $audit->log('booking.supplier_references_updated', $booking, ['supplier_references' => $old], ['supplier_references' => $new]);
+        }
+
+        return $this->present($request, $booking);
     }
 
     public function destroy(Booking $booking): JsonResponse

@@ -49,7 +49,7 @@
     <td>
         <h1>{{ $title }}</h1>
         <div class="muted">No. {{ $number }} · {{ \Illuminate\Support\Carbon::parse($date)->format('j M Y') }}</div>
-        <div class="muted">Booking {{ $booking->reference }}</div>
+        @if ($type !== 'confirmation')<div class="muted">Booking {{ $booking->reference }}</div>@endif
     </td>
     <td class="num">
         <div class="agency-name">{{ $agency->name }}</div>
@@ -89,6 +89,58 @@
 </table>
 @endif
 
+@if ($type === 'confirmation')
+    <div class="notice"><strong>{{ $agency->name }} has confirmed this booking.</strong></div>
+
+    <div class="label" style="margin-top: 14px;">Travellers</div>
+    <table class="items">
+        <thead><tr><th>Name</th><th>Type</th></tr></thead>
+        <tbody>
+        @forelse ($travellers as $t)
+            <tr><td>{{ $t['name'] }}@if ($t['lead']) <span class="muted">(lead traveller)</span>@endif</td><td>{{ $t['type'] }}</td></tr>
+        @empty
+            <tr><td colspan="2" class="muted">Traveller names have not been added yet.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+
+    <div class="label" style="margin-top: 14px;">Supplier references</div>
+    <table class="items">
+        <thead><tr><th>For</th><th>Reference</th><th>Note</th></tr></thead>
+        <tbody>
+        @forelse ($supplierReferences as $r)
+            <tr><td>{{ $r['label'] }}</td><td><strong>{{ $r['reference'] }}</strong></td><td>{{ $r['note'] ?? '' }}</td></tr>
+        @empty
+            <tr><td colspan="3" class="muted">None recorded yet.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+
+    @if (! empty($itinerary))
+        <div class="label" style="margin-top: 14px;">Itinerary</div>
+        <table class="items">
+            <tbody>
+            @foreach ($itinerary as $d)
+                <tr>
+                    <td style="width: 12%; vertical-align: top;"><strong>Day {{ $d['day'] }}</strong></td>
+                    <td>
+                        <strong>{{ $d['title'] }}</strong>
+                        @if ($d['description'])<div class="pre">{{ $d['description'] }}</div>@endif
+                        @if ($d['meals'] || $d['accommodation'])<div class="muted">{{ collect([$d['meals'] ? 'Meals: '.(is_array($d['meals']) ? implode(', ', $d['meals']) : $d['meals']) : null, $d['accommodation'] ? 'Stay: '.$d['accommodation'] : null])->filter()->implode(' · ') }}</div>@endif
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    @endif
+
+    <table class="totals" style="margin-top: 14px; width: 55%; margin-left: 45%;">
+        <tr><td class="muted">Booking total</td><td class="num">{{ $currency }} {{ $fmt($totals['total']) }}</td></tr>
+        <tr><td class="muted">Paid</td><td class="num">{{ $fmt($paid) }}</td></tr>
+        @if ($refunded)<tr><td class="muted">Refunded</td><td class="num">{{ $fmt($refunded) }}</td></tr>@endif
+        <tr class="grand"><td>Balance due</td><td class="num">{{ $currency }} {{ $fmt($outstanding) }}</td></tr>
+    </table>
+@else
 <table class="items" style="margin-top: 14px;">
     <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount ({{ $currency }})</th></tr></thead>
     <tbody>
@@ -112,6 +164,7 @@
         <tr><td><strong>Outstanding</strong></td><td class="num"><strong>{{ $currency }} {{ $fmt($outstanding) }}</strong></td></tr>
     @endisset
 </table>
+@endif
 
 @if (! empty($payments))
     <div class="label" style="margin-top: 14px;">Payments received</div>

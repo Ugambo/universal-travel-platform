@@ -177,6 +177,18 @@ the nginx access log and every Laravel log line for the request.
   already uses it (deleted accounts included). Staff and other agencies' logins do not conflict.
 - Customers cannot change their own sign-in e-mail from the portal.
 
+## Booking confirmation and supplier references
+
+- `PUT /api/v1/agency/bookings/{reference}/supplier-references` (`bookings.update`):
+  `{ "references": [{ "label": "Emirates EK 784", "reference": "XK7Q2B", "note"?: "..." }] }`, at most 10;
+  an empty list clears them. Audit-logged. Customers see them (`supplier_references`) only once the
+  booking is confirmed or completed (`has_confirmation`).
+- `GET /api/v1/agency/bookings/{reference}/confirmation` (`bookings.view`) and
+  `GET /api/v1/customer/bookings/{reference}/confirmation` (the booking's customer): PDF with the trip,
+  traveller names (never passport numbers or dates of birth), the package itinerary, the supplier
+  references and the payment summary. `409 confirmation_not_available` until the booking is
+  confirmed. Without supplier references the document says that none have been added.
+
 ## Finance exports
 
 `GET /api/v1/agency/exports/{bookings|payments|refunds}?from=YYYY-MM-DD&to=YYYY-MM-DD` → `text/csv`

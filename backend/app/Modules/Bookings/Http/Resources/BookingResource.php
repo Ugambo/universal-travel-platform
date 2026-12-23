@@ -71,6 +71,9 @@ class BookingResource extends JsonResource
             'contact_email' => $this->contact_email,
             'contact_phone' => $this->contact_phone,
             'can_edit_travellers' => in_array($this->status, BookingStatus::EDITABLE, true),
+            // Customers see supplier references once the agency has confirmed the booking.
+            'supplier_references' => $staff || $this->resource->hasConfirmation() ? array_values($this->supplier_references ?? []) : [],
+            'has_confirmation' => $this->resource->hasConfirmation(),
             'confirmed_at' => $this->confirmed_at?->toIso8601String(),
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
             'cancellation_reason' => $this->cancellation_reason,

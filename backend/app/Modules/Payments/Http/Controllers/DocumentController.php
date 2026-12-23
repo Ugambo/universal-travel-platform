@@ -27,6 +27,16 @@ class DocumentController extends Controller
         return $this->documents->invoice($booking);
     }
 
+    public function staffConfirmation(Booking $booking): Response
+    {
+        return $this->documents->confirmation($booking);
+    }
+
+    public function customerConfirmation(Request $request, string $reference): Response
+    {
+        return $this->documents->confirmation($this->customerBookings->find($request, $reference));
+    }
+
     public function staffReceipt(Payment $payment): Response
     {
         return $this->documents->receipt($payment);
