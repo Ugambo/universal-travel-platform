@@ -10,6 +10,7 @@ import { applyServerErrors } from '../../lib/forms'
 import { useAgencySite } from '../site/SiteProvider'
 import { whatsappLink } from './PublicLayout'
 import { PageHero } from './ServicesPage'
+import { useT } from '../../i18n'
 
 const schema = z.object({
   name: z.string().trim().min(2, 'Enter your name').max(150),
@@ -27,6 +28,8 @@ type Values = z.infer<typeof schema>
 export default function ContactPage() {
   const { agency, settings, services } = useAgencySite()
   const [params] = useSearchParams()
+  const t = useT()
+  const e = (m?: string) => (m ? t(m) : undefined)
   const [reference, setReference] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const destination = params.get('destination')
@@ -63,29 +66,29 @@ export default function ContactPage() {
 
   return (
     <>
-      <PageHero title="Contact us" subtitle="Tell us about your travel plans and we'll get back to you." />
+      <PageHero title={t('Contact us')} subtitle={t("Tell us about your travel plans and we'll get back to you.")} />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           {reference ? (
-            <Alert tone="success" title="Enquiry received">Thank you. Your reference is <strong>{reference}</strong>. The team will contact you shortly.</Alert>
+            <Alert tone="success" title={t('Enquiry received')}>{t('Thank you. Your reference is')} <strong>{reference}</strong>. {t('The team will contact you shortly.')}</Alert>
           ) : (
             <form onSubmit={onSubmit} noValidate className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-2">
               {formError && <div className="sm:col-span-2"><Alert>{formError}</Alert></div>}
-              <Field label="Full name" error={errors.name?.message} required>{(p) => <Input {...p} autoComplete="name" {...register('name')} />}</Field>
-              <Field label="E-mail" error={errors.email?.message} required>{(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
-              <Field label="Phone" error={errors.phone?.message}>{(p) => <Input {...p} type="tel" autoComplete="tel" {...register('phone')} />}</Field>
-              <Field label="Service" error={errors.service_key?.message}>{(p) => (
+              <Field label={t('Full name')} error={e(errors.name?.message)} required>{(p) => <Input {...p} autoComplete="name" {...register('name')} />}</Field>
+              <Field label={t('E-mail')} error={e(errors.email?.message)} required>{(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
+              <Field label={t('Phone')} error={e(errors.phone?.message)}>{(p) => <Input {...p} type="tel" autoComplete="tel" {...register('phone')} />}</Field>
+              <Field label={t('Service')} error={e(errors.service_key?.message)}>{(p) => (
                 <Select {...p} {...register('service_key')}>
-                  <option value="">General enquiry</option>
+                  <option value="">{t('General enquiry')}</option>
                   {services.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
                 </Select>
               )}</Field>
-              <Field label="Travel date" error={errors.travel_date?.message}>{(p) => <Input {...p} type="date" min={today} {...register('travel_date')} />}</Field>
-              <Field label="Travellers" error={errors.travellers?.message}>{(p) => <Input {...p} type="number" min={1} max={500} {...register('travellers')} />}</Field>
-              <Field label="Subject" error={errors.subject?.message} className="sm:col-span-2">{(p) => <Input {...p} {...register('subject')} />}</Field>
-              <Field label="Message" error={errors.message?.message} required className="sm:col-span-2">{(p) => <Textarea {...p} rows={6} {...register('message')} />}</Field>
+              <Field label={t('Travel date')} error={e(errors.travel_date?.message)}>{(p) => <Input {...p} type="date" min={today} {...register('travel_date')} />}</Field>
+              <Field label={t('Travellers')} error={e(errors.travellers?.message)}>{(p) => <Input {...p} type="number" min={1} max={500} {...register('travellers')} />}</Field>
+              <Field label={t('Subject')} error={e(errors.subject?.message)} className="sm:col-span-2">{(p) => <Input {...p} {...register('subject')} />}</Field>
+              <Field label={t('Message')} error={e(errors.message?.message)} required className="sm:col-span-2">{(p) => <Textarea {...p} rows={6} {...register('message')} />}</Field>
               <div className="hidden" aria-hidden><label>Website<input tabIndex={-1} autoComplete="off" {...register('website')} /></label></div>
-              <div className="sm:col-span-2"><Button type="submit" size="lg" loading={isSubmitting}>Send enquiry</Button></div>
+              <div className="sm:col-span-2"><Button type="submit" size="lg" loading={isSubmitting}>{t('Send enquiry')}</Button></div>
             </form>
           )}
         </div>
@@ -101,7 +104,7 @@ export default function ContactPage() {
             </ul>
           </div>
           {settings.website.google_maps_embed_url && (
-            <iframe title={`Map of ${agency.name}`} src={settings.website.google_maps_embed_url} className="h-64 w-full rounded-2xl border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-popups" />
+            <iframe title={t('Map of {agency}', { agency: agency.name })} src={settings.website.google_maps_embed_url} className="h-64 w-full rounded-2xl border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-popups" />
           )}
         </aside>
       </div>

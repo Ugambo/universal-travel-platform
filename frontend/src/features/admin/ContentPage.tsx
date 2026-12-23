@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '../../lib/zod'
 import { Alert, Button, Card, Checkbox, Field, Input, PageHeader, Textarea, useToast } from '../../components/ui'
 import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
+import { toApiError } from '../../lib/api'
 import { useAdmin } from './context'
 import { useSettingsActions } from './settingsApi'
 
@@ -47,6 +48,7 @@ export default function ContentPage() {
 
   const disabled = !can('content.manage') && !can('settings.manage')
   return (
+    <>
     <form onSubmit={onSubmit} noValidate>
       <PageHeader title="Content & SEO" description="Text shown on your public website. Only publish claims you can support (licences, partnerships, years of experience)."
         actions={<Button type="submit" loading={isSubmitting} disabled={!isDirty || disabled}>Save changes</Button>} />
@@ -85,5 +87,35 @@ export default function ContentPage() {
         </Card>
       </fieldset>
     </form>
+    <div className="mt-6"><LanguagesCard /></div>
+    </>
+  )
+}
+
+/** Website languages. English is always offered; Hausa adds a switcher to the public site. */
+function LanguagesCard() {
+  const { settings, can } = useAdmin()
+  const { save } = useSettingsActions()
+  const toast = useToast()
+  const current = settings.localization?.supported_languages ?? ['en']
+  const [hausa, setHausa] = useState(current.includes('ha'))
+  const [busy, setBusy] = useState(false)
+  const allowed = can('settings.manage')
+  const changed = hausa !== current.includes('ha')
+
+  const submit = async () => {
+    setBusy(true)
+    try {
+      await save({ localization: { supported_languages: hausa ? ['en', 'ha'] : ['en'] } })
+      toast.success(hausa ? 'The website now offers Hausa' : 'The website is English only')
+    } catch (e) { toast.error(toApiError(e).message) } finally { setBusy(false) }
+  }
+
+  return (
+    <Card title="Languages" actions={<Button size="sm" onClick={submit} loading={busy} disabled={!changed || !allowed}>Save languages</Button>}>
+      <Checkbox label="Offer the public website in Hausa" checked={hausa} disabled={!allowed} onChange={(e) => setHausa(e.target.checked)}
+        description="Visitors get an English / Hausa switcher. Customers who choose Hausa receive their booking, payment and visa e-mails in Hausa. Your own texts above (headline, company profile) are shown as you wrote them. The Hausa translation should be checked by a native speaker before you switch it on." />
+      {!allowed && <p className="mt-2 text-sm text-slate-500">Only staff who can manage settings can change this.</p>}
+    </Card>
   )
 }

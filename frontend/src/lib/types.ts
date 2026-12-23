@@ -187,6 +187,7 @@ export interface Customer {
   notes: string | null
   marketing_opt_in: boolean
   text_updates?: boolean
+  locale?: string | null
   created_at: string
   updated_at: string
 }

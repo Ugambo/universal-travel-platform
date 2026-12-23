@@ -73,6 +73,7 @@ Shared conventions:
 | `features/support` | Support request thread, reply box and status badges shared by both consoles |
 | `components/ui` | Accessible design-system components |
 | `components/charts` | Accessible charts (column chart with keyboard readout and table view) |
+| `i18n/` | Website languages: English text as the key, Hausa in `ha.ts`, English fallback |
 | `lib/` | API client (CSRF, errors), branding, forms, list state |
 
 The router depends on what `/site` returns for the current host: `platform` (central domain),
@@ -82,6 +83,17 @@ Route guards are a UX convenience only: every endpoint enforces authorisation se
 Branding is applied through CSS custom properties (`--brand-primary`, `--brand-secondary`,
 `--brand-accent`, `--brand-on-primary`, …) mapped into Tailwind tokens (`bg-brand`,
 `text-on-brand`). Text colour on brand surfaces is chosen for WCAG contrast.
+
+### Languages
+
+An agency can offer its public website in Hausa as well as English (Content & SEO → Languages,
+`settings.manage`). Visitors then get an English / Hausa switcher; the choice is kept in the
+browser and, for a signed-in customer, saved as the language of their e-mails. Translated: the
+header and footer, home, services, about, contact, booking request, sign-in, registration and
+password reset pages. Still English: flights, hotels, visa, insurance, package and destination
+pages, the customer account area and every staff screen. Text the agency writes itself (headline,
+company profile, service and package names) is shown as written. The Hausa text, here and in
+`backend/lang/ha.json`, needs review by a native speaker.
 
 ## Data model (current)
 

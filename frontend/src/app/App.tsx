@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router'
 import { ToastProvider } from '../components/ui'
 import { SiteProvider, useSite } from '../features/site/SiteProvider'
 import { createAppRouter } from './routes'
+import { LanguageProvider } from '../i18n'
 
 export function makeQueryClient() {
   return new QueryClient({
@@ -31,7 +32,9 @@ export function App() {
     <QueryClientProvider client={client}>
       <ToastProvider>
         <SiteProvider>
-          <SiteRouter />
+          <LanguageProvider>
+            <SiteRouter />
+          </LanguageProvider>
         </SiteProvider>
       </ToastProvider>
     </QueryClientProvider>

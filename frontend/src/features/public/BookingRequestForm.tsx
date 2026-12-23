@@ -11,6 +11,7 @@ import type { TourPackage } from '../../lib/types'
 import { ownForms } from '../../lib/serviceForms'
 import { useSession } from '../auth/session'
 import { useAgencySite } from '../site/SiteProvider'
+import { useLanguage } from '../../i18n'
 
 // The booking request form lives apart from catalogue.tsx so the public layout and
 // package lists do not load the form libraries until a form is shown.
@@ -46,6 +47,8 @@ export function BookingRequestForm({ pkg, defaults }: { pkg?: TourPackage; defau
   // Flights and hotels have their own forms, which capture the itinerary or stay.
   const services = allServices.filter((s) => !(s.key in ownForms))
   const { data: session } = useSession()
+  const { lang, t } = useLanguage()
+  const e = (m?: string) => (m ? t(m) : undefined)
   const customer = session?.user.type === 'customer' ? session.user : null
   const [done, setDone] = useState<{ reference: string; message: string } | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
@@ -71,6 +74,7 @@ export function BookingRequestForm({ pkg, defaults }: { pkg?: TourPackage; defau
         destination_text: pkg ? undefined : v.destination_text || null,
         travel_date: v.travel_date || null,
         return_date: v.return_date || null,
+        locale: lang,
       }
       const res = await api.post<{ message: string; data: { reference: string } }>('/bookings', body)
       setDone({ reference: res.data.data.reference, message: res.data.message })
@@ -84,49 +88,49 @@ export function BookingRequestForm({ pkg, defaults }: { pkg?: TourPackage; defau
     return (
       <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
         <CheckCircle2 className="size-8 text-emerald-600" aria-hidden />
-        <h3 className="mt-3 text-lg font-semibold text-slate-900">Request received</h3>
-        <p className="mt-1 text-slate-700">Your reference is <strong className="font-mono">{done.reference}</strong>.</p>
+        <h3 className="mt-3 text-lg font-semibold text-slate-900">{t('Request received')}</h3>
+        <p className="mt-1 text-slate-700">{t('Your reference is')} <strong className="font-mono">{done.reference}</strong>.</p>
         <p className="mt-2 text-sm text-slate-600">{done.message}</p>
         {customer
-          ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand hover:underline">Track it in your account</Link>
-          : <p className="mt-3 text-sm text-slate-600">To track it online, <Link to="/register" className="font-medium text-brand hover:underline">create an account</Link> with the same e-mail address and confirm it.</p>}
+          ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand hover:underline">{t('Track it in your account')}</Link>
+          : <p className="mt-3 text-sm text-slate-600">{t('To track it online,')} <Link to="/register" className="font-medium text-brand hover:underline">{t('create an account')}</Link> {t('with the same e-mail address and confirm it.')}</p>}
       </div>
     )
   }
 
   const min = today()
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2" aria-label="Booking request">
+    <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2" aria-label={t('Booking request')}>
       {formError && <div className="sm:col-span-2"><Alert>{formError}</Alert></div>}
       {!pkg && allServices.some((s) => s.key in ownForms) && (
         <p className="text-sm text-slate-600 sm:col-span-2">
-          {allServices.filter((s) => s.key in ownForms).map((s, i) => <span key={s.key}>{i > 0 && ' · '}Need {s.name.toLowerCase()}? Use the <Link to={ownForms[s.key]} className="font-medium text-brand hover:underline">{s.name.toLowerCase()} request form</Link>.</span>)}
+          {allServices.filter((s) => s.key in ownForms).map((s, i) => <span key={s.key}>{i > 0 && ' · '}{t('Need {service}? Use the', { service: s.name.toLowerCase() })} <Link to={ownForms[s.key]} className="font-medium text-brand hover:underline">{s.name.toLowerCase()} {t('request form')}</Link>.</span>)}
         </p>
       )}
       {!pkg && (
         <>
-          <Field label="Service" error={errors.service_key?.message} required>{(p) => (
+          <Field label={t('Service')} error={e(errors.service_key?.message)} required>{(p) => (
             <Select {...p} {...register('service_key')}>{services.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}</Select>
           )}</Field>
-          <Field label="Destination" error={errors.destination_text?.message}>{(p) => <Input {...p} placeholder="City or country" {...register('destination_text')} />}</Field>
+          <Field label={t('Destination')} error={e(errors.destination_text?.message)}>{(p) => <Input {...p} placeholder={t('City or country')} {...register('destination_text')} />}</Field>
         </>
       )}
-      <Field label="Departure date" error={errors.travel_date?.message}>{(p) => <Input {...p} type="date" min={min} {...register('travel_date')} />}</Field>
-      <Field label="Return date" error={errors.return_date?.message}>{(p) => <Input {...p} type="date" min={min} {...register('return_date')} />}</Field>
+      <Field label={t('Departure date')} error={e(errors.travel_date?.message)}>{(p) => <Input {...p} type="date" min={min} {...register('travel_date')} />}</Field>
+      <Field label={t('Return date')} error={e(errors.return_date?.message)}>{(p) => <Input {...p} type="date" min={min} {...register('return_date')} />}</Field>
       <div className="grid grid-cols-3 gap-3 sm:col-span-2">
-        <Field label="Adults" error={errors.adults?.message} required>{(p) => <Input {...p} type="number" min={1} max={50} {...register('adults')} />}</Field>
-        <Field label="Children" error={errors.children?.message} hint="2–11 yrs">{(p) => <Input {...p} type="number" min={0} max={50} {...register('children')} />}</Field>
-        <Field label="Infants" error={errors.infants?.message} hint="Under 2">{(p) => <Input {...p} type="number" min={0} max={20} {...register('infants')} />}</Field>
+        <Field label={t('Adults')} error={e(errors.adults?.message)} required>{(p) => <Input {...p} type="number" min={1} max={50} {...register('adults')} />}</Field>
+        <Field label={t('Children')} error={e(errors.children?.message)} hint={t('2–11 yrs')}>{(p) => <Input {...p} type="number" min={0} max={50} {...register('children')} />}</Field>
+        <Field label={t('Infants')} error={e(errors.infants?.message)} hint={t('Under 2')}>{(p) => <Input {...p} type="number" min={0} max={20} {...register('infants')} />}</Field>
       </div>
-      <Field label="First name" error={errors.first_name?.message} required>{(p) => <Input {...p} autoComplete="given-name" {...register('first_name')} />}</Field>
-      <Field label="Last name" error={errors.last_name?.message} required>{(p) => <Input {...p} autoComplete="family-name" {...register('last_name')} />}</Field>
-      <Field label="E-mail" error={errors.email?.message} required>{(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
-      <Field label="Phone" error={errors.phone?.message}>{(p) => <Input {...p} type="tel" autoComplete="tel" {...register('phone')} />}</Field>
-      <Field label="Special requests" error={errors.special_requests?.message} className="sm:col-span-2">{(p) => <Textarea {...p} placeholder="Dietary needs, accessibility, room preferences…" {...register('special_requests')} />}</Field>
+      <Field label={t('First name')} error={e(errors.first_name?.message)} required>{(p) => <Input {...p} autoComplete="given-name" {...register('first_name')} />}</Field>
+      <Field label={t('Last name')} error={e(errors.last_name?.message)} required>{(p) => <Input {...p} autoComplete="family-name" {...register('last_name')} />}</Field>
+      <Field label={t('E-mail')} error={e(errors.email?.message)} required>{(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
+      <Field label={t('Phone')} error={e(errors.phone?.message)}>{(p) => <Input {...p} type="tel" autoComplete="tel" {...register('phone')} />}</Field>
+      <Field label={t('Special requests')} error={e(errors.special_requests?.message)} className="sm:col-span-2">{(p) => <Textarea {...p} placeholder={t('Dietary needs, accessibility, room preferences…')} {...register('special_requests')} />}</Field>
       <div className="hidden" aria-hidden><label>Website<input tabIndex={-1} autoComplete="off" {...register('website')} /></label></div>
       <div className="sm:col-span-2">
-        <Button type="submit" size="lg" loading={isSubmitting} icon={<CalendarDays className="size-4" />}>Send booking request</Button>
-        <p className="mt-3 text-xs text-slate-500">This is a request, not a confirmed booking. {agency.name} will confirm availability and price in a quotation before any payment.</p>
+        <Button type="submit" size="lg" loading={isSubmitting} icon={<CalendarDays className="size-4" />}>{t('Send booking request')}</Button>
+        <p className="mt-3 text-xs text-slate-500">{t('This is a request, not a confirmed booking. {agency} will confirm availability and price in a quotation before any payment.', { agency: agency.name })}</p>
       </div>
     </form>
   )

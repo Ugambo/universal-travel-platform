@@ -10,6 +10,7 @@ import type { Session } from '../../lib/types'
 import { useSite } from '../site/SiteProvider'
 import { AuthCard } from './AuthCard'
 import { needsTwoFactor, useAuthActions } from './session'
+import { useT } from '../../i18n'
 
 const schema = z.object({
   email: z.email('Enter a valid e-mail address'),
@@ -27,6 +28,8 @@ export default function LoginPage() {
   const site = useSite()
   const [params] = useSearchParams()
   const isAgencySite = site.kind === 'agency'
+  const t = useT()
+  const e = (m?: string) => (m ? t(m) : undefined)
   const [portal, setPortal] = useState<'customer' | 'staff'>(isAgencySite && params.get('portal') !== 'staff' ? 'customer' : 'staff')
   const [formError, setFormError] = useState<string | null>(null)
   const [codeStep, setCodeStep] = useState(false)
@@ -66,33 +69,33 @@ export default function LoginPage() {
 
   return (
     <AuthCard
-      title="Sign in"
-      subtitle={isAgencySite ? `Welcome back to ${site.agency.name}` : 'Platform and agency staff sign-in'}
-      footer={portal === 'customer' ? <>New here? <Link className="font-medium text-brand hover:underline" to="/register">Create an account</Link></> : site.kind === 'platform' ? <>Running a travel agency? <Link className="font-medium text-brand hover:underline" to="/signup">Register your agency</Link></> : null}
+      title={t('Sign in')}
+      subtitle={isAgencySite ? t('Welcome back to {agency}', { agency: site.agency.name }) : 'Platform and agency staff sign-in'}
+      footer={portal === 'customer' ? <>{t('New here?')} <Link className="font-medium text-brand hover:underline" to="/register">{t('Create an account')}</Link></> : site.kind === 'platform' ? <>Running a travel agency? <Link className="font-medium text-brand hover:underline" to="/signup">Register your agency</Link></> : null}
     >
       {isAgencySite && (
-        <div role="tablist" aria-label="Account type" className="mb-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm">
+        <div role="tablist" aria-label={t('Account type')} className="mb-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm">
           {(['customer', 'staff'] as const).map((p) => (
             <button key={p} role="tab" type="button" aria-selected={portal === p} onClick={() => setPortal(p)}
               className={cx('rounded-md py-1.5 font-medium', portal === p ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
-              {p === 'customer' ? 'Customer' : 'Agency staff'}
+              {t(p === 'customer' ? 'Customer' : 'Agency staff')}
             </button>
           ))}
         </div>
       )}
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && <Alert>{formError}</Alert>}
-        <Field label="E-mail" error={errors.email?.message} required>
+        <Field label={t('E-mail')} error={e(errors.email?.message)} required>
           {(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}
         </Field>
-        <Field label="Password" error={errors.password?.message} required>
+        <Field label={t('Password')} error={e(errors.password?.message)} required>
           {(p) => <Input {...p} type="password" autoComplete="current-password" {...register('password')} />}
         </Field>
         <div className="flex items-center justify-between">
-          <Checkbox label="Remember me" {...register('remember')} />
-          <Link to={`/forgot-password?portal=${portal}`} className="text-sm font-medium text-brand hover:underline">Forgot password?</Link>
+          <Checkbox label={t('Remember me')} {...register('remember')} />
+          <Link to={`/forgot-password?portal=${portal}`} className="text-sm font-medium text-brand hover:underline">{t('Forgot password?')}</Link>
         </div>
-        <Button type="submit" loading={isSubmitting} className="w-full">Sign in</Button>
+        <Button type="submit" loading={isSubmitting} className="w-full">{t('Sign in')}</Button>
       </form>
     </AuthCard>
   )

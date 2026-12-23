@@ -7,11 +7,13 @@ import { Alert, Button, Field, Input } from '../../components/ui'
 import { api, ensureCsrf } from '../../lib/api'
 import { applyServerErrors } from '../../lib/forms'
 import { AuthCard } from './AuthCard'
+import { useT } from '../../i18n'
 
 const schema = z.object({ email: z.email('Enter a valid e-mail address') })
 
 export default function ForgotPasswordPage() {
   const [params] = useSearchParams()
+  const t = useT()
   const portal = params.get('portal') === 'customer' ? 'customer' : 'staff'
   const [message, setMessage] = useState<string | null>(null)
   const [error, setFormError] = useState<string | null>(null)
@@ -29,12 +31,12 @@ export default function ForgotPasswordPage() {
   })
 
   return (
-    <AuthCard title="Reset your password" subtitle="We'll e-mail you a secure link." footer={<Link className="font-medium text-brand hover:underline" to={`/login?portal=${portal}`}>Back to sign in</Link>}>
+    <AuthCard title={t('Reset your password')} subtitle={t("We'll e-mail you a secure link.")} footer={<Link className="font-medium text-brand hover:underline" to={`/login?portal=${portal}`}>{t('Back to sign in')}</Link>}>
       {message ? <Alert tone="success">{message}</Alert> : (
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           {error && <Alert>{error}</Alert>}
-          <Field label="E-mail" error={errors.email?.message} required>{(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
-          <Button type="submit" loading={isSubmitting} className="w-full">Send reset link</Button>
+          <Field label={t('E-mail')} error={errors.email?.message ? t(errors.email.message) : undefined} required>{(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
+          <Button type="submit" loading={isSubmitting} className="w-full">{t('Send reset link')}</Button>
         </form>
       )}
     </AuthCard>

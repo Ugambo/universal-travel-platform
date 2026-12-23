@@ -3,11 +3,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '../../lib/zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Card, Checkbox, Field, Input, Spinner, useToast } from '../../components/ui'
+import { Alert, Button, Card, Checkbox, Field, Input, Select, Spinner, useToast } from '../../components/ui'
 import { get, send, toApiError } from '../../lib/api'
 import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
 import type { Customer } from '../../lib/types'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
+import { LANGUAGE_NAMES, useLanguage } from '../../i18n'
 
 const optional = z.string().optional()
 const schema = z.object({
@@ -22,28 +23,32 @@ const schema = z.object({
   passport_expiry: optional,
   marketing_opt_in: z.boolean().optional(),
   text_updates: z.boolean().optional(),
+  locale: z.string().optional(),
 })
 type Values = z.infer<typeof schema>
 
 export default function ProfilePage() {
   const qc = useQueryClient()
   const toast = useToast()
+  const { offered } = useLanguage()
+  const choosesLanguage = offered.length > 1
   const query = useQuery({ queryKey: ['customer-profile'], queryFn: () => get<Customer>('/customer/profile') })
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting, isDirty } } = useForm<Values>({ resolver: zodResolver(schema) })
 
   useEffect(() => {
     if (query.data) {
       const c = query.data
-      reset({ first_name: c.first_name, last_name: c.last_name, phone: c.phone ?? '', city: c.city ?? '', country_code: c.country_code ?? '', nationality: c.nationality ?? '', date_of_birth: c.date_of_birth ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '', marketing_opt_in: c.marketing_opt_in, text_updates: c.text_updates ?? false })
+      reset({ first_name: c.first_name, last_name: c.last_name, phone: c.phone ?? '', city: c.city ?? '', country_code: c.country_code ?? '', nationality: c.nationality ?? '', date_of_birth: c.date_of_birth ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '', marketing_opt_in: c.marketing_opt_in, text_updates: c.text_updates ?? false, locale: c.locale && offered.includes(c.locale as never) ? c.locale : 'en' })
     }
-  }, [query.data, reset])
+  }, [query.data, reset, offered])
 
   if (query.isPending) return <Spinner />
   if (query.isError) return needsVerification(query.error) ? <VerifyNotice error={toApiError(query.error)} /> : <Alert>{toApiError(query.error).message}</Alert>
 
   const onSubmit = handleSubmit(async (v) => {
     try {
-      const updated = await send<Customer>('put', '/customer/profile', nullifyEmpty(v))
+      const { locale, ...rest } = v
+      const updated = await send<Customer>('put', '/customer/profile', { ...nullifyEmpty(rest), ...(choosesLanguage ? { locale } : {}) })
       qc.setQueryData(['customer-profile'], updated)
       toast.success('Profile saved')
     } catch (e) {
@@ -76,6 +81,11 @@ export default function ProfilePage() {
         <div className="space-y-4">
           <Checkbox label="Send me booking updates by SMS or WhatsApp" description="Short messages about your bookings, payments and visa applications, to the phone number above, if the agency offers text updates. E-mails are always sent." {...register('text_updates')} />
           <Checkbox label="Send me travel offers and news" {...register('marketing_opt_in')} />
+          {choosesLanguage && (
+            <Field label="Language for e-mails and messages" hint="Booking, payment and visa e-mails, and text updates, are written in this language.">{(p) => (
+              <Select {...p} {...register('locale')}>{offered.map((l) => <option key={l} value={l} lang={l}>{LANGUAGE_NAMES[l]}</option>)}</Select>
+            )}</Field>
+          )}
         </div>
       </Card>
       <Button type="submit" loading={isSubmitting} disabled={!isDirty}>Save changes</Button>

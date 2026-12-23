@@ -10,6 +10,7 @@ import type { Session } from '../../lib/types'
 import { useAgencySite } from '../site/SiteProvider'
 import { AuthCard } from './AuthCard'
 import { useAuthActions } from './session'
+import { useLanguage } from '../../i18n'
 
 const schema = z.object({
   first_name: z.string().trim().min(1, 'Required').max(100),
@@ -26,6 +27,8 @@ export default function RegisterPage() {
   const site = useAgencySite()
   const navigate = useNavigate()
   const { setSession } = useAuthActions()
+  const { lang, t } = useLanguage()
+  const e = (m?: string) => (m ? t(m) : undefined)
   const [formError, setFormError] = useState<string | null>(null)
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema) })
 
@@ -33,7 +36,7 @@ export default function RegisterPage() {
     setFormError(null)
     try {
       await ensureCsrf(true)
-      setSession(await send<Session>('post', '/auth/register', values))
+      setSession(await send<Session>('post', '/auth/register', { ...values, locale: lang }))
       navigate('/account', { replace: true })
     } catch (e) {
       const err = applyServerErrors(e, setError)
@@ -42,20 +45,20 @@ export default function RegisterPage() {
   })
 
   return (
-    <AuthCard title="Create your account" subtitle={`Book and manage your trips with ${site.agency.name}`}
-      footer={<>Already registered? <Link className="font-medium text-brand hover:underline" to="/login">Sign in</Link></>}>
+    <AuthCard title={t('Create your account')} subtitle={t('Book and manage your trips with {agency}', { agency: site.agency.name })}
+      footer={<>{t('Already registered?')} <Link className="font-medium text-brand hover:underline" to="/login">{t('Sign in')}</Link></>}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && <Alert>{formError}</Alert>}
         <div className="grid grid-cols-2 gap-3">
-          <Field label="First name" error={errors.first_name?.message} required>{(p) => <Input {...p} autoComplete="given-name" {...register('first_name')} />}</Field>
-          <Field label="Last name" error={errors.last_name?.message} required>{(p) => <Input {...p} autoComplete="family-name" {...register('last_name')} />}</Field>
+          <Field label={t('First name')} error={e(errors.first_name?.message)} required>{(p) => <Input {...p} autoComplete="given-name" {...register('first_name')} />}</Field>
+          <Field label={t('Last name')} error={e(errors.last_name?.message)} required>{(p) => <Input {...p} autoComplete="family-name" {...register('last_name')} />}</Field>
         </div>
-        <Field label="E-mail" error={errors.email?.message} required>{(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
-        <Field label="Phone" error={errors.phone?.message}>{(p) => <Input {...p} type="tel" autoComplete="tel" {...register('phone')} />}</Field>
-        <Field label="Password" error={errors.password?.message} hint="At least 10 characters with letters and numbers" required>{(p) => <Input {...p} type="password" autoComplete="new-password" {...register('password')} />}</Field>
-        <Field label="Confirm password" error={errors.password_confirmation?.message} required>{(p) => <Input {...p} type="password" autoComplete="new-password" {...register('password_confirmation')} />}</Field>
-        <Checkbox label="Send me travel offers and news" {...register('marketing_opt_in')} />
-        <Button type="submit" loading={isSubmitting} className="w-full">Create account</Button>
+        <Field label={t('E-mail')} error={e(errors.email?.message)} required>{(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
+        <Field label={t('Phone')} error={e(errors.phone?.message)}>{(p) => <Input {...p} type="tel" autoComplete="tel" {...register('phone')} />}</Field>
+        <Field label={t('Password')} error={e(errors.password?.message)} hint={t('At least 10 characters with letters and numbers')} required>{(p) => <Input {...p} type="password" autoComplete="new-password" {...register('password')} />}</Field>
+        <Field label={t('Confirm password')} error={e(errors.password_confirmation?.message)} required>{(p) => <Input {...p} type="password" autoComplete="new-password" {...register('password_confirmation')} />}</Field>
+        <Checkbox label={t('Send me travel offers and news')} {...register('marketing_opt_in')} />
+        <Button type="submit" loading={isSubmitting} className="w-full">{t('Create account')}</Button>
       </form>
     </AuthCard>
   )

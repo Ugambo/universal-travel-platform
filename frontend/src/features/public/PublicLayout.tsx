@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Mail, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react'
 import { cx } from '../../components/ui'
@@ -6,6 +6,7 @@ import { RouteAnnouncer } from '../../components/layout/RouteAnnouncer'
 import { useAgencySite } from '../site/SiteProvider'
 import { useSession } from '../auth/session'
 import { useHasPackages } from './catalogue'
+import { LanguageSwitcher, useLanguage } from '../../i18n'
 
 export function whatsappLink(number: string, text?: string) {
   const digits = number.replace(/[^0-9]/g, '')
@@ -18,20 +19,26 @@ export function PublicLayout() {
   const { data: session } = useSession()
   const [open, setOpen] = useState(false)
   const hasPackages = useHasPackages()
+  const { lang, t } = useLanguage()
+  // Only the public pages follow the website language; staff screens stay English.
+  useEffect(() => {
+    document.documentElement.lang = lang
+    return () => { document.documentElement.lang = 'en' }
+  }, [lang])
   const nav = [
-    { to: '/', label: 'Home', end: true },
-    ...(hasPackages ? [{ to: '/packages', label: 'Packages' }, { to: '/destinations', label: 'Destinations' }] : []),
-    { to: '/services', label: 'Services' },
-    ...(settings.website.about_summary ? [{ to: '/about', label: 'About' }] : []),
-    { to: '/contact', label: 'Contact' },
+    { to: '/', label: t('Home'), end: true },
+    ...(hasPackages ? [{ to: '/packages', label: t('Packages') }, { to: '/destinations', label: t('Destinations') }] : []),
+    { to: '/services', label: t('Services') },
+    ...(settings.website.about_summary ? [{ to: '/about', label: t('About') }] : []),
+    { to: '/contact', label: t('Contact') },
   ]
-  const account = session?.user.type === 'customer' ? { to: '/account', label: 'My account' } : session?.user.type === 'staff' ? { to: '/admin', label: 'Dashboard' } : { to: '/login', label: 'Sign in' }
+  const account = session?.user.type === 'customer' ? { to: '/account', label: t('My account') } : session?.user.type === 'staff' ? { to: '/admin', label: t('Dashboard') } : { to: '/login', label: t('Sign in') }
   const social = Object.entries(settings.social).filter(([, url]) => url) as [string, string][]
   const socialLabels: Record<string, string> = { facebook: 'Facebook', instagram: 'Instagram', x: 'X', linkedin: 'LinkedIn', youtube: 'YouTube', tiktok: 'TikTok' }
 
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">Skip to content</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2">{t('Skip to content')}</a>
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2 font-semibold tracking-tight text-slate-900">
@@ -41,11 +48,15 @@ export function PublicLayout() {
             {nav.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx('rounded-lg px-3 py-2 text-sm font-medium', isActive ? 'text-brand' : 'text-slate-600 hover:text-slate-900')}>{n.label}</NavLink>
             ))}
+            <LanguageSwitcher className="ml-2 flex items-center gap-1" />
             <Link to={account.to} className="ml-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-on-brand hover:brightness-110">{account.label}</Link>
           </nav>
-          <button type="button" className="rounded-lg p-2 md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-nav" aria-label="Toggle menu">
+          <div className="flex items-center gap-1 md:hidden">
+          <LanguageSwitcher className="flex items-center gap-1" />
+          <button type="button" className="rounded-lg p-2" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-nav" aria-label={t('Toggle menu')}>
             {open ? <X className="size-6" /> : <Menu className="size-6" />}
           </button>
+          </div>
         </div>
         {open && (
           <nav id="mobile-nav" aria-label="Mobile" className="border-t border-slate-100 px-4 pb-4 md:hidden">
@@ -73,13 +84,13 @@ export function PublicLayout() {
             )}
           </div>
           <div>
-            <p className="font-semibold text-white">Services</p>
+            <p className="font-semibold text-white">{t('Services')}</p>
             <ul className="mt-3 space-y-2 text-sm">
               {site.services.slice(0, 6).map((s) => <li key={s.key}><Link className="hover:text-white" to={`/services/${s.key}`}>{s.name}</Link></li>)}
             </ul>
           </div>
           <div>
-            <p className="font-semibold text-white">Contact</p>
+            <p className="font-semibold text-white">{t('Contact')}</p>
             <ul className="mt-3 space-y-2 text-sm">
               {agency.contact.address.length > 0 && <li className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />{agency.contact.address.join(', ')}</li>}
               {agency.contact.phone && <li className="flex gap-2"><Phone className="mt-0.5 size-4 shrink-0" aria-hidden /><a href={`tel:${agency.contact.phone}`} className="hover:text-white">{agency.contact.phone}</a></li>}
@@ -87,12 +98,12 @@ export function PublicLayout() {
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/10 py-5 text-center text-xs text-white/60">© {new Date().getFullYear()} {agency.name}. All rights reserved.</div>
+        <div className="border-t border-white/10 py-5 text-center text-xs text-white/60">© {new Date().getFullYear()} {agency.name}. {t('All rights reserved.')}</div>
       </footer>
 
       {agency.contact.whatsapp && (
-        <a href={whatsappLink(agency.contact.whatsapp, `Hello ${agency.name}, I would like to make an enquiry.`)} target="_blank" rel="noopener noreferrer"
-          className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-medium text-white shadow-lg hover:brightness-105" aria-label="Chat with us on WhatsApp">
+        <a href={whatsappLink(agency.contact.whatsapp, t('Hello {agency}, I would like to make an enquiry.', { agency: agency.name }))} target="_blank" rel="noopener noreferrer"
+          className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 font-medium text-white shadow-lg hover:brightness-105" aria-label={t('Chat with us on WhatsApp')}>
           <MessageCircle className="size-5" aria-hidden /><span className="hidden sm:inline">WhatsApp</span>
         </a>
       )}
