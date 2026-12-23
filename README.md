@@ -130,6 +130,7 @@ docker compose exec app php artisan system:status
 - [Deployment](docs/deployment.md) · [Shared hosting / cPanel](docs/cpanel-deployment.md) · [Backup and restore](docs/backup-restore.md) · [Operations and monitoring](docs/operations.md)
 - [Environment variables](docs/environment.md) · [E-mail sender name and delivery (SPF, DKIM, DMARC)](docs/email.md)
 - [Link previews, robots.txt and sitemap.xml](docs/seo.md)
+- [Payments: test checklist before going live](docs/payments-go-live.md)
 - [API](docs/api.md) · [OpenAPI spec](docs/openapi.json)
 - [Initial agency and content compliance](docs/compliance.md)
 - [Roadmap and incomplete functionality](docs/roadmap.md)

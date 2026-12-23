@@ -229,6 +229,7 @@ upgrade and start the previous image tag (`APP_VERSION=<previous> docker compose
 - [ ] `BACKUP_AGE_RECIPIENTS` set, first backup done, off-site copy configured, restore drill passed
 - [ ] `MONITORING_TOKEN` set and an external monitor polling `/api/v1/health/details`
 - [ ] System status shows no warnings
+- [ ] Each payment gateway passed the test-mode checklist in [payments-go-live.md](payments-go-live.md)
 
 ## 12. Without Docker
 
