@@ -20,6 +20,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Contact enquiries | ✅ | Website form → admin inbox |
 | Customer portal | ✅ | Profile, password, e-mail confirmation, bookings (travellers, accept/decline quotations), online payment, payment history, receipts, invoice and quotation PDFs, refund requests |
 | Audit log | ✅ | Agency and platform views |
+| Error tracking | ✅ | Optional Sentry for server exceptions (off without a DSN), website crash reports through the platform's own API with a crash screen instead of a blank page; personal data scrubbed on the server before anything is logged or sent. |
 | Two-step sign-in | ✅ | Staff and platform administrators: authenticator app (TOTP) with replay protection, 8 one-time recovery codes, password re-check for changes, requirement per agency and for platform administrators (setup screen until met), resets by managers, administrators or a server command, all audited. Customers do not use it. |
 | Docker / deployment | ✅ | Compose stack verified locally |
 | OpenAPI | 🟡 | Every endpoint, auth, permission and error documented; request/response bodies are generic objects |

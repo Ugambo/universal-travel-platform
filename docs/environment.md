@@ -39,6 +39,10 @@ documented by Laravel; the ones with platform-specific meaning are listed here.
 | `LOG_STDERR_FORMATTER` | | Docker: `Monolog\Formatter\JsonFormatter` (one JSON object per line, with `extra.request_id`). |
 | `LOG_SLACK_WEBHOOK_URL` / `LOG_SLACK_LEVEL` | / `error` | Optional error alerts to Slack: `LOG_CHANNEL=stack`, `LOG_STACK=stderr,slack` (see [operations.md](operations.md#external-monitoring)). |
 | `MONITORING_TOKEN` | | Bearer token for `GET /api/v1/health/details` (32+ characters). Empty: endpoint disabled (404). |
+| `SENTRY_LARAVEL_DSN` | | Optional Sentry project DSN for error tracking (server and website errors, with personal data removed). Empty: nothing is sent; errors are only logged. See [operations.md](operations.md#error-tracking). |
+| `SENTRY_ENVIRONMENT` | `APP_ENV` | Environment name shown in Sentry. |
+| `SENTRY_TRACES_SAMPLE_RATE` | (off) | Performance tracing share, `0`–`1`. Leave empty unless needed. |
+| `VITE_APP_VERSION` | | Website build only: release id sent with browser error reports. Docker sets it from `APP_VERSION`; the shared-hosting package from the commit id. |
 | `MONITOR_QUEUE_MAX_WAIT_MINUTES` | `10` | Oldest waiting job older than this: queue reported critical (worker down or overloaded). |
 | `MONITOR_SCHEDULER_MAX_SILENCE_MINUTES` | `5` | No scheduler heartbeat for this long: scheduler reported critical. |
 | `MONITOR_MIN_FREE_DISK_PERCENT` | `10` | Local upload disks with less free space are reported. |

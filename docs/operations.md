@@ -80,6 +80,51 @@ so the container logs stay complete).
   the database audit log (Platform console → Audit log, Agency console → Audit log), not only in
   the container logs.
 
+## Error tracking
+
+Errors are always written to the logs (above). Optionally they can also go to
+[Sentry](https://sentry.io) (hosted, with a free tier, or self-hosted), which groups them, shows
+how often each happens and can e-mail you about new ones.
+
+**What is reported**
+
+- **Server errors**: every exception Laravel reports (the ones that produce a 500, failed queued
+  jobs, failed scheduled commands). Expected outcomes (validation errors, 401/403/404, rate
+  limits) are not reported.
+- **Website errors**: when a page crashes in a visitor's browser (a JavaScript error, a failed
+  promise or a page that cannot render), the website sends a short report to its own server at
+  `POST /api/v1/client-errors` (at most 5 per page view; 10 per minute per visitor). The server
+  scrubs it and logs it as a `Browser error: …` warning line with `browser_error: true`. Search
+  for it with `docker compose logs app | grep "Browser error"` (cPanel: in
+  `storage/logs/laravel.log`). No third-party script runs on the website. Visitors see a
+  "Something went wrong on this page" screen with a Reload button instead of a blank page. After
+  a deployment, old tabs that ask for script files that no longer exist reload once by
+  themselves; those are not reported.
+
+**What is never sent**: request bodies (form values, passwords), cookies, query strings (tokens
+in reset and invitation links), all request headers except `Accept`, `Content-Type`,
+`Content-Length`, `User-Agent`, `Host` and `X-Request-Id`, function arguments in stack traces,
+IP addresses, users' names and e-mail addresses (only the numeric user id), SQL text (it holds the
+values), e-mail addresses and long numbers (card-like or phone numbers) anywhere in a message,
+and values whose key looks like a password, token, key, card or passport. This is done on the
+server (`ErrorScrubber`) before anything leaves it, and it cannot be switched off by
+configuration. Each event carries the `request_id` (to find the full log lines) and the agency's
+public uuid.
+
+**Turning it on**
+
+1. Create a project in Sentry (platform: *Laravel*) and copy its DSN.
+2. In `.env`: `SENTRY_LARAVEL_DSN=<the DSN>`. Optional: `SENTRY_ENVIRONMENT=production`
+   (default: `APP_ENV`). The release is `APP_VERSION`, so you can see which deployment an error
+   started in; the website sends the same id when it was built with it (Docker passes
+   `APP_VERSION` to the build; the shared-hosting package uses the commit id).
+3. Apply it: `docker compose up -d app queue scheduler` (cPanel: `php artisan config:cache`).
+4. Check it: `php artisan sentry:test` sends a test event; it should appear in Sentry within a
+   minute. On a restricted network, allow outgoing HTTPS to the DSN's host.
+
+Leave `SENTRY_TRACES_SAMPLE_RATE` empty unless you want performance tracing (it sends far more
+data, and counts against Sentry's quota). Without a DSN nothing is sent anywhere.
+
 ## Queue worker
 
 `queue` runs `php artisan queue:work --tries=3 --backoff=10 --timeout=120 --max-time=3600 --memory=256`.
@@ -122,6 +167,6 @@ failure (with the exit code and the end of its output); the system status shows 
 | "Backups … overdue" | System status → Scheduler | The scheduler is stopped, or backups keep failing (above). |
 | An agency's custom domain shows a TLS error | `docker compose logs caddy | grep <domain>` | The domain must be verified first (Agency console → Domains → Check DNS) and must point at the server. `curl https://platform.example.com/api/v1/tls/ask?domain=<domain>` must return 200. |
 | Someone lost their phone and recovery codes (two-step sign-in) | Confirm who they are first (in person or by a phone call to a known number), never by e-mail alone | Agency staff: an agency manager uses **Staff → Reset two-step**. Another administrator: **Administrators → Reset two-step**. Nobody left who can (for example the only owner): `docker compose exec app php artisan users:reset-two-factor <email>` (cPanel: `php artisan users:reset-two-factor <email>` in the app folder). It is recorded in the audit log; ask them to set it up again straight away. |
-| Users report an error | Ask for the time and the `X-Request-Id` (browser dev tools → Network → response headers) | `docker compose logs app | grep <id>` |
+| Users report an error | Ask for the time and the page. Sentry (if set up) or `grep "Browser error"` for website crashes; the `X-Request-Id` (browser dev tools → Network → response headers) for a failed request | `docker compose logs app | grep <id>` |
 | Disk filling up | System status storage checks, `docker system df` | Old images: `docker image prune`; local backups: lower `BACKUP_RETENTION_DAYS` (off-site copies keep history). |
 | Suspected compromise | | Rotate `DB_PASSWORD`, `MONITORING_TOKEN`, SMTP and S3 credentials. Ask agencies to rotate gateway keys. `APP_KEY` rotation needs re-encryption of stored secrets (not automated). Review the audit logs. |

@@ -123,6 +123,11 @@ with `X-Agency-Id: <uuid>`; membership is verified on every request.
 
 ## Infrastructure endpoints
 
+`POST /api/v1/client-errors` (public, 10/min per IP; used by the website itself):
+`{ "kind": "error" | "unhandledrejection" | "render", "message": "...", "url"?, "stack"?, "component_stack"?, "release"? }`
+→ `202 {"data": {"received": true}}`. The report is scrubbed, logged and, if configured, forwarded
+to Sentry (see operations.md → Error tracking).
+
 These answer for any `Host` (no tenant resolution), so load balancers, container health checks and
 the TLS terminator can call them on internal addresses:
 

@@ -7,6 +7,9 @@ WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
+# Release id sent with browser error reports (docs/operations.md, Error tracking).
+ARG APP_VERSION=
+ENV VITE_APP_VERSION=$APP_VERSION
 RUN npm run build
 
 FROM nginx:1.27-alpine

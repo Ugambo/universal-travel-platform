@@ -110,6 +110,8 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-}
     image: utp-web:${APP_VERSION:-latest}
     ports:
       # With the tls profile, bind to 127.0.0.1 (HTTP_BIND) so only Caddy is public.

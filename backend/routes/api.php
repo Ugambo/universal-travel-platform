@@ -28,6 +28,7 @@ use App\Modules\Identity\Http\Controllers\TwoFactorController;
 use App\Modules\Insurance\Http\Controllers\InsurancePlanController;
 use App\Modules\Insurance\Http\Controllers\PublicInsuranceController;
 use App\Modules\Integrations\Http\Controllers\IntegrationController;
+use App\Modules\Operations\Http\Controllers\ClientErrorController;
 use App\Modules\Operations\Http\Controllers\SystemStatusController;
 use App\Modules\Payments\Http\Controllers\CustomerPaymentController;
 use App\Modules\Payments\Http\Controllers\DocumentController;
@@ -87,6 +88,7 @@ Route::prefix('v1')->group(function () {
 
     Route::post('agencies/register', AgencySignupController::class)->middleware('throttle:auth');
     Route::post('contact', [EnquiryController::class, 'submit'])->middleware(['tenant.public', 'throttle:public-forms']);
+    Route::post('client-errors', ClientErrorController::class)->middleware('throttle:client-errors');
 
     // Payment gateway webhooks: authenticated by each agency's own signing secret, not by a session.
     Route::post('webhooks/payments/{gateway}/{agency}', WebhookController::class)->middleware('throttle:webhooks');

@@ -18,7 +18,8 @@ rm -rf "$STAGE" "$ARCHIVE"
 mkdir -p "$STAGE"
 
 echo "2/5 Build the website (frontend)"
-(cd "$ROOT/frontend" && npm ci --no-audit --no-fund && npm run build)
+(cd "$ROOT/frontend" && npm ci --no-audit --no-fund \
+  && VITE_APP_VERSION="$(git -C "$ROOT" rev-parse --short HEAD)" npm run build)
 
 echo "3/5 Copy the backend from the last commit and install production packages"
 git -C "$ROOT" archive HEAD backend | tar -x -C "$STAGE"

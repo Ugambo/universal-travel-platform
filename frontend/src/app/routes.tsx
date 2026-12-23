@@ -5,6 +5,7 @@ import { FullPageMessage, Spinner } from '../components/ui'
 import { RequireAuth } from '../features/auth/RequireAuth'
 import { PublicLayout } from '../features/public/PublicLayout'
 import { NotFoundPage } from '../features/public/NotFoundPage'
+import { RouteError } from './RouteError'
 
 const HomePage = lazy(() => import('../features/public/HomePage'))
 const ServicesPage = lazy(() => import('../features/public/ServicesPage'))
@@ -233,5 +234,6 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
 }
 
 export function createAppRouter(kind: Site['kind']) {
-  return createBrowserRouter(routesFor(kind))
+  // Every top-level route gets the error screen, so a crash never leaves a blank page.
+  return createBrowserRouter(routesFor(kind).map((route) => ({ ...route, errorElement: <RouteError /> })))
 }

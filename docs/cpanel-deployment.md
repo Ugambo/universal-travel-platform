@@ -141,6 +141,9 @@ MAIL_PORT=465
 MAIL_USERNAME=no-reply@hjsglobalbridge.com
 MAIL_PASSWORD="the mailbox password"
 MAIL_FROM_ADDRESS=no-reply@hjsglobalbridge.com
+
+# Optional: error tracking in Sentry (docs/operations.md → Error tracking). Empty = off.
+SENTRY_LARAVEL_DSN=
 ```
 
 Put values with spaces in quotes and write nothing after a value on the same line. For mail

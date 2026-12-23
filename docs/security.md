@@ -20,6 +20,11 @@
   manager can reset staff who work only for that agency; platform administrators can reset other
   administrators; as a last resort `php artisan users:reset-two-factor <email>` on the server.
   Customers do not use two-step sign-in.
+- **Error reports**: optional Sentry reporting (off without a DSN). Personal data is removed on the
+  server before sending (bodies, cookies, query strings, most headers, stack-frame arguments,
+  user details except the id, SQL text, e-mail addresses, long numbers); `send_default_pii` is
+  fixed to false. Website crashes are reported to the site's own API, not to a third-party script.
+  See [operations.md](operations.md#error-tracking).
 - **Rate limiting**: login/registration/reset 10/min per IP and 5/min per e-mail+IP; two-step codes
   10/min per IP (and 5 per pending sign-in); two-step settings 10/min per user; public forms
   10/min; uploads; global API 180/min.
