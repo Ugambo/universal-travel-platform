@@ -7,6 +7,7 @@ use App\Modules\Agencies\Services\AgencyUrlService;
 use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Enquiries\Models\ContactEnquiry;
 use App\Modules\Enquiries\Notifications\NewEnquiryReceived;
+use App\Support\Mail\MailBrand;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
@@ -27,7 +28,7 @@ class EnquiryService
 
         if ($agency->email) {
             Notification::route('mail', $agency->email)->notify(
-                new NewEnquiryReceived($enquiry, $agency->name, $this->urls->frontendBase($agency).'/admin/enquiries')
+                new NewEnquiryReceived($enquiry, $agency->name, $this->urls->frontendBase($agency).'/admin/enquiries', MailBrand::forAgency($agency))
             );
         }
 

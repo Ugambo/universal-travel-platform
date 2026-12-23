@@ -75,7 +75,8 @@ Fill in `.env` (all variables: [environment.md](environment.md)):
 - `PLATFORM_CENTRAL_DOMAINS=platform.example.com,www.platform.example.com` and
   `PLATFORM_BASE_DOMAIN=platform.example.com`
 - `DB_PASSWORD`, `DB_ROOT_PASSWORD`: long random values (`openssl rand -hex 24`)
-- `MAIL_*`: your SMTP service
+- `MAIL_*`: your SMTP service, with `MAIL_FROM_ADDRESS` on a domain that has SPF, DKIM and DMARC
+  records ([email.md](email.md)). Customers see the agency's name as the sender.
 - `TLS_DOMAINS="platform.example.com www.platform.example.com"`, `ACME_EMAIL`, and
   `HTTP_BIND=127.0.0.1` (nginx reachable only through Caddy)
 - `BACKUP_AGE_RECIPIENTS=age1…` (the public key from section 1) and, for off-site copies,
@@ -217,6 +218,7 @@ upgrade and start the previous image tag (`APP_VERSION=<previous> docker compose
 - [ ] `TENANCY_TRUST_TENANT_HEADER=false`, `SESSION_SECURE_COOKIE=true`, `SESSION_DOMAIN=null`
 - [ ] `SETUP_TOKEN` empty after installation
 - [ ] SMTP configured (system status: no "E-mail is not delivered")
+- [ ] SPF, DKIM and DMARC pass for `MAIL_FROM_ADDRESS` (Gmail → Show original), see [email.md](email.md)
 - [ ] HTTPS works for the central domain and an agency subdomain; HTTP redirects
 - [ ] `HTTP_BIND=127.0.0.1` when Caddy is in front (nginx not reachable directly)
 - [ ] Only ports 22, 80 and 443 open; MySQL is not published

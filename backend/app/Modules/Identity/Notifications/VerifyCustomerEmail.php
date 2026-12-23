@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity\Notifications;
 
+use App\Support\Mail\MailBrand;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -11,7 +12,7 @@ class VerifyCustomerEmail extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public readonly string $url, public readonly string $brand) {}
+    public function __construct(public readonly string $url, public readonly string $brand, public readonly ?MailBrand $mailBrand = null) {}
 
     public function via(object $notifiable): array
     {
@@ -20,7 +21,7 @@ class VerifyCustomerEmail extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        return MailBrand::messageFor($this->mailBrand)
             ->subject("Confirm your e-mail address for {$this->brand}")
             ->greeting("Hello {$notifiable->name},")
             ->line('Please confirm that this e-mail address belongs to you. Your bookings and quotations become visible in your account once it is confirmed.')

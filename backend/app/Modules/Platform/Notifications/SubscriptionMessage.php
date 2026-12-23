@@ -2,6 +2,7 @@
 
 namespace App\Modules\Platform\Notifications;
 
+use App\Support\Mail\MailBrand;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -29,7 +30,8 @@ class SubscriptionMessage extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $mail = (new MailMessage)->subject($this->subject);
+        // Sent by the platform operator, so it carries the platform's own name.
+        $mail = MailBrand::platform()->message()->subject($this->subject);
         foreach ($this->lines as $line) {
             $mail->line($line);
         }

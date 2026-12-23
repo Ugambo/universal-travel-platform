@@ -8,6 +8,7 @@ use App\Modules\Agencies\Services\AgencyUrlService;
 use App\Modules\Identity\Notifications\AccountInvitation;
 use App\Modules\Identity\Notifications\ResetPassword;
 use App\Modules\Platform\Support\PlatformSettings;
+use App\Support\Mail\MailBrand;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -41,18 +42,18 @@ class PasswordResetService
 
     public function sendReset(User $user, ?Agency $agency): void
     {
-        $user->notify(new ResetPassword($this->linkFor($user, $agency), $agency?->name ?? PlatformSettings::name()));
+        $user->notify(new ResetPassword($this->linkFor($user, $agency), $agency?->name ?? PlatformSettings::name(), MailBrand::for($agency)));
     }
 
     public function sendInvitation(User $user, Agency $agency): void
     {
-        $user->notify(new AccountInvitation($this->linkFor($user, $agency, '/set-password'), $agency->name));
+        $user->notify(new AccountInvitation($this->linkFor($user, $agency, '/set-password'), $agency->name, MailBrand::forAgency($agency)));
     }
 
     /** Invitation to the platform console (central domain). */
     public function sendPlatformInvitation(User $user, string $platformName): void
     {
-        $user->notify(new AccountInvitation($this->linkFor($user, null, '/set-password'), $platformName));
+        $user->notify(new AccountInvitation($this->linkFor($user, null, '/set-password'), $platformName, new MailBrand($platformName, $this->urls->frontendBase())));
     }
 
     public function reset(int $userId, string $token, string $password): ?User

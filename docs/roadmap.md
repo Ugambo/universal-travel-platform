@@ -35,7 +35,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Quotations | ✅ | Versioned, itemised, exact integer-cent totals, validity dates, superseding, daily expiry job |
 | Customer acceptance | ✅ | Portal accept/decline; staff can record an answer received by phone with a required note |
 | Travellers | 🟡 | Per-booking traveller details with encrypted, masked passports. Not yet linked to the reusable CRM `travellers` table. |
-| Notifications | 🟡 | Queued e-mails for new requests, quotations, answers and key status changes. No per-agency templates, SMS or WhatsApp. |
+| Notifications | 🟡 | Queued e-mails for new requests, quotations, answers and key status changes, sent under the agency's name with replies going to the agency ([email.md](email.md)). No per-agency templates, SMS or WhatsApp. |
 | Dashboard | ✅ | Live database metrics with date ranges and table views |
 | Payment and confirmation | ✅ | See milestone 3. A booking can be confirmed only once the requested deposit (or the full amount) has been received; confirmation itself stays a manual staff decision, made after suppliers confirm. |
 

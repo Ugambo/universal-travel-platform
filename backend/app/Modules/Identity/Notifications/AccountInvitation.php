@@ -2,6 +2,7 @@
 
 namespace App\Modules\Identity\Notifications;
 
+use App\Support\Mail\MailBrand;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -11,7 +12,7 @@ class AccountInvitation extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public readonly string $url, public readonly string $agencyName) {}
+    public function __construct(public readonly string $url, public readonly string $agencyName, public readonly ?MailBrand $mailBrand = null) {}
 
     public function via(object $notifiable): array
     {
@@ -20,7 +21,7 @@ class AccountInvitation extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        return MailBrand::messageFor($this->mailBrand)
             ->subject("You have been invited to {$this->agencyName}")
             ->greeting("Hello {$notifiable->name},")
             ->line("An account has been created for you on the {$this->agencyName} administration dashboard.")

@@ -76,13 +76,13 @@ class VisaNotifier
     private function toAgency(Agency $agency, BookingMessage $message): void
     {
         if ($agency->email) {
-            Notification::route('mail', $agency->email)->notify($message);
+            Notification::route('mail', $agency->email)->notify($message->forAgency($agency));
         }
     }
 
     private function toApplicant(VisaApplication $application, BookingMessage $message): void
     {
-        Notification::route('mail', $application->email)->notify($message);
+        Notification::route('mail', $application->email)->notify($message->forAgency($application->agency, replyToAgency: true));
     }
 
     private function adminUrl(Agency $agency, VisaApplication $application): string

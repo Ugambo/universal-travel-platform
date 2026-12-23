@@ -32,6 +32,8 @@ documented by Laravel; the ones with platform-specific meaning are listed here.
 | `TRUSTED_PROXIES` | `127.0.0.1` | Proxies whose `X-Forwarded-*` headers Laravel trusts. With the bundled nginx (FastCGI) this does not need changing. |
 | `APP_VERSION` | | Release identifier shown in the system status (Docker: also the image tag; set it before `docker compose build`). |
 | `MAIL_MAILER` | `log` | Use `smtp` (or another transport) in production; `log` only writes at debug level. |
+| `MAIL_FROM_ADDRESS` | `no-reply@example.com` | Sending address for every e-mail. Use a domain with SPF, DKIM and DMARC records ([email.md](email.md)). Agency e-mails show the agency's name with this address and reply to the agency. |
+| `MAIL_FROM_NAME` | `APP_NAME` | Sender name only for e-mails that carry no agency or platform brand. |
 | `LOG_LEVEL` | `debug` | `info` or higher in production. |
 | `LOG_CHANNEL` | `stack` | Docker: `stderr` (set by docker-compose.yml), so logs go to `docker compose logs`. |
 | `LOG_STDERR_FORMATTER` | | Docker: `Monolog\Formatter\JsonFormatter` (one JSON object per line, with `extra.request_id`). |

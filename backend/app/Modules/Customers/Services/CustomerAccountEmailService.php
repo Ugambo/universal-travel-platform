@@ -8,6 +8,7 @@ use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Notifications\SignInEmailChanged;
 use App\Modules\Identity\Services\EmailVerificationService;
 use App\Modules\Tenancy\TenantContext;
+use App\Support\Mail\MailBrand;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -71,7 +72,7 @@ class CustomerAccountEmailService
         [$updated, $user, $previous] = $change;
         if ($user !== null) {
             $this->verification->send($user, $agency);
-            Notification::route('mail', $previous)->notify(new SignInEmailChanged($agency->name, self::mask($user->email), $agency->email));
+            Notification::route('mail', $previous)->notify(new SignInEmailChanged($agency->name, self::mask($user->email), $agency->email, MailBrand::forAgency($agency)));
         }
 
         return $updated;

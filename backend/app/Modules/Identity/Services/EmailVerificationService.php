@@ -8,6 +8,7 @@ use App\Modules\Agencies\Services\AgencyUrlService;
 use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Customers\Services\CustomerService;
 use App\Modules\Identity\Notifications\VerifyCustomerEmail;
+use App\Support\Mail\MailBrand;
 
 /**
  * Proof that a customer controls their e-mail address. Until it is verified the
@@ -33,7 +34,7 @@ class EmailVerificationService
             return;
         }
         $url = $this->urls->frontendBase($agency).'/verify-email?token='.urlencode($this->token($user));
-        $user->notify(new VerifyCustomerEmail($url, $agency->name));
+        $user->notify(new VerifyCustomerEmail($url, $agency->name, MailBrand::forAgency($agency)));
     }
 
     public function token(User $user, ?int $expires = null): string

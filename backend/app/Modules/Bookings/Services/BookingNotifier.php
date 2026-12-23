@@ -82,13 +82,13 @@ class BookingNotifier
     public function toAgency(Agency $agency, BookingMessage $message): void
     {
         if ($agency->email) {
-            Notification::route('mail', $agency->email)->notify($message);
+            Notification::route('mail', $agency->email)->notify($message->forAgency($agency));
         }
     }
 
     public function toContact(Booking $booking, BookingMessage $message): void
     {
-        Notification::route('mail', $booking->contact_email)->notify($message);
+        Notification::route('mail', $booking->contact_email)->notify($message->forAgency($booking->agency, replyToAgency: true));
     }
 
     public function adminUrl(Agency $agency, Booking $booking): string
