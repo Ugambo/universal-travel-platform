@@ -249,7 +249,7 @@ class VisaApplicationService
 
     public function load(VisaApplication $application): VisaApplication
     {
-        return $application->load(['service', 'customer', 'assignee', 'documents.uploader', 'documents.reviewer', 'history.actor']);
+        return $application->load(['service', 'customer', 'assignee', 'documents.uploader', 'documents.reviewer', 'history.actor', 'feeBooking']);
     }
 
     private function customerMove(VisaApplication $application, User $actor, string $to, array $from, ?string $note, string $event, string $summary, string $refusal): VisaApplication

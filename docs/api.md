@@ -177,6 +177,22 @@ the nginx access log and every Laravel log line for the request.
   already uses it (deleted accounts included). Staff and other agencies' logins do not conflict.
 - Customers cannot change their own sign-in e-mail from the portal.
 
+## Visa fee payment
+
+Visa fees are paid through a booking linked to the application (`fee_booking` on the application), so
+they use the same gateway checkout, server-side verification, webhooks, receipts, refunds and exports
+as any booking. Nothing is marked paid except by a verified gateway payment or money staff record.
+
+- `POST /api/v1/agency/visa-applications/{reference}/fee-request` (`visa.manage` and
+  `quotations.manage`): `{ "service_fee": "150", "government_fee"?: "127", "valid_until"?: "2027-01-10",
+  "notes"?: "..." }`. Creates a `visa_assistance` booking for the application's customer, in the visa
+  service's currency, with a quotation (one line per non-zero fee) and sends it: the customer is
+  e-mailed, accepts it on their booking page and pays there. `409 visa_fees_already_requested` while a
+  fee booking that is not cancelled exists; `409 visa_application_closed` once the application is
+  completed, rejected or cancelled. Audit-logged as `visa.fees_requested`.
+- Application responses (staff and customer) include `fee_booking`: `reference`, `status`,
+  `status_label`, `payment_status`, `currency`, `total`, `amount_paid`, `outstanding`, or `null`.
+
 ## Saved travellers
 
 People a customer often books for, kept on their profile (at most 20). Passport numbers are encrypted

@@ -3,6 +3,7 @@
 namespace App\Modules\Visa\Models;
 
 use App\Models\User;
+use App\Modules\Bookings\Models\Booking;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Tenancy\Concerns\BelongsToAgency;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +70,12 @@ class VisaApplication extends Model
     public function history(): HasMany
     {
         return $this->hasMany(VisaApplicationStatusHistory::class)->orderBy('id');
+    }
+
+    /** @return BelongsTo<Booking, $this> */
+    public function feeBooking(): BelongsTo
+    {
+        return $this->belongsTo(Booking::class, 'fee_booking_id');
     }
 
     public function maskedPassport(): ?string

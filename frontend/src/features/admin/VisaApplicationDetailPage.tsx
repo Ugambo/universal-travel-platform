@@ -15,6 +15,7 @@ import { applicantPayload, applicantSchema, type ApplicantValues } from '../visa
 import { documentLabels } from '../visa/labels'
 import { DocumentList, DocumentUpload, VisaDisclaimer, VisaFees, VisaHistory, VisaStatusBadge } from '../visa/shared'
 import { useAdmin } from './context'
+import { StaffVisaFeesCard } from '../visa/VisaFeePayment'
 
 function StatusCard({ a, options, onChange }: { a: VisaApplication; options: VisaOptions; onChange: (a: VisaApplication) => void }) {
   const toast = useToast()
@@ -180,6 +181,7 @@ export default function VisaApplicationDetailPage() {
               {notes !== null && <Button size="sm" loading={update.isPending} onClick={() => update.mutate({ internal_notes: notes || null })}>Save notes</Button>}
             </div>
           </Card>
+          <StaffVisaFeesCard a={a} canRequest={can('quotations.manage')} onChanged={(n) => { set(n); toast.success('Quotation sent to the customer') }} />
           <Card title="Fees when applied"><VisaFees service={a.service} className="space-y-3 text-sm" /></Card>
           <VisaDisclaimer text={a.disclaimer} compact />
         </div>

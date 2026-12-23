@@ -2,6 +2,7 @@
 
 namespace App\Modules\Visa\Http\Resources;
 
+use App\Modules\Bookings\Support\BookingStatus;
 use App\Modules\Visa\Models\VisaApplication;
 use App\Modules\Visa\Models\VisaApplicationDocument;
 use App\Modules\Visa\Models\VisaApplicationStatusHistory;
@@ -68,6 +69,17 @@ class VisaApplicationResource extends JsonResource
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
             'disclaimer' => VisaCatalog::DISCLAIMER,
+            // Fees are paid through this booking (the same verified checkout as any booking).
+            'fee_booking' => $this->whenLoaded('feeBooking', fn () => $this->feeBooking ? [
+                'reference' => $this->feeBooking->reference,
+                'status' => $this->feeBooking->status,
+                'status_label' => BookingStatus::LABELS[$this->feeBooking->status] ?? $this->feeBooking->status,
+                'payment_status' => $this->feeBooking->payment_status,
+                'currency' => $this->feeBooking->currency,
+                'total' => $this->feeBooking->total,
+                'amount_paid' => $this->feeBooking->amount_paid,
+                'outstanding' => $this->feeBooking->outstanding(),
+            ] : null),
             'documents_count' => $this->documents_count ?? ($this->relationLoaded('documents') ? $this->documents->count() : null),
             'documents' => $this->whenLoaded('documents', fn () => $this->documents->map(fn (VisaApplicationDocument $d) => $this->document($d, $staff, $open))->all()),
             'history' => $this->whenLoaded('history', fn () => $this->history->map(fn (VisaApplicationStatusHistory $h) => [

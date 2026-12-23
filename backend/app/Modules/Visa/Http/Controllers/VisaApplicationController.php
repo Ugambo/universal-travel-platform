@@ -12,6 +12,7 @@ use App\Modules\Visa\Models\VisaApplication;
 use App\Modules\Visa\Models\VisaApplicationDocument;
 use App\Modules\Visa\Models\VisaService;
 use App\Modules\Visa\Services\VisaApplicationService;
+use App\Modules\Visa\Services\VisaFeeService;
 use App\Modules\Visa\Support\VisaCatalog;
 use App\Modules\Visa\Support\VisaStatus;
 use App\Support\Http\ApiException;
@@ -151,6 +152,23 @@ class VisaApplicationController extends Controller
     private function assigneeRule(?int $agencyId): array
     {
         return ['nullable', 'integer', Rule::exists('agency_user', 'user_id')->where('agency_id', $agencyId)->where('status', 'active')];
+    }
+
+    /** Creates the fee booking and sends the customer a quotation to accept and pay online. */
+    public function requestFees(Request $request, VisaApplication $application, VisaFeeService $fees): VisaApplicationResource
+    {
+        if (! $this->access->agencyCan($request->user(), $this->context->require(), 'quotations.manage')) {
+            throw ApiException::forbidden('Requesting fees sends a quotation: you need permission to manage quotations.', 'permission_denied');
+        }
+        $data = $request->validate([
+            'service_fee' => ['required', 'numeric', 'min:0', 'max:99999999'],
+            'government_fee' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            'valid_until' => ['nullable', 'date', 'after_or_equal:today'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+        $fees->request($application, $data, $request->user());
+
+        return $this->present($request, $this->applications->load($application->refresh()));
     }
 
     private function sensitive(Request $request): bool

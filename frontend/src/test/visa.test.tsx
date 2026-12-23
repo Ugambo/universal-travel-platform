@@ -127,6 +127,13 @@ describe('customer visa applications', () => {
     expect(screen.queryByRole('button', { name: 'Send for review' })).toBeNull()
   })
 
+  it('links to the fee payment the agency requested', async () => {
+    customer().on('GET /customer/visa-applications/VA-2612-ABC234', [200, { data: application({ fee_booking: { reference: 'BK-2612-FEE001', status: 'awaiting_payment', status_label: 'Awaiting payment', payment_status: 'unpaid', currency: 'USD', total: '280.00', amount_paid: '0.00', outstanding: '280.00' } }) }])
+    renderApp('/account/visa/VA-2612-ABC234')
+    expect(await screen.findByRole('link', { name: 'Pay fees' })).toHaveAttribute('href', '/account/bookings/BK-2612-FEE001')
+    expect(screen.getAllByText(/280\.00/).length).toBeGreaterThan(0)
+  })
+
   it('is not in the account menu when the agency does not offer visa assistance', async () => {
     const noVisa: Site = { ...site, services: site.services.filter((s) => s.key !== 'visa_assistance') }
     fakeServer().on('GET /site', [200, { data: noVisa }]).on('GET /auth/me', [200, { data: customerSession() }])
@@ -186,6 +193,30 @@ describe('agency visa administration', () => {
     await userEvent.type(within(dialog).getByLabelText(/Note to the applicant/), 'Scan is blurred.')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save review' }))
     await waitFor(() => expect(server.calls.find((c) => c.method === 'PUT')?.body).toEqual({ status: 'rejected', note: 'Scan is blurred.' }))
+  })
+
+  it('requests the fees as a quotation the customer pays online', async () => {
+    const fee = { reference: 'BK-2612-FEE001', status: 'quotation_sent' as const, status_label: 'Quotation sent', payment_status: 'unpaid', currency: 'USD', total: '0.00', amount_paid: '0.00', outstanding: '0.00' }
+    const server = staff([...permissions, 'quotations.manage']).on('GET /agency/visa-applications/VA-2612-ABC234', [200, { data: staffView() }])
+      .on('POST /agency/visa-applications/VA-2612-ABC234/fee-request', [200, { data: staffView({ fee_booking: fee }) }])
+    renderApp('/admin/visa/applications/VA-2612-ABC234')
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Request payment' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText(/Service fee/)).toHaveValue('150.00')
+    await userEvent.clear(within(dialog).getByLabelText(/Government/))
+    await userEvent.type(within(dialog).getByLabelText(/Government/), '130')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Send quotation' }))
+
+    expect(await screen.findByRole('link', { name: 'BK-2612-FEE001' })).toHaveAttribute('href', '/admin/bookings/BK-2612-FEE001')
+    expect(server.calls.find((c) => c.url.endsWith('/fee-request'))!.body).toEqual({ service_fee: '150.00', government_fee: '130', notes: null })
+  })
+
+  it('does not offer a fee request without permission to send quotations', async () => {
+    staff(['visa.manage']).on('GET /agency/visa-applications/VA-2612-ABC234', [200, { data: staffView() }])
+    renderApp('/admin/visa/applications/VA-2612-ABC234')
+    expect(await screen.findByRole('heading', { name: 'Fees when applied' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Request payment' })).toBeNull()
   })
 
   it('hides downloads and editing when the passport is masked for the viewer', async () => {

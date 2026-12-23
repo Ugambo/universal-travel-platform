@@ -10,6 +10,7 @@ import type { VisaApplication, VisaDocument } from '../../lib/types'
 import { visaStatusHelp } from '../visa/labels'
 import { DocumentList, DocumentUpload, RequirementList, VisaDisclaimer, VisaFees, VisaHistory, VisaStatusBadge } from '../visa/shared'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
+import { CustomerVisaFeesCard } from '../visa/VisaFeePayment'
 
 export default function VisaApplicationPage() {
   const { reference } = useParams()
@@ -56,6 +57,8 @@ export default function VisaApplicationPage() {
         {visaStatusHelp[a.status]}
         {a.status === 'documents_required' && a.history?.at(-1)?.note && <span className="mt-1 block">Agency note: {a.history.at(-1)?.note}</span>}
       </Alert>
+
+      <CustomerVisaFeesCard a={a} />
 
       {a.can_resubmit && (
         <Card title="Send back for review">

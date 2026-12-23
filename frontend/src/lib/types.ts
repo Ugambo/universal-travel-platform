@@ -786,6 +786,19 @@ export interface VisaApplication {
   assignee?: { id: number; name: string } | null
   internal_notes?: string | null
   passport_visible?: boolean
+  /** The booking through which the fees are quoted and paid. */
+  fee_booking?: VisaFeeBooking | null
+}
+
+export interface VisaFeeBooking {
+  reference: string
+  status: BookingStatus
+  status_label: string
+  payment_status: string
+  currency: string
+  total: string
+  amount_paid: string
+  outstanding: string
 }
 
 // ── Travel insurance ──────────────────────────────────────────────

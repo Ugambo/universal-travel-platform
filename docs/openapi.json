@@ -11561,6 +11561,73 @@
           }
         }
       }
+    },
+    "/agency/visa-applications/{application}/fee-request": {
+      "post": {
+        "summary": "Request the visa fees: creates the fee booking and sends the customer a quotation to accept and pay online",
+        "tags": [
+          "Visa"
+        ],
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Application reference"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "service_fee"
+                ],
+                "properties": {
+                  "service_fee": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "government_fee": {
+                    "type": "number",
+                    "minimum": 0,
+                    "nullable": true
+                  },
+                  "valid_until": {
+                    "type": "string",
+                    "format": "date",
+                    "nullable": true
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The application, with fee_booking"
+          },
+          "403": {
+            "description": "Needs quotations.manage"
+          },
+          "409": {
+            "description": "visa_fees_already_requested or visa_application_closed"
+          },
+          "422": {
+            "description": "Invalid (an amount above zero is required)"
+          }
+        }
+      }
     }
   },
   "components": {

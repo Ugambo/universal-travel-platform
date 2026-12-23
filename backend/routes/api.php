@@ -337,6 +337,7 @@ Route::prefix('v1')->group(function () {
             Route::get('visa-applications/{application}', [VisaApplicationController::class, 'show']);
             Route::put('visa-applications/{application}', [VisaApplicationController::class, 'update']);
             Route::post('visa-applications/{application}/status', [VisaApplicationController::class, 'status']);
+            Route::post('visa-applications/{application}/fee-request', [VisaApplicationController::class, 'requestFees']);
             Route::post('visa-applications/{application}/documents', [VisaApplicationController::class, 'uploadDocument'])->middleware('throttle:uploads');
             Route::put('visa-applications/{application}/documents/{document}', [VisaApplicationController::class, 'reviewDocument'])->whereNumber('document');
             Route::get('visa-applications/{application}/documents/{document}', [VisaApplicationController::class, 'downloadDocument'])->whereNumber('document')->middleware('throttle:documents');
