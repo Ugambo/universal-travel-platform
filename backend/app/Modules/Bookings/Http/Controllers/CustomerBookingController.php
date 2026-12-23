@@ -10,6 +10,7 @@ use App\Modules\Bookings\Models\Quotation;
 use App\Modules\Bookings\Services\BookingService;
 use App\Modules\Bookings\Services\QuotationService;
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Customers\Services\SavedTravellerService;
 use App\Support\Http\ApiException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -38,7 +39,12 @@ class CustomerBookingController extends Controller
 
     public function travellers(TravellersRequest $request, string $reference): BookingResource
     {
-        return $this->present($this->bookings->saveTravellers($this->find($request, $reference), $request->travellers(), 'customer'));
+        $booking = $this->bookings->saveTravellers($this->find($request, $reference), $request->travellers(), 'customer');
+        if ($request->saveToProfile() && $booking->customer) {
+            app(SavedTravellerService::class)->saveFromBooking($booking->customer, $booking);
+        }
+
+        return $this->present($booking);
     }
 
     public function respond(Request $request, string $reference, int $quotation): BookingResource

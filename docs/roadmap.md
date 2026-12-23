@@ -20,6 +20,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Contact enquiries | ✅ | Website form → admin inbox |
 | Customer portal | ✅ | Profile, password, e-mail confirmation, bookings (travellers, accept/decline quotations), online payment, payment history, receipts, invoice and quotation PDFs, refund requests |
 | Audit log | ✅ | Agency and platform views |
+| Saved travellers | ✅ | Customers keep up to 20 travellers (passport encrypted, shown masked) and fill booking travellers from them; the passport is copied on the server. Optional "save to my profile" from a booking. Staff see them read-only. |
 | Booking confirmation PDF | ✅ | Once confirmed: trip, traveller names, itinerary, supplier references recorded by staff (airline, hotel; shown to the customer only after confirmation), payment summary. Staff and customer download; the confirmation e-mail points to it. |
 | Finance exports | ✅ | CSV of bookings, payments and refunds for a period (agency time zone, up to a year), Operations → Exports; needs *View reports* plus the matching view permission; formula-safe cells; audit-logged. |
 | Unused image clean-up | ✅ | Nightly `media:prune`: replaced or removed images are deleted from storage once nothing references them, so storage use (and the plan limit) reflects what is shown. |

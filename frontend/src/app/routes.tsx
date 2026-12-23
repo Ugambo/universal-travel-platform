@@ -40,6 +40,7 @@ const ResetPasswordPage = lazy(() => import('../features/auth/ResetPasswordPage'
 const AccountLayout = lazy(() => import('../features/account/AccountLayout'))
 const AccountProfilePage = lazy(() => import('../features/account/ProfilePage'))
 const AccountSecurityPage = lazy(() => import('../features/account/SecurityPage'))
+const AccountTravellersPage = lazy(() => import('../features/account/TravellersPage'))
 const ExportsPage = lazy(() => import('../features/admin/ExportsPage'))
 const MyAccountPage = lazy(() => import('../features/auth/MyAccountPage'))
 
@@ -226,6 +227,7 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
             { path: 'visa/:reference', element: page(<AccountVisaApplicationPage />) },
             { path: 'profile', element: page(<AccountProfilePage />) },
             { path: 'security', element: page(<AccountSecurityPage />) },
+            { path: 'travellers', element: page(<AccountTravellersPage />) },
           ],
         },
         { path: '*', element: <NotFoundPage /> },

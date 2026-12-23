@@ -177,6 +177,22 @@ the nginx access log and every Laravel log line for the request.
   already uses it (deleted accounts included). Staff and other agencies' logins do not conflict.
 - Customers cannot change their own sign-in e-mail from the portal.
 
+## Saved travellers
+
+People a customer often books for, kept on their profile (at most 20). Passport numbers are encrypted
+at rest and returned masked (`•••••543`, plus `has_passport`); the full number never goes back to the
+customer's browser.
+
+- `GET|POST /api/v1/customer/travellers`, `PUT|DELETE /api/v1/customer/travellers/{id}` (the signed-in
+  customer's own only; another customer's id is a 404). On `PUT`, an empty `passport_number` keeps the
+  stored one; `clear_passport: true` removes the number and expiry. `409 too_many_saved_travellers`.
+- Booking travellers (`PUT .../bookings/{reference}/travellers`) accept `saved_traveller_id` per row:
+  fields the row leaves out or empty, passport number included, are copied on the server from that
+  saved traveller (only the booking customer's own). `save_to_profile: true` (customer endpoint) saves
+  the booking's travellers to the profile, updating one with the same name and date of birth.
+- `GET /api/v1/agency/customers/{customer}/travellers` (`customers.view` or `bookings.update`): read
+  only; passports in full only with `customers.view_sensitive`.
+
 ## Booking confirmation and supplier references
 
 - `PUT /api/v1/agency/bookings/{reference}/supplier-references` (`bookings.update`):

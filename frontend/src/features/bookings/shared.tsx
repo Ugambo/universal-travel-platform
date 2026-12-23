@@ -3,11 +3,11 @@ import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '../../lib/zod'
 import { Plus, Trash2 } from 'lucide-react'
-import { Alert, Badge, Button, Field, Input, Select } from '../../components/ui'
+import { Alert, Badge, Button, Checkbox, Field, Input, Select } from '../../components/ui'
 import { send } from '../../lib/api'
 import { applyServerErrors } from '../../lib/forms'
 import { bookingTone, formatDate, formatDateTime, formatMoney, humanize } from '../../lib/format'
-import type { Booking, BookingHistoryEntry, BookingTraveller, Quotation } from '../../lib/types'
+import type { Booking, BookingHistoryEntry, BookingTraveller, Quotation, SavedTraveller } from '../../lib/types'
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
   return <Badge tone={bookingTone(status)}>{label ?? humanize(status)}</Badge>
@@ -75,6 +75,7 @@ const travellerSchema = z.object({
     passport_number: z.string().regex(/^[A-Za-z0-9]*$/, 'Letters and numbers only').max(30).optional(),
     passport_expiry: z.string().optional(),
     masked: z.string().optional(),
+    saved_traveller_id: z.number().optional(),
   })),
 })
 type TravellerValues = z.infer<typeof travellerSchema>
@@ -83,21 +84,42 @@ type TravellerValues = z.infer<typeof travellerSchema>
  * Traveller list editor. A stored passport number is shown masked as a
  * placeholder; leaving the field empty keeps it (the key is not sent).
  */
-export function TravellersEditor({ booking, endpoint, showFullPassport, onSaved, onCancel }: {
+export function TravellersEditor({ booking, endpoint, showFullPassport, onSaved, onCancel, saved }: {
   booking: Booking; endpoint: string; showFullPassport: boolean; onSaved: (b: Booking) => void; onCancel: () => void
+  /** Customer only: their saved travellers, to fill a row from (the passport is copied on the server). */
+  saved?: SavedTraveller[]
 }) {
   const [formError, setFormError] = useState<string | null>(null)
+  const [saveToProfile, setSaveToProfile] = useState(false)
   const max = booking.adults + booking.children + booking.infants
   const initial = (booking.travellers ?? []).map((t) => ({
     id: t.id, traveller_type: t.traveller_type, title: t.title ?? '', first_name: t.first_name, last_name: t.last_name,
     date_of_birth: t.date_of_birth ?? '', gender: t.gender ?? '', nationality: t.nationality ?? '',
     passport_number: showFullPassport ? t.passport_number ?? '' : '', passport_expiry: t.passport_expiry ?? '', masked: showFullPassport ? '' : t.passport_number ?? '',
   }))
-  const { register, control, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<TravellerValues>({
+  const { register, control, handleSubmit, setError, setValue, watch, formState: { errors, isSubmitting } } = useForm<TravellerValues>({
     resolver: zodResolver(travellerSchema),
     defaultValues: { travellers: initial.length ? initial : [{ traveller_type: 'adult', first_name: '', last_name: '' }] },
   })
   const { fields, append, remove } = useFieldArray({ control, name: 'travellers' })
+  const rows = watch('travellers')
+
+  const fillFrom = (i: number, id: string) => {
+    const s = saved?.find((t) => String(t.id) === id)
+    if (!s) { setValue(`travellers.${i}.saved_traveller_id`, undefined); return }
+    const opts = { shouldDirty: true }
+    setValue(`travellers.${i}.saved_traveller_id`, s.id, opts)
+    setValue(`travellers.${i}.title`, s.title ?? '', opts)
+    setValue(`travellers.${i}.first_name`, s.first_name, { ...opts, shouldValidate: true })
+    setValue(`travellers.${i}.last_name`, s.last_name, { ...opts, shouldValidate: true })
+    setValue(`travellers.${i}.date_of_birth`, s.date_of_birth ?? '', opts)
+    setValue(`travellers.${i}.gender`, s.gender ?? '', opts)
+    setValue(`travellers.${i}.nationality`, s.nationality ?? '', opts)
+    setValue(`travellers.${i}.passport_expiry`, s.passport_expiry ?? '', opts)
+    // The number itself never reaches the browser: left empty, the server copies it.
+    setValue(`travellers.${i}.passport_number`, '', opts)
+    setValue(`travellers.${i}.masked`, s.passport_number ?? '', opts)
+  }
 
   const onSubmit = handleSubmit(async (v) => {
     setFormError(null)
@@ -107,7 +129,7 @@ export function TravellersEditor({ booking, endpoint, showFullPassport, onSaved,
       return row
     })
     try {
-      onSaved(await send<Booking>('put', endpoint, { travellers }))
+      onSaved(await send<Booking>('put', endpoint, saved ? { travellers, save_to_profile: saveToProfile } : { travellers }))
     } catch (e) {
       const err = applyServerErrors(e, setError as never)
       setFormError(err.message)
@@ -122,6 +144,16 @@ export function TravellersEditor({ booking, endpoint, showFullPassport, onSaved,
         return (
           <fieldset key={f.id} className="rounded-xl border border-slate-200 p-4">
             <legend className="px-1 text-sm font-semibold text-slate-700">Traveller {i + 1}{i === 0 && ' (lead)'}</legend>
+            {saved && saved.length > 0 && (
+              <div className="mb-3 max-w-sm">
+                <Field label="Fill from saved traveller">{(p) => (
+                  <Select {...p} value={rows?.[i]?.saved_traveller_id ? String(rows[i].saved_traveller_id) : ''} onChange={(ev) => fillFrom(i, ev.target.value)}>
+                    <option value="">—</option>
+                    {saved.map((t) => <option key={t.id} value={t.id}>{t.first_name} {t.last_name}{t.relationship ? ` (${t.relationship})` : ''}</option>)}
+                  </Select>
+                )}</Field>
+              </div>
+            )}
             <div className="grid gap-3 sm:grid-cols-4">
               <Field label="Type">{(p) => <Select {...p} {...register(`travellers.${i}.traveller_type`)}><option value="adult">Adult</option><option value="child">Child</option><option value="infant">Infant</option></Select>}</Field>
               <Field label="Title">{(p) => <Select {...p} {...register(`travellers.${i}.title`)}><option value="">—</option>{['Mr', 'Mrs', 'Ms', 'Miss', 'Mstr', 'Dr', 'Prof', 'Alhaji', 'Hajia'].map((t) => <option key={t}>{t}</option>)}</Select>}</Field>
@@ -130,7 +162,7 @@ export function TravellersEditor({ booking, endpoint, showFullPassport, onSaved,
               <Field label="Date of birth">{(p) => <Input {...p} type="date" {...register(`travellers.${i}.date_of_birth`)} />}</Field>
               <Field label="Gender">{(p) => <Select {...p} {...register(`travellers.${i}.gender`)}><option value="">—</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option><option value="unspecified">Prefer not to say</option></Select>}</Field>
               <Field label="Nationality" error={e?.nationality?.message} hint="2-letter code">{(p) => <Input {...p} maxLength={2} {...register(`travellers.${i}.nationality`)} />}</Field>
-              <Field label="Passport number" error={e?.passport_number?.message} hint={fields[i].masked ? 'Leave empty to keep the saved number' : undefined}>{(p) => <Input {...p} autoComplete="off" placeholder={fields[i].masked || ''} {...register(`travellers.${i}.passport_number`)} />}</Field>
+              <Field label="Passport number" error={e?.passport_number?.message} hint={rows?.[i]?.masked ? 'Leave empty to keep the saved number' : undefined}>{(p) => <Input {...p} autoComplete="off" placeholder={rows?.[i]?.masked || ''} {...register(`travellers.${i}.passport_number`)} />}</Field>
               <Field label="Passport expiry">{(p) => <Input {...p} type="date" {...register(`travellers.${i}.passport_expiry`)} />}</Field>
             </div>
             {fields.length > 1 && <div className="mt-3 text-right"><Button size="sm" variant="ghost" onClick={() => remove(i)} icon={<Trash2 className="size-4 text-red-600" />}>Remove</Button></div>}
@@ -141,6 +173,7 @@ export function TravellersEditor({ booking, endpoint, showFullPassport, onSaved,
         <Button variant="secondary" disabled={fields.length >= max} onClick={() => append({ traveller_type: 'adult', first_name: '', last_name: '' })} icon={<Plus className="size-4" />}>Add traveller</Button>
         <div className="flex gap-2"><Button variant="secondary" onClick={onCancel}>Cancel</Button><Button type="submit" loading={isSubmitting}>Save travellers</Button></div>
       </div>
+      {saved && <Checkbox label="Also save these travellers to my profile" description="So you can fill them in on your next booking. A traveller with the same name and date of birth is updated, not added twice." checked={saveToProfile} onChange={(e) => setSaveToProfile(e.target.checked)} />}
       <p className="text-xs text-slate-500">Up to {max} traveller{max === 1 ? '' : 's'} for this booking. Passport numbers are encrypted when stored.</p>
     </form>
   )

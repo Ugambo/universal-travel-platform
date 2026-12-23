@@ -41,7 +41,7 @@ class CustomerPortalController extends Controller
         return (new CustomerResource($customer))->withSensitive();
     }
 
-    private function own(Request $request): Customer
+    public function own(Request $request): Customer
     {
         $user = $request->user();
         $customer = Customer::query()->where('user_id', $user->getKey())->first();

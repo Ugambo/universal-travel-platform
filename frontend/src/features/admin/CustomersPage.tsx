@@ -5,10 +5,11 @@ import { z } from '../../lib/zod'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Download, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { Alert, Badge, Button, ConfirmDialog, DataTable, EmptyState, Field, Input, Modal, PageHeader, Pagination, Select, Textarea, Checkbox, useToast, type Column } from '../../components/ui'
-import { getPage, send, toApiError } from '../../lib/api'
+import { get, getPage, send, toApiError } from '../../lib/api'
 import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
 import { downloadCsv, useListParams } from '../../lib/useListParams'
-import type { Customer } from '../../lib/types'
+import type { Customer, SavedTraveller } from '../../lib/types'
+import { formatDate } from '../../lib/format'
 import { useAdmin } from './context'
 
 const iso2 = z.string().regex(/^([A-Za-z]{2})?$/, '2-letter code').optional()
@@ -79,8 +80,29 @@ function CustomerForm({ customer, canSensitive, onDone }: { customer: Customer |
       <Field label="Status" error={errors.status?.message}>{(p) => <Select {...p} {...register('status')}><option value="active">Active</option><option value="inactive">Inactive</option></Select>}</Field>
       <Field label="Internal notes" error={errors.notes?.message} className="sm:col-span-2">{(p) => <Textarea {...p} {...register('notes')} />}</Field>
       <div className="sm:col-span-2"><Checkbox label="Opted in to marketing" {...register('marketing_opt_in')} /></div>
+      {c && <div className="sm:col-span-2"><SavedTravellers customerId={c.id} /></div>}
       <div className="flex justify-end gap-2 sm:col-span-2"><Button variant="secondary" onClick={onDone}>Cancel</Button><Button type="submit" loading={isSubmitting}>{c ? 'Save changes' : 'Create customer'}</Button></div>
     </form>
+  )
+}
+
+/** Read-only: people the customer saved in their account (passports masked unless allowed). */
+function SavedTravellers({ customerId }: { customerId: number }) {
+  const query = useQuery({ queryKey: ['customers', customerId, 'travellers'], queryFn: () => get<SavedTraveller[]>(`/agency/customers/${customerId}/travellers`) })
+  if (!query.data?.length) return null
+  return (
+    <div className="rounded-xl border border-slate-200 p-3">
+      <h3 className="text-sm font-semibold text-slate-700">Saved travellers</h3>
+      <p className="mb-2 text-xs text-slate-500">Managed by the customer in their account.</p>
+      <ul className="divide-y divide-slate-100 text-sm">
+        {query.data.map((t) => (
+          <li key={t.id} className="flex flex-wrap justify-between gap-2 py-1.5">
+            <span className="font-medium text-slate-900">{[t.title, t.first_name, t.last_name].filter(Boolean).join(' ')}{t.relationship && <span className="font-normal text-slate-500"> · {t.relationship}</span>}</span>
+            <span className="text-slate-500">{[t.date_of_birth && `born ${formatDate(t.date_of_birth)}`, t.nationality, t.passport_number && `passport ${t.passport_number}`].filter(Boolean).join(' · ')}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router'
-import { KeyRound, Luggage, Stamp, UserRound } from 'lucide-react'
+import { KeyRound, Luggage, Stamp, UserRound, Users } from 'lucide-react'
 import { cx } from '../../components/ui'
 import { useSession } from '../auth/session'
 import { useAgencySite } from '../site/SiteProvider'
@@ -11,6 +11,7 @@ export default function AccountLayout() {
     { to: '/account/bookings', label: 'Bookings', icon: Luggage },
     ...(services.some((s) => s.key === 'visa_assistance') ? [{ to: '/account/visa', label: 'Visa applications', icon: Stamp }] : []),
     { to: '/account/profile', label: 'Profile', icon: UserRound },
+    { to: '/account/travellers', label: 'Saved travellers', icon: Users },
     { to: '/account/security', label: 'Password', icon: KeyRound },
   ]
   return (

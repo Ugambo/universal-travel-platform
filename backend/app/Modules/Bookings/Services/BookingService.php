@@ -13,6 +13,7 @@ use App\Modules\Bookings\Support\ServiceDetailsRegistry;
 use App\Modules\Catalogue\Models\TourPackage;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Services\CustomerService;
+use App\Modules\Customers\Services\SavedTravellerService;
 use App\Modules\Platform\Services\SubscriptionService;
 use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
@@ -178,6 +179,7 @@ class BookingService
         if (count($travellers) > $booking->travellerCount()) {
             throw new ApiException("This booking is for {$booking->travellerCount()} traveller(s).", 'too_many_travellers');
         }
+        $travellers = app(SavedTravellerService::class)->fillFromSaved($booking, $travellers);
 
         DB::transaction(function () use ($booking, $travellers) {
             $existing = $booking->travellers()->get()->keyBy('id');

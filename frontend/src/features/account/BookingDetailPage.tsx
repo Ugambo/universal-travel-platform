@@ -5,7 +5,7 @@ import { ArrowLeft, Check, Pencil, X } from 'lucide-react'
 import { Alert, Badge, Button, Card, Field, Modal, Spinner, Textarea, useToast } from '../../components/ui'
 import { get, send, toApiError } from '../../lib/api'
 import { bookingTone, formatDate, formatMoney, humanize } from '../../lib/format'
-import type { Booking, Quotation } from '../../lib/types'
+import type { Booking, Quotation, SavedTraveller } from '../../lib/types'
 import { CustomerConfirmationCard } from '../bookings/SupplierReferences'
 import { HistoryList, QuotationView, StatusBadge, TravellersEditor, TravellersTable, travellerSummary } from '../bookings/shared'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
@@ -20,6 +20,8 @@ export default function AccountBookingDetailPage() {
   const key = ['customer-booking', reference]
   const query = useQuery({ queryKey: key, queryFn: () => get<Booking>(`/customer/bookings/${reference}`) })
   const [editing, setEditing] = useState(false)
+  // Loaded only while the traveller editor is open, to fill rows from.
+  const saved = useQuery({ queryKey: ['saved-travellers'], queryFn: () => get<SavedTraveller[]>('/customer/travellers'), enabled: editing })
   const [declining, setDeclining] = useState<Quotation | null>(null)
   const [note, setNote] = useState('')
   const respond = useMutation({
@@ -75,8 +77,8 @@ export default function AccountBookingDetailPage() {
 
       <Card title="Travellers" actions={b.can_edit_travellers && !editing && <Button size="sm" variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setEditing(true)}>Edit</Button>}>
         {editing
-          ? <TravellersEditor booking={b} endpoint={`/customer/bookings/${b.reference}/travellers`} showFullPassport={false} onCancel={() => setEditing(false)}
-              onSaved={(nb) => { qc.setQueryData(key, nb); setEditing(false); toast.success('Travellers saved') }} />
+          ? <TravellersEditor booking={b} endpoint={`/customer/bookings/${b.reference}/travellers`} showFullPassport={false} saved={saved.data ?? []} onCancel={() => setEditing(false)}
+              onSaved={(nb) => { qc.setQueryData(key, nb); qc.invalidateQueries({ queryKey: ['saved-travellers'] }); setEditing(false); toast.success('Travellers saved') }} />
           : <TravellersTable travellers={b.travellers ?? []} />}
       </Card>
 

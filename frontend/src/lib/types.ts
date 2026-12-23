@@ -371,6 +371,21 @@ export interface BookingTraveller {
 
 export interface BookingHistoryEntry { from_status?: string | null; to_status: BookingStatus; actor_type?: string; actor?: string | null; note?: string | null; created_at: string }
 
+export interface SavedTraveller {
+  id: number
+  title: string | null
+  first_name: string
+  last_name: string
+  relationship: string | null
+  date_of_birth: string | null
+  gender: string | null
+  nationality: string | null
+  has_passport: boolean
+  /** Masked (last three characters) unless staff may see sensitive data. */
+  passport_number: string | null
+  passport_expiry: string | null
+}
+
 export interface SupplierReference { label: string; reference: string; note?: string }
 
 export interface Booking {

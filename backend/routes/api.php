@@ -18,6 +18,7 @@ use App\Modules\Catalogue\Http\Controllers\PackageController;
 use App\Modules\Catalogue\Http\Controllers\PublicCatalogueController;
 use App\Modules\Customers\Http\Controllers\CustomerController;
 use App\Modules\Customers\Http\Controllers\CustomerPortalController;
+use App\Modules\Customers\Http\Controllers\SavedTravellerController;
 use App\Modules\Enquiries\Http\Controllers\EnquiryController;
 use App\Modules\Flights\Http\Controllers\FlightController;
 use App\Modules\Hotels\Http\Controllers\HotelController;
@@ -142,6 +143,10 @@ Route::prefix('v1')->group(function () {
     Route::prefix('customer')->middleware(['tenant.public', 'auth:sanctum', 'tenant.customer'])->group(function () {
         Route::get('profile', [CustomerPortalController::class, 'show']);
         Route::put('profile', [CustomerPortalController::class, 'update']);
+        Route::get('travellers', [SavedTravellerController::class, 'index']);
+        Route::post('travellers', [SavedTravellerController::class, 'store']);
+        Route::put('travellers/{traveller}', [SavedTravellerController::class, 'update'])->whereNumber('traveller');
+        Route::delete('travellers/{traveller}', [SavedTravellerController::class, 'destroy'])->whereNumber('traveller');
         Route::get('bookings', [CustomerBookingController::class, 'index']);
         Route::get('bookings/{reference}', [CustomerBookingController::class, 'show']);
         Route::put('bookings/{reference}/travellers', [CustomerBookingController::class, 'travellers']);
@@ -200,6 +205,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('customers', [CustomerController::class, 'index'])->middleware('agency.can:customers.view');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('agency.can:customers.view');
+        Route::get('customers/{customer}/travellers', [SavedTravellerController::class, 'forCustomer'])->middleware('agency.can:customers.view,bookings.update');
         Route::post('customers', [CustomerController::class, 'store'])->middleware('agency.can:customers.manage');
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('agency.can:customers.manage');
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->middleware('agency.can:customers.manage');
