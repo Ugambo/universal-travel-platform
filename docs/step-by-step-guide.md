@@ -220,6 +220,9 @@ Then start everything again (step 6).
 | `Port 5173 is in use` or `8000` | An earlier run is still open. Close all VS Code terminals and run the task again. |
 | The page loads but sign-in fails | The API panel stopped. Look at its last lines, then run the task again. |
 | No e-mail link in `laravel.log` | The **queue worker** panel must be running: it writes the e-mails. |
+| `composer install` stops with `curl error 28 … Operation timed out` | The connection is slow. Run it again with fewer downloads at once (PowerShell: `$env:COMPOSER_MAX_PARALLEL_HTTP=2`, then `composer install`; Git Bash: `COMPOSER_MAX_PARALLEL_HTTP=2 composer install`). Finished downloads are kept, so it carries on where it stopped. Don't run `php artisan` until it ends with `Generating optimized autoload files`. |
+| `vendor/autoload.php: Failed to open stream` | `composer install` didn't finish. Run it again (see the row above). |
+| `include_path='C:\xampp\php\PEAR'` in an error, or `php -v` below 8.3 | Windows is using XAMPP's PHP, not Herd's. Laravel 13 needs PHP 8.3. Remove `C:\xampp\php` from the Windows **Path** setting (Start → "Edit the system environment variables" → Environment Variables), then reopen VS Code. |
 | Images uploaded in the console don't show | Run `php artisan storage:link` in `backend`. |
 
 ---
