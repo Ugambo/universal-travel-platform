@@ -105,6 +105,19 @@ If PowerShell says the path doesn't exist, run `Get-Service *mysql*`. Nothing li
 isn't installed yet (step 1). A service such as `MySQL80` means version 8.0: change `8.4` to `8.0`
 in the path.
 
+**Already have XAMPP?** Its database (MariaDB 10.4) works too: the migrations, the demo data and the
+full backend test suite pass on it. Start **MySQL** in the XAMPP Control Panel, open
+http://localhost/phpmyadmin → **SQL** tab, paste the seven lines above and click **Go**. XAMPP's
+`root` has no password by default, so this one PowerShell command also works:
+
+```powershell
+C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE utp; CREATE DATABASE utp_testing; CREATE DATABASE utp_e2e; CREATE USER 'utp'@'localhost' IDENTIFIED BY '<db-password>'; GRANT ALL ON utp.* TO 'utp'@'localhost'; GRANT ALL ON utp_testing.* TO 'utp'@'localhost'; GRANT ALL ON utp_e2e.* TO 'utp'@'localhost';"
+```
+
+Test the new account (it asks for `<db-password>`; `exit` to leave):
+`C:\xampp\mysql\bin\mysql.exe -u utp -p utp`. Use XAMPP's database **or** MySQL 8.4, not both:
+both use port 3306.
+
 ### 4. Set up the backend
 
 In the VS Code terminal:
@@ -214,7 +227,8 @@ Then start everything again (step 6).
 
 | What you see | What to do |
 |---|---|
-| `SQLSTATE[HY000] [1045] Access denied` | `DB_PASSWORD` in `backend/.env` is not the password from step 3. Fix it, save, try again. |
+| `SQLSTATE[HY000] [1045] Access denied … (using password: NO)` | `DB_PASSWORD` in `backend/.env` is empty: the line has no value, or the file wasn't saved (a dot on the tab means unsaved). |
+| `SQLSTATE[HY000] [1045] Access denied … (using password: YES)` | `DB_PASSWORD` in `backend/.env` is not the password from step 3, or the `utp` user was never created. Fix it, save, try again. |
 | `SQLSTATE[HY000] [2002]` (connection refused) | MySQL isn't running: Start menu → **Services** → **MySQL84** (or similar) → Start. |
 | `hjs-global-bridge.localhost` doesn't open | Use Chrome or Edge. Or add `127.0.0.1 hjs-global-bridge.localhost` to `C:\Windows\System32\drivers\etc\hosts` (open Notepad as administrator). |
 | `Port 5173 is in use` or `8000` | An earlier run is still open. Close all VS Code terminals and run the task again. |
