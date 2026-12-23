@@ -28,7 +28,7 @@ export default function VerifyEmailPage() {
     <AuthCard title={t('Confirm e-mail address')}>
       {!token ? <Alert>{t('This link is incomplete. Open the link from your e-mail again.')}</Alert>
         : result.isPending ? <Spinner label={t('Confirming')} />
-        : result.isError ? <><Alert>{toApiError(result.error).message}</Alert><p className="mt-4 text-sm"><Trans text="{link} to request a new link." values={{ link: <Link to="/account" className="font-medium text-brand hover:underline">{t('Go to your account')}</Link> }} /></p></>
+        : result.isError ? <><Alert>{toApiError(result.error).message}</Alert><p className="mt-4 text-sm"><Trans text="{link} to request a new link." values={{ link: <Link to="/account" className="font-medium text-brand-ink hover:underline">{t('Go to your account')}</Link> }} /></p></>
         : (
           <div role="status">
             <CheckCircle2 className="size-8 text-emerald-600" aria-hidden />

@@ -71,7 +71,7 @@ export default function NoticesPage() {
       ) : (
         <ul className="space-y-3" aria-label="Notices">
           {q.data.data.map((a) => (
-            <li key={a.id} aria-label={a.title} className="rounded-xl border border-slate-200 bg-white p-4">
+            <li key={a.id} aria-label={a.title} className="rounded-xl border border-slate-200 bg-surface p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

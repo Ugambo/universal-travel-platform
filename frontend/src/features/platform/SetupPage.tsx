@@ -37,8 +37,8 @@ export default function SetupPage() {
 
   if (status.isPending) return <FullPageMessage><Spinner /></FullPageMessage>
   if (status.isError) return <FullPageMessage title="Setup unavailable">{toApiError(status.error).message}</FullPageMessage>
-  if (done) return <FullPageMessage title="Installation complete">The platform administrator <strong>{done}</strong> has been created and the installer is now disabled. <Link to="/login" className="font-medium text-brand underline">Sign in</Link></FullPageMessage>
-  if (status.data.installed) return <FullPageMessage title="Already installed">This platform is already set up and the installer is disabled. <Link to="/login" className="font-medium text-brand underline">Sign in</Link></FullPageMessage>
+  if (done) return <FullPageMessage title="Installation complete">The platform administrator <strong>{done}</strong> has been created and the installer is now disabled. <Link to="/login" className="font-medium text-brand-ink underline">Sign in</Link></FullPageMessage>
+  if (status.data.installed) return <FullPageMessage title="Already installed">This platform is already set up and the installer is disabled. <Link to="/login" className="font-medium text-brand-ink underline">Sign in</Link></FullPageMessage>
 
   const onSubmit = handleSubmit(async (v) => {
     setFormError(null)

@@ -1,3 +1,4 @@
+import { Building2, CheckCircle2, Hourglass, Luggage, Sparkles, Timer, UserCog, UsersRound, type LucideIcon } from 'lucide-react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -36,13 +37,16 @@ function bucketLabel(start: string, bucket: Overview['range']['bucket']): string
 
 const money = (rows: { currency: string; amount: string }[]) => rows.map((r) => formatMoney(r.amount, r.currency)).join(' + ')
 
-function Stat({ label, value, detail, to }: { label: string; value: number; detail?: string; to?: string }) {
+function Stat({ label, value, detail, to, icon: Icon, tone }: { label: string; value: number; detail?: string; to?: string; icon: LucideIcon; tone: 1 | 2 | 3 | 4 }) {
   return (
-    <Card>
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-1 text-3xl font-semibold text-slate-900">{value.toLocaleString()}</p>
+    <Card className="h-full">
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm text-slate-500">{label}</p>
+        <span className={`stat-chip-${tone} shrink-0 rounded-lg p-2`}><Icon className="size-4" aria-hidden /></span>
+      </div>
+      <p className="mt-1 text-3xl font-semibold tabular-nums text-slate-900">{value.toLocaleString()}</p>
       {detail && <p className="mt-1 text-sm text-slate-500">{detail}</p>}
-      {to && value > 0 && <Link to={to} className="mt-2 inline-block text-sm font-medium text-brand hover:underline">Review →</Link>}
+      {to && value > 0 && <Link to={to} className="mt-2 inline-block text-sm font-medium text-brand-ink hover:underline">Review →</Link>}
     </Card>
   )
 }
@@ -85,20 +89,20 @@ export default function OverviewPage() {
         <Card title="Needs attention">
           {attention.length === 0 ? <p className="text-sm text-slate-500">Nothing is waiting for the platform team.</p> : (
             <ul className="space-y-1.5 text-sm" aria-label="Needs attention">{attention.map((x) => (
-              <li key={x.text(x.n)}>{x.to ? <Link to={x.to} className="font-medium text-slate-900 hover:text-brand hover:underline">{x.text(x.n)}</Link> : <span className="text-slate-700">{x.text(x.n)}</span>}</li>
+              <li key={x.text(x.n)}>{x.to ? <Link to={x.to} className="font-medium text-slate-900 hover:text-brand-ink hover:underline">{x.text(x.n)}</Link> : <span className="text-slate-700">{x.text(x.n)}</span>}</li>
             ))}</ul>
           )}
         </Card>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Agencies" value={d.agencies.total} detail={`${d.agencies.active} active · ${d.agencies.suspended} suspended`} />
-          <Stat label="Awaiting verification" value={d.agencies.pending_verification} to="/platform/agencies?status=pending_verification" />
-          <Stat label="On trial" value={d.agencies.trialing} detail={`${plural(s.trials_ending, 'trial')} ending within ${s.ending_within_days} days`} />
-          <Stat label="New agencies" value={d.agencies.new} detail={RANGES[range]} />
-          <Stat label="Bookings" value={d.bookings.new} detail={`${RANGES[range]} · ${d.bookings.total.toLocaleString()} all time`} />
-          <Stat label="Confirmed bookings" value={d.bookings.confirmed} detail={`${d.bookings.cancelled} cancelled · ${RANGES[range].toLowerCase()}`} />
-          <Stat label="Customers" value={d.customers.total} detail={`${d.customers.new.toLocaleString()} new · ${RANGES[range].toLowerCase()}`} />
-          <Stat label="Agency staff accounts" value={d.staff_total} />
+          <Stat label="Agencies" icon={Building2} tone={1} value={d.agencies.total} detail={`${d.agencies.active} active · ${d.agencies.suspended} suspended`} />
+          <Stat label="Awaiting verification" icon={Hourglass} tone={4} value={d.agencies.pending_verification} to="/platform/agencies?status=pending_verification" />
+          <Stat label="On trial" icon={Timer} tone={2} value={d.agencies.trialing} detail={`${plural(s.trials_ending, 'trial')} ending within ${s.ending_within_days} days`} />
+          <Stat label="New agencies" icon={Sparkles} tone={3} value={d.agencies.new} detail={RANGES[range]} />
+          <Stat label="Bookings" icon={Luggage} tone={1} value={d.bookings.new} detail={`${RANGES[range]} · ${d.bookings.total.toLocaleString()} all time`} />
+          <Stat label="Confirmed bookings" icon={CheckCircle2} tone={3} value={d.bookings.confirmed} detail={`${d.bookings.cancelled} cancelled · ${RANGES[range].toLowerCase()}`} />
+          <Stat label="Customers" icon={UsersRound} tone={2} value={d.customers.total} detail={`${d.customers.new.toLocaleString()} new · ${RANGES[range].toLowerCase()}`} />
+          <Stat label="Agency staff accounts" icon={UserCog} tone={4} value={d.staff_total} />
         </div>
 
         <div className="grid gap-6 xl:grid-cols-3">
@@ -112,7 +116,7 @@ export default function OverviewPage() {
                 <tbody>{d.bookings.by_service.map((r) => (
                   <tr key={r.service_key}>
                     <th scope="row" className="w-2/5 py-1.5 pr-3 text-left font-normal text-slate-700">{r.label}</th>
-                    <td className="py-1.5" aria-hidden><div className="h-2.5 rounded-r-[4px] bg-[#257de0]" style={{ width: `${Math.max(2, (r.count / serviceMax) * 100)}%` }} /></td>
+                    <td className="py-1.5" aria-hidden><div className="h-2.5 rounded-r-[4px] bg-chart-1" style={{ width: `${Math.max(2, (r.count / serviceMax) * 100)}%` }} /></td>
                     <td className="w-10 py-1.5 pl-3 text-right tabular-nums text-slate-900">{r.count}</td>
                   </tr>
                 ))}</tbody>
@@ -144,7 +148,7 @@ export default function OverviewPage() {
             )}
           </Card>
 
-          <Card title="Subscriptions" actions={<Link to="/platform/subscriptions" className="text-sm font-medium text-brand hover:underline">Manage</Link>}>
+          <Card title="Subscriptions" actions={<Link to="/platform/subscriptions" className="text-sm font-medium text-brand-ink hover:underline">Manage</Link>}>
             {s.by_plan.length === 0 ? <p className="text-sm text-slate-500">No running subscriptions.</p> : (
               <table className="w-full text-sm">
                 <caption className="sr-only">Running subscriptions by plan</caption>
@@ -172,7 +176,7 @@ export default function OverviewPage() {
                 <caption className="sr-only">Agencies with the most bookings</caption>
                 <thead><tr className="text-left text-slate-500"><th scope="col" className="py-1 font-medium">Agency</th><th scope="col" className="py-1 text-right font-medium">Bookings</th><th scope="col" className="py-1 text-right font-medium">Received</th></tr></thead>
                 <tbody className="divide-y divide-slate-100">{d.top_agencies.map((t) => (
-                  <tr key={t.uuid}><th scope="row" className="py-1.5 text-left font-normal"><Link to={`/platform/agencies/${t.uuid}`} className="font-medium text-slate-900 hover:text-brand">{t.name}</Link></th><td className="py-1.5 text-right tabular-nums">{t.bookings}</td><td className="py-1.5 text-right tabular-nums">{money(t.collected) || '—'}</td></tr>
+                  <tr key={t.uuid}><th scope="row" className="py-1.5 text-left font-normal"><Link to={`/platform/agencies/${t.uuid}`} className="font-medium text-slate-900 hover:text-brand-ink">{t.name}</Link></th><td className="py-1.5 text-right tabular-nums">{t.bookings}</td><td className="py-1.5 text-right tabular-nums">{money(t.collected) || '—'}</td></tr>
                 ))}</tbody>
               </table>
             )}
@@ -180,7 +184,7 @@ export default function OverviewPage() {
           <Card title="Newest agencies">
             {d.recent_agencies.length === 0 ? <p className="text-sm text-slate-500">No agencies yet.</p> : (
               <ul className="divide-y divide-slate-100 text-sm">{d.recent_agencies.map((r) => (
-                <li key={r.uuid} className="flex items-center justify-between py-2"><Link to={`/platform/agencies/${r.uuid}`} className="font-medium text-slate-900 hover:text-brand">{r.name}</Link><span className="flex items-center gap-2"><Badge tone={statusTone(r.status)}>{r.status.replace('_', ' ')}</Badge><span className="text-slate-500">{formatDate(r.created_at)}</span></span></li>
+                <li key={r.uuid} className="flex items-center justify-between py-2"><Link to={`/platform/agencies/${r.uuid}`} className="font-medium text-slate-900 hover:text-brand-ink">{r.name}</Link><span className="flex items-center gap-2"><Badge tone={statusTone(r.status)}>{r.status.replace('_', ' ')}</Badge><span className="text-slate-500">{formatDate(r.created_at)}</span></span></li>
               ))}</ul>
             )}
           </Card>

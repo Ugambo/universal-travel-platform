@@ -55,7 +55,7 @@ export default function HotelDetailPage() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-3">
         <div className="space-y-10 lg:col-span-2">
           {(hotel.check_in_time || hotel.check_out_time) && (
-            <p className="flex items-center gap-2 text-sm text-slate-700"><Clock className="size-4 text-brand" aria-hidden />{t('Check-in from {in} · check-out by {out}', { in: hotel.check_in_time ?? '—', out: hotel.check_out_time ?? '—' })}</p>
+            <p className="flex items-center gap-2 text-sm text-slate-700"><Clock className="size-4 text-brand-ink" aria-hidden />{t('Check-in from {in} · check-out by {out}', { in: hotel.check_in_time ?? '—', out: hotel.check_out_time ?? '—' })}</p>
           )}
           {hotel.description && <section><h2 className="text-xl font-semibold text-slate-900">{t('About the hotel')}</h2><p className="mt-3 whitespace-pre-line text-slate-700">{hotel.description}</p></section>}
           {!!hotel.gallery.length && (
@@ -77,7 +77,7 @@ export default function HotelDetailPage() {
                 {hotel.rooms.map((r) => {
                   const fits = party.adults ? roomFits(r, party.rooms, party.adults, party.children) : true
                   return (
-                    <article key={r.id} aria-label={r.name} className={`grid gap-4 rounded-2xl border bg-white p-4 sm:grid-cols-[12rem_1fr] ${String(r.id) === room ? 'border-brand ring-2 ring-brand/20' : 'border-slate-200'}`}>
+                    <article key={r.id} aria-label={r.name} className={`grid gap-4 rounded-2xl border bg-surface p-4 sm:grid-cols-[12rem_1fr] ${String(r.id) === room ? 'border-brand ring-2 ring-brand/20' : 'border-slate-200'}`}>
                       <div className="aspect-[4/3] overflow-hidden rounded-xl bg-slate-100">{r.images[0] && <img src={r.images[0]} alt="" loading="lazy" className="h-full w-full object-cover" />}</div>
                       <div className="flex flex-col">
                         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -111,7 +111,7 @@ export default function HotelDetailPage() {
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div id="request" className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div id="request" className="rounded-2xl border border-slate-200 bg-surface p-6">
             <h2 className="mb-1 text-lg font-semibold text-slate-900">{t('Request a stay')}</h2>
             <p className="mb-4 text-sm text-slate-600">{t('Rates shown are indicative. {agency} confirms availability with the hotel and sends you a quotation.', { agency: agency.name })}</p>
             <HotelRequestForm hotel={hotel} roomId={room} onRoomChange={setRoom}

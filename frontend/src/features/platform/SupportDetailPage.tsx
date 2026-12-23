@@ -46,7 +46,7 @@ export default function SupportDetailPage() {
         </div>
         <div className="space-y-6">
           <Card title="Request">
-            <TicketFacts ticket={t} extra={t.agency && <div className="flex justify-between gap-2"><dt className="text-slate-500">Agency</dt><dd><Link className="text-brand hover:underline" to={`/platform/agencies/${t.agency.uuid}`}>{t.agency.name}</Link></dd></div>} />
+            <TicketFacts ticket={t} extra={t.agency && <div className="flex justify-between gap-2"><dt className="text-slate-500">Agency</dt><dd><Link className="text-brand-ink hover:underline" to={`/platform/agencies/${t.agency.uuid}`}>{t.agency.name}</Link></dd></div>} />
           </Card>
           <Card title="Handling">
             <div className="space-y-4">

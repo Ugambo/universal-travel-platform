@@ -34,7 +34,7 @@ function EnquiryDetail({ enquiry, onClose }: { enquiry: Enquiry; onClose: () => 
       <dl className="grid grid-cols-2 gap-4 text-sm">
         <div><dt className="text-slate-500">From</dt><dd className="font-medium">{enquiry.name}</dd></div>
         <div><dt className="text-slate-500">Reference</dt><dd className="font-mono">{enquiry.reference}</dd></div>
-        <div><dt className="text-slate-500">E-mail</dt><dd><a className="text-brand hover:underline" href={`mailto:${enquiry.email}`}>{enquiry.email}</a></dd></div>
+        <div><dt className="text-slate-500">E-mail</dt><dd><a className="text-brand-ink hover:underline" href={`mailto:${enquiry.email}`}>{enquiry.email}</a></dd></div>
         <div><dt className="text-slate-500">Phone</dt><dd>{enquiry.phone ?? '—'}</dd></div>
         <div><dt className="text-slate-500">Service</dt><dd>{service?.name ?? enquiry.service_key ?? 'General'}</dd></div>
         <div><dt className="text-slate-500">Travel date / travellers</dt><dd>{enquiry.travel_date ?? '—'} · {enquiry.travellers ?? '—'}</dd></div>
@@ -77,7 +77,7 @@ export default function EnquiriesPage() {
         <div className="flex gap-1 rounded-lg bg-slate-100 p-1 text-sm" role="group" aria-label="Filter by status">
           {[['', 'All'], ...Object.entries(statusLabel)].map(([k, v]) => (
             <button key={k} type="button" aria-pressed={(list.query.status ?? '') === k} onClick={() => list.setFilter('status', k || null)}
-              className={(list.query.status ?? '') === k ? 'rounded-md bg-white px-3 py-1 font-medium shadow-sm' : 'px-3 py-1 text-slate-600'}>
+              className={(list.query.status ?? '') === k ? 'rounded-md bg-surface px-3 py-1 font-medium shadow-sm' : 'px-3 py-1 text-slate-600'}>
               {v}{k && counts[k] ? ` (${counts[k]})` : ''}
             </button>
           ))}

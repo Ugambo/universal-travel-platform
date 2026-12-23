@@ -75,7 +75,7 @@ export default function SubscriptionsPage() {
   const open = (change: SubscriptionChange, action: Decision['action']) => { setDecision({ change, action }); setCycle(change.billing_cycle) }
 
   const columns: Column<SubscriptionChange>[] = [
-    { key: 'agency', header: 'Agency', render: (c) => c.agency ? <Link to={`/platform/agencies/${c.agency.uuid}`} className="font-medium text-brand hover:underline">{c.agency.name}</Link> : '—' },
+    { key: 'agency', header: 'Agency', render: (c) => c.agency ? <Link to={`/platform/agencies/${c.agency.uuid}`} className="font-medium text-brand-ink hover:underline">{c.agency.name}</Link> : '—' },
     { key: 'kind', header: 'Request', render: (c) => <div><p className="font-medium text-slate-900">{kindLabels[c.kind]}: {c.kind === 'renewal' ? c.to_plan.name : `${c.from_plan?.name ?? 'No plan'} → ${c.to_plan.name}`}</p><p className="text-xs text-slate-500">{c.billing_cycle} · {formatMoney(c.to_plan.price, c.to_plan.currency)}{c.note && ` · “${c.note}”`}</p></div> },
     { key: 'requested_by', header: 'Requested', render: (c) => <div className="text-sm"><p>{formatDate(c.requested_at)}</p><p className="text-xs text-slate-500">{c.requested_by?.name}</p></div> },
     { key: 'status', header: 'Status', render: (c) => <div><Badge tone={changeStatusTone[c.status]}>{c.status === 'pending' ? 'Waiting' : changeStatusLabels[c.status]}</Badge>{c.status === 'scheduled' && c.effective_at && <p className="mt-1 text-xs text-slate-500">{formatDate(c.effective_at)}</p>}</div> },

@@ -32,7 +32,7 @@ export function StaffVisaFeesCard({ a, canRequest, onChanged }: { a: VisaApplica
     <Card title={t('Fee payment')} actions={canAsk && <Button size="sm" icon={<Send className="size-4" />} onClick={() => setOpen(true)}>{fee ? t('Request again') : t('Request payment')}</Button>}>
       {fee ? (
         <div className="space-y-3">
-          <p className="text-sm">{t('Booking')} <Link className="font-mono font-medium text-brand hover:underline" to={`/admin/bookings/${fee.reference}`}>{fee.reference}</Link> · {fee.status_label}</p>
+          <p className="text-sm">{t('Booking')} <Link className="font-mono font-medium text-brand-ink hover:underline" to={`/admin/bookings/${fee.reference}`}>{fee.reference}</Link> · {fee.status_label}</p>
           <FeeSummary fee={fee} />
           {fee.status === 'cancelled' && <p className="text-xs text-slate-500">{t('This fee booking was cancelled. You can request the fees again.')}</p>}
         </div>
@@ -90,7 +90,7 @@ export function CustomerVisaFeesCard({ a }: { a: VisaApplication }) {
   const due = AWAITING_CUSTOMER.includes(fee.status) && fee.payment_status !== 'paid'
   return (
     <Card title={t('Fees')} actions={
-      <Link to={`/account/bookings/${fee.reference}`} className={due ? 'inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand hover:opacity-90' : 'inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50'}>
+      <Link to={`/account/bookings/${fee.reference}`} className={due ? 'inline-flex items-center gap-2 rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-on-brand hover:opacity-90' : 'inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-surface px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50'}>
         <CreditCard className="size-4" aria-hidden />{fee.status === 'quotation_sent' ? t('Review and pay') : due ? t('Pay fees') : t('View payment')}
       </Link>}>
       {fee.status === 'quotation_sent' && <p className="mb-3 text-sm text-slate-600">{t('The agency has sent the fees for this application. Review and accept the quotation, then pay online.')}</p>}

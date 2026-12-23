@@ -17,7 +17,7 @@ function PlanCard({ option, state, onChoose }: { option: PlanOption; state: Agen
   const current = state.subscription.plan?.key === p.key
   const blocked = option.conflicts.length > 0
   return (
-    <article aria-label={p.name} className={`flex flex-col rounded-2xl border bg-white p-5 ${current ? 'border-brand ring-2 ring-brand/20' : 'border-slate-200'}`}>
+    <article aria-label={p.name} className={`flex flex-col rounded-2xl border bg-surface p-5 ${current ? 'border-brand ring-2 ring-brand/20' : 'border-slate-200'}`}>
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-lg font-semibold text-slate-900">{p.name}</h3>
         {current && <Badge tone="blue">Current plan</Badge>}

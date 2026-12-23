@@ -72,7 +72,7 @@ export default function ContactPage() {
           {reference ? (
             <Alert tone="success" title={t('Enquiry received')}>{t('Thank you. Your reference is')} <strong>{reference}</strong>. {t('The team will contact you shortly.')}</Alert>
           ) : (
-            <form onSubmit={onSubmit} noValidate className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-2">
+            <form onSubmit={onSubmit} noValidate className="grid gap-4 rounded-2xl border border-slate-200 bg-surface p-6 sm:grid-cols-2">
               {formError && <div className="sm:col-span-2"><Alert>{formError}</Alert></div>}
               <Field label={t('Full name')} error={e(errors.name?.message)} required>{(p) => <Input {...p} autoComplete="name" {...register('name')} />}</Field>
               <Field label={t('E-mail')} error={e(errors.email?.message)} required>{(p) => <Input {...p} type="email" autoComplete="email" {...register('email')} />}</Field>
@@ -93,14 +93,14 @@ export default function ContactPage() {
           )}
         </div>
         <aside className="space-y-4 text-sm text-slate-700">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="rounded-2xl border border-slate-200 bg-surface p-6">
             <h2 className="font-semibold text-slate-900">{agency.name}</h2>
             <ul className="mt-4 space-y-3">
-              {agency.contact.address.length > 0 && <li className="flex gap-3"><MapPin className="size-4 shrink-0 text-brand" aria-hidden />{agency.contact.address.join(', ')}</li>}
-              {agency.contact.phone && <li className="flex gap-3"><Phone className="size-4 shrink-0 text-brand" aria-hidden /><a href={`tel:${agency.contact.phone}`}>{agency.contact.phone}</a></li>}
-              {agency.contact.email && <li className="flex gap-3"><Mail className="size-4 shrink-0 text-brand" aria-hidden /><a className="break-all" href={`mailto:${agency.contact.email}`}>{agency.contact.email}</a></li>}
-              {agency.contact.whatsapp && <li className="flex gap-3"><MessageCircle className="size-4 shrink-0 text-brand" aria-hidden /><a href={whatsappLink(agency.contact.whatsapp)} target="_blank" rel="noopener noreferrer">WhatsApp {agency.contact.whatsapp}</a></li>}
-              {settings.website.office_hours && <li className="flex gap-3"><Clock className="size-4 shrink-0 text-brand" aria-hidden />{settings.website.office_hours}</li>}
+              {agency.contact.address.length > 0 && <li className="flex gap-3"><MapPin className="size-4 shrink-0 text-brand-ink" aria-hidden />{agency.contact.address.join(', ')}</li>}
+              {agency.contact.phone && <li className="flex gap-3"><Phone className="size-4 shrink-0 text-brand-ink" aria-hidden /><a href={`tel:${agency.contact.phone}`}>{agency.contact.phone}</a></li>}
+              {agency.contact.email && <li className="flex gap-3"><Mail className="size-4 shrink-0 text-brand-ink" aria-hidden /><a className="break-all" href={`mailto:${agency.contact.email}`}>{agency.contact.email}</a></li>}
+              {agency.contact.whatsapp && <li className="flex gap-3"><MessageCircle className="size-4 shrink-0 text-brand-ink" aria-hidden /><a href={whatsappLink(agency.contact.whatsapp)} target="_blank" rel="noopener noreferrer">WhatsApp {agency.contact.whatsapp}</a></li>}
+              {settings.website.office_hours && <li className="flex gap-3"><Clock className="size-4 shrink-0 text-brand-ink" aria-hidden />{settings.website.office_hours}</li>}
             </ul>
           </div>
           {settings.website.google_maps_embed_url && (

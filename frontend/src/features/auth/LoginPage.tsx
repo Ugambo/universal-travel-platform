@@ -71,13 +71,13 @@ export default function LoginPage() {
     <AuthCard
       title={t('Sign in')}
       subtitle={isAgencySite ? t('Welcome back to {agency}', { agency: site.agency.name }) : 'Platform and agency staff sign-in'}
-      footer={portal === 'customer' ? <>{t('New here?')} <Link className="font-medium text-brand hover:underline" to="/register">{t('Create an account')}</Link></> : site.kind === 'platform' ? <>Running a travel agency? <Link className="font-medium text-brand hover:underline" to="/signup">Register your agency</Link></> : null}
+      footer={portal === 'customer' ? <>{t('New here?')} <Link className="font-medium text-brand-ink hover:underline" to="/register">{t('Create an account')}</Link></> : site.kind === 'platform' ? <>Running a travel agency? <Link className="font-medium text-brand-ink hover:underline" to="/signup">Register your agency</Link></> : null}
     >
       {isAgencySite && (
         <div role="tablist" aria-label={t('Account type')} className="mb-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm">
           {(['customer', 'staff'] as const).map((p) => (
             <button key={p} role="tab" type="button" aria-selected={portal === p} onClick={() => setPortal(p)}
-              className={cx('rounded-md py-1.5 font-medium', portal === p ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
+              className={cx('rounded-md py-1.5 font-medium', portal === p ? 'bg-surface text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
               {t(p === 'customer' ? 'Customer' : 'Agency staff')}
             </button>
           ))}
@@ -93,7 +93,7 @@ export default function LoginPage() {
         </Field>
         <div className="flex items-center justify-between">
           <Checkbox label={t('Remember me')} {...register('remember')} />
-          <Link to={`/forgot-password?portal=${portal}`} className="text-sm font-medium text-brand hover:underline">{t('Forgot password?')}</Link>
+          <Link to={`/forgot-password?portal=${portal}`} className="text-sm font-medium text-brand-ink hover:underline">{t('Forgot password?')}</Link>
         </div>
         <Button type="submit" loading={isSubmitting} className="w-full">{t('Sign in')}</Button>
       </form>
@@ -137,7 +137,7 @@ export function TwoFactorStep({ onDone, onRestart }: { onDone: (session: Session
       </Field>
       <Button type="submit" loading={busy} className="w-full">Verify and sign in</Button>
       <div className="flex items-center justify-between text-sm">
-        <button type="button" className="font-medium text-brand hover:underline" onClick={() => { setRecovery(!recovery); setValue(''); setError(null) }}>
+        <button type="button" className="font-medium text-brand-ink hover:underline" onClick={() => { setRecovery(!recovery); setValue(''); setError(null) }}>
           {recovery ? 'Use the code from my app' : 'Lost your phone? Use a recovery code'}
         </button>
         <button type="button" className="text-slate-600 hover:text-slate-900 hover:underline" onClick={() => onRestart(null)}>Start again</button>

@@ -33,7 +33,7 @@ export default function VisaDetailPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <Link to="/visa" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"><ArrowLeft className="size-4" aria-hidden />{t('All visa services')}</Link>
+      <Link to="/visa" className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline"><ArrowLeft className="size-4" aria-hidden />{t('All visa services')}</Link>
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <p className="text-sm font-medium text-slate-500">{countryName(v.country_code)}</p>
         <Badge tone="blue">{v.visa_category_label}</Badge>
@@ -51,7 +51,7 @@ export default function VisaDetailPage() {
           {v.important_notes && <section><h2 className="text-lg font-semibold text-slate-900">{t('Important information')}</h2><p className="mt-2 whitespace-pre-line text-slate-700">{v.important_notes}</p></section>}
           <VisaDisclaimer text={v.disclaimer} />
         </div>
-        <aside className="h-fit space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
+        <aside className="h-fit space-y-5 rounded-2xl border border-slate-200 bg-surface p-6">
           <dl className="space-y-3 text-sm">
             {facts.filter(([, value]) => value).map(([label, value]) => (
               <div key={label}><dt className="text-slate-500">{t(label)}</dt><dd className="font-medium text-slate-900">{value}</dd></div>

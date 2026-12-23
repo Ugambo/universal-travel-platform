@@ -42,7 +42,7 @@ export default function SystemStatusPage() {
       />
       {q.isPending ? <Spinner label="Checking" /> : q.isError ? <Alert>{toApiError(q.error).message}</Alert> : report && (
         <div className="space-y-6">
-          <div role="status" className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div role="status" className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
             <div className="flex items-center gap-3">
               {(() => { const { Icon, className } = LEVELS[report.status]; return <Icon className={`size-8 ${className}`} aria-hidden /> })()}
               <div>

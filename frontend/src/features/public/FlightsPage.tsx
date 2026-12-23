@@ -91,8 +91,8 @@ export default function FlightsPage() {
             <p className="mt-1 text-slate-700">{t('Your reference is')} <strong className="font-mono">{done.reference}</strong>.</p>
             <p className="mt-2 text-sm text-slate-600">{done.message} {t('No seats have been reserved and no ticket has been issued yet.')}</p>
             {customer
-              ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand hover:underline">{t('Track it in your account')}</Link>
-              : <p className="mt-3 text-sm text-slate-600"><Trans text="To track it online, {link} with the same e-mail address." values={{ link: <Link to="/register" className="font-medium text-brand hover:underline">{t('create an account')}</Link> }} /></p>}
+              ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand-ink hover:underline">{t('Track it in your account')}</Link>
+              : <p className="mt-3 text-sm text-slate-600"><Trans text="To track it online, {link} with the same e-mail address." values={{ link: <Link to="/register" className="font-medium text-brand-ink hover:underline">{t('create an account')}</Link> }} /></p>}
           </div>
         ) : (
           <form onSubmit={submit} noValidate aria-label={t('Flight request')} className="space-y-8">
@@ -107,8 +107,8 @@ export default function FlightsPage() {
             )}
             {formError && <Alert>{formError}</Alert>}
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-900"><Plane className="size-5 text-brand" aria-hidden /> {t('Your flights')}</h2>
+            <section className="rounded-2xl border border-slate-200 bg-surface p-6">
+              <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-900"><Plane className="size-5 text-brand-ink" aria-hidden /> {t('Your flights')}</h2>
               <FlightCriteriaEditor value={criteria} onChange={changeCriteria} errors={errors} airportsEndpoint="/airports" />
               {live && <div className="mt-4"><SearchFaresButton onClick={search} loading={searching} /></div>}
             </section>
@@ -122,7 +122,7 @@ export default function FlightsPage() {
               </section>
             )}
 
-            <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-2">
+            <section className="grid gap-4 rounded-2xl border border-slate-200 bg-surface p-6 sm:grid-cols-2">
               <h2 className="text-lg font-semibold text-slate-900 sm:col-span-2">{t('Your details')}</h2>
               <Field label={t('First name')} error={errors.first_name} required>{(p) => <Input {...p} autoComplete="given-name" value={contact.first_name} onChange={setC('first_name')} />}</Field>
               <Field label={t('Last name')} error={errors.last_name} required>{(p) => <Input {...p} autoComplete="family-name" value={contact.last_name} onChange={setC('last_name')} />}</Field>

@@ -74,12 +74,12 @@ export function AirportInput({ id, value, label: initialLabel, onChange, endpoin
         }}
       />
       {options.length > 0 && (
-        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+        <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-slate-200 bg-surface py-1 shadow-lg">
           {options.map((a, i) => (
             <li
               key={a.iata} id={`${listId}-${i}`} role="option" aria-selected={i === active}
               onMouseDown={(e) => { e.preventDefault(); clearTimeout(blurTimer.current); choose(a) }}
-              className={cx('cursor-pointer px-3 py-2 text-sm', i === active ? 'bg-brand/10' : 'hover:bg-slate-50')}
+              className={cx('cursor-pointer px-3 py-2 text-sm', i === active ? 'bg-brand-soft' : 'hover:bg-slate-50')}
             >
               <span className="font-mono font-semibold text-slate-900">{a.iata}</span> <span className="text-slate-800">{a.city}</span>
               <span className="block truncate text-xs text-slate-500">{a.name} · {a.country_code}</span>

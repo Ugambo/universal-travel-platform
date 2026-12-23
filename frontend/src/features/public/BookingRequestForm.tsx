@@ -92,8 +92,8 @@ export function BookingRequestForm({ pkg, defaults }: { pkg?: TourPackage; defau
         <p className="mt-1 text-slate-700">{t('Your reference is')} <strong className="font-mono">{done.reference}</strong>.</p>
         <p className="mt-2 text-sm text-slate-600">{done.message}</p>
         {customer
-          ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand hover:underline">{t('Track it in your account')}</Link>
-          : <p className="mt-3 text-sm text-slate-600">{t('To track it online,')} <Link to="/register" className="font-medium text-brand hover:underline">{t('create an account')}</Link> {t('with the same e-mail address and confirm it.')}</p>}
+          ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand-ink hover:underline">{t('Track it in your account')}</Link>
+          : <p className="mt-3 text-sm text-slate-600">{t('To track it online,')} <Link to="/register" className="font-medium text-brand-ink hover:underline">{t('create an account')}</Link> {t('with the same e-mail address and confirm it.')}</p>}
       </div>
     )
   }
@@ -104,7 +104,7 @@ export function BookingRequestForm({ pkg, defaults }: { pkg?: TourPackage; defau
       {formError && <div className="sm:col-span-2"><Alert>{formError}</Alert></div>}
       {!pkg && allServices.some((s) => s.key in ownForms) && (
         <p className="text-sm text-slate-600 sm:col-span-2">
-          {allServices.filter((s) => s.key in ownForms).map((s, i) => <span key={s.key}>{i > 0 && ' · '}{t('Need {service}? Use the', { service: s.name.toLowerCase() })} <Link to={ownForms[s.key]} className="font-medium text-brand hover:underline">{s.name.toLowerCase()} {t('request form')}</Link>.</span>)}
+          {allServices.filter((s) => s.key in ownForms).map((s, i) => <span key={s.key}>{i > 0 && ' · '}{t('Need {service}? Use the', { service: s.name.toLowerCase() })} <Link to={ownForms[s.key]} className="font-medium text-brand-ink hover:underline">{s.name.toLowerCase()} {t('request form')}</Link>.</span>)}
         </p>
       )}
       {!pkg && (

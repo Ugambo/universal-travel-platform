@@ -25,7 +25,7 @@ export default function BookPage() {
       <PageHero title={t('Request a booking')} subtitle={t("Tell us what you need. We'll check availability and send you a quotation.")} />
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
         {services.length === 0 ? <p className="text-slate-600">{t('Online booking requests are not available at the moment.')}</p> : (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8"><BookingRequestForm defaults={defaults} /></div>
+          <div className="rounded-2xl border border-slate-200 bg-surface p-6 sm:p-8"><BookingRequestForm defaults={defaults} /></div>
         )}
       </div>
     </>

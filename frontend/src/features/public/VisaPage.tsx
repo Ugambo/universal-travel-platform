@@ -53,17 +53,17 @@ export default function VisaPage() {
         {query.isPending ? <Spinner /> : query.isError ? <Alert>{toApiError(query.error).message}</Alert> : list.length === 0 ? (
           <EmptyState title={params.size ? t('No visa service matches') : t('No visa services listed yet')}
             description={t('Contact us about the visa you need; we will tell you whether we can help.')}
-            action={<Link to="/contact?service=visa_assistance" className="font-medium text-brand hover:underline">{t('Contact the agency')}</Link>} />
+            action={<Link to="/contact?service=visa_assistance" className="font-medium text-brand-ink hover:underline">{t('Contact the agency')}</Link>} />
         ) : (
           <section aria-label={t('Visa services')}>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {list.map((v) => (
-                <Link key={v.id} to={`/visa/${v.slug}`} className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:shadow-md">
+                <Link key={v.id} to={`/visa/${v.slug}`} className="group flex flex-col rounded-2xl border border-slate-200 bg-surface p-5 transition hover:shadow-md">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-medium text-slate-500">{countryName(v.country_code)}</p>
                     <Badge tone="blue">{v.visa_category_label}</Badge>
                   </div>
-                  <h3 className="mt-2 flex items-center gap-2 font-semibold text-slate-900 group-hover:text-brand"><Stamp className="size-4 text-slate-500" aria-hidden />{v.name}</h3>
+                  <h3 className="mt-2 flex items-center gap-2 font-semibold text-slate-900 group-hover:text-brand-ink"><Stamp className="size-4 text-slate-500" aria-hidden />{v.name}</h3>
                   {v.short_description && <p className="mt-2 line-clamp-3 text-sm text-slate-600">{v.short_description}</p>}
                   <div className="mt-auto space-y-1 pt-4 text-sm">
                     {v.processing_time && <p className="flex items-center gap-1 text-slate-600"><Clock className="size-3.5" aria-hidden />{v.processing_time}</p>}

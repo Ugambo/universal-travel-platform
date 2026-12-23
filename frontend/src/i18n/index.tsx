@@ -79,7 +79,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     <div role="group" aria-label="Language / Harshe" className={className}>
       {offered.map((l) => (
         <button key={l} type="button" lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}
-          className={lang === l ? 'rounded-md bg-brand/10 px-2 py-1 text-xs font-semibold text-brand' : 'rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-900'}>
+          className={lang === l ? 'rounded-md bg-brand-soft px-2 py-1 text-xs font-semibold text-brand-ink' : 'rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-900'}>
           {LANGUAGE_NAMES[l]}
         </button>
       ))}

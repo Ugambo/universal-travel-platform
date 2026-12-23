@@ -55,9 +55,9 @@ export default function PackageDetailPage() {
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-3">
         <div className="space-y-10 lg:col-span-2">
-          <dl className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
+          <dl className="grid gap-4 rounded-2xl border border-slate-200 bg-surface p-5 sm:grid-cols-2">
             {facts.map((f) => (
-              <div key={f.label} className="flex items-start gap-3"><f.icon className="mt-0.5 size-5 text-brand" aria-hidden /><div><dt className="text-xs uppercase tracking-wide text-slate-500">{f.label}</dt><dd className="font-medium text-slate-900">{f.value}</dd></div></div>
+              <div key={f.label} className="flex items-start gap-3"><f.icon className="mt-0.5 size-5 text-brand-ink" aria-hidden /><div><dt className="text-xs uppercase tracking-wide text-slate-500">{f.label}</dt><dd className="font-medium text-slate-900">{f.value}</dd></div></div>
             ))}
           </dl>
 
@@ -76,7 +76,7 @@ export default function PackageDetailPage() {
                 {pkg.itinerary.map((d) => (
                   <li key={d.id ?? d.day_number} className="relative">
                     <span className="absolute -left-[33px] top-0.5 flex size-4 rounded-full border-2 border-white bg-brand" aria-hidden />
-                    <p className="text-sm font-semibold text-brand">{t('Day')} {d.day_number}</p>
+                    <p className="text-sm font-semibold text-brand-ink">{t('Day')} {d.day_number}</p>
                     <h3 className="font-semibold text-slate-900">{d.title}</h3>
                     {d.description && <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{d.description}</p>}
                     {(d.meals || d.accommodation) && <p className="mt-1 text-xs text-slate-500">{[d.meals && `Meals: ${d.meals}`, d.accommodation && `Stay: ${d.accommodation}`].filter(Boolean).join(' · ')}</p>}
@@ -99,7 +99,7 @@ export default function PackageDetailPage() {
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="rounded-2xl border border-slate-200 bg-surface p-6">
             <p className="text-sm text-slate-500">{t('From')}</p>
             <p className="text-3xl font-bold text-slate-900">{formatMoney(pkg.effective_price, pkg.currency)}</p>
             {pkg.discounted_price && <p className="text-sm text-slate-500 line-through">{formatMoney(pkg.price, pkg.currency)}</p>}
@@ -110,7 +110,7 @@ export default function PackageDetailPage() {
             )}
             <p className="mt-4 text-xs text-slate-500">{t('Indicative prices. Availability and the final price are confirmed in your quotation.')}</p>
           </div>
-          <div id="book" className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div id="book" className="rounded-2xl border border-slate-200 bg-surface p-6">
             <h2 className="mb-4 text-lg font-semibold text-slate-900">{t('Request this package')}</h2>
             {pkg.availability === 'sold_out' ? <Alert tone="info"><Trans text="This package is sold out. {link} about alternatives." values={{ link: <Link to="/contact" className="underline">{t('Contact us')}</Link> }} /></Alert> : <BookingRequestForm pkg={pkg} />}
           </div>

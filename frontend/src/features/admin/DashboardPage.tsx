@@ -8,17 +8,18 @@ import { formatDate, formatMoney } from '../../lib/format'
 import { StatusBadge } from '../bookings/shared'
 import type { Customer, Domain } from '../../lib/types'
 import { useAdmin } from './context'
+import { ColumnChart, type Column } from '../../components/charts/ColumnChart'
 
 interface EnquiryRow { id: number; reference: string; name: string; subject: string | null; status: string; created_at: string }
 
-function Stat({ label, value, icon: Icon, to, loading }: { label: string; value: number | string | undefined; icon: typeof Inbox; to?: string; loading?: boolean }) {
+function Stat({ label, value, icon: Icon, to, loading, tone = 1 }: { label: string; value: number | string | undefined; icon: typeof Inbox; to?: string; loading?: boolean; tone?: 1 | 2 | 3 | 4 }) {
   const body = (
-    <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <span className="shrink-0 rounded-xl bg-brand/10 p-3 text-brand"><Icon className="size-5" aria-hidden /></span>
-      <div className="min-w-0"><p className="text-sm text-slate-500">{label}</p><p className={`${String(value ?? '').length > 12 ? 'text-lg' : 'text-2xl'} font-semibold tabular-nums text-slate-900 break-words`}>{loading ? '—' : value ?? '—'}</p></div>
+    <div className="flex h-full items-center gap-4 rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm transition group-hover:border-slate-300 group-hover:shadow-md">
+      <span className={`stat-chip-${tone} shrink-0 rounded-xl p-3`}><Icon className="size-5" aria-hidden /></span>
+      <div className="min-w-0"><p className="text-sm text-slate-500">{label}</p><p className={`${String(value ?? '').length > 14 ? 'text-lg' : String(value ?? '').length > 9 ? 'text-xl' : 'text-2xl'} font-semibold tabular-nums tracking-tight text-slate-900 [overflow-wrap:normal]`}>{loading ? '—' : value ?? '—'}</p></div>
     </div>
   )
-  return to ? <Link to={to} className="block transition hover:-translate-y-0.5">{body}</Link> : body
+  return to ? <Link to={to} className="group block rounded-2xl">{body}</Link> : body
 }
 
 interface Count { status: string; label: string; count: number }
@@ -53,7 +54,7 @@ function BarList({ rows, caption, empty }: { rows: { label: string; value: numbe
         {rows.map((r) => (
           <tr key={r.label} className="group" title={`${r.label}: ${r.value}`}>
             <th scope="row" className="w-2/5 py-1.5 pr-3 text-left font-normal text-slate-700">{r.to ? <Link to={r.to} className="hover:underline">{r.label}</Link> : r.label}</th>
-            <td className="py-1.5" aria-hidden><div className="h-2.5 rounded-r bg-brand/80 transition group-hover:bg-brand" style={{ width: `${Math.max(r.value ? 2 : 0, (r.value / max) * 100)}%` }} /></td>
+            <td className="py-1.5" aria-hidden><div className="h-2.5 rounded-r-[4px] bg-chart-1 transition group-hover:brightness-110" style={{ width: `${Math.max(r.value ? 2 : 0, (r.value / max) * 100)}%` }} /></td>
             <td className="w-10 py-1.5 pl-3 text-right tabular-nums text-slate-900">{r.value}</td>
           </tr>
         ))}
@@ -62,36 +63,47 @@ function BarList({ rows, caption, empty }: { rows: { label: string; value: numbe
   )
 }
 
-/** Daily bookings: one series, one hue, per-bar hover value; values also listed in the table view. */
+/** Open bookings by stage. Each stage keeps its own colour (validated palette slots 1–4, in stage order), every stage is
+ * named and counted beside its bar, and the whole is a table, so colour never carries the meaning alone. */
+const STAGE = ['bg-chart-1', 'bg-chart-2', 'bg-chart-3', 'bg-chart-4']
+function Pipeline({ rows }: { rows: { label: string; value: number; to?: string }[] }) {
+  const total = rows.reduce((n, r) => n + r.value, 0)
+  if (!total) return <p className="text-sm text-slate-500">No open requests.</p>
+  const max = Math.max(1, ...rows.map((r) => r.value))
+  return (
+    <div>
+      <div className="mb-4 flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+        {rows.map((r, i) => r.value > 0 && <div key={r.label} className={STAGE[i % 4]} style={{ flexGrow: r.value }} title={`${r.label}: ${r.value}`} />)}
+      </div>
+      <table className="w-full text-sm">
+        <caption className="sr-only">Open bookings by stage, {total} in total</caption>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={r.label} className="group" title={`${r.label}: ${r.value}`}>
+              <th scope="row" className="py-1.5 pr-3 text-left font-normal text-slate-700">
+                <span className="flex items-center gap-2"><span className={`size-2.5 shrink-0 rounded-full ${STAGE[i % 4]}`} aria-hidden />{r.to ? <Link to={r.to} className="hover:underline">{r.label}</Link> : r.label}</span>
+              </th>
+              <td className="w-2/5 py-1.5" aria-hidden><div className={`h-2 rounded-r-[4px] ${STAGE[i % 4]}`} style={{ width: `${Math.max(r.value ? 3 : 0, (r.value / max) * 100)}%` }} /></td>
+              <td className="w-10 py-1.5 pl-3 text-right font-medium tabular-nums text-slate-900">{r.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Daily bookings, every day in the range (zeros included), drawn with the shared accessible column chart. */
 function Trend({ data, from, to }: { data: { date: string; count: number }[]; from: string; to: string }) {
-  const days: { date: string; count: number }[] = []
+  const days: Column[] = []
   const byDay = new Map(data.map((d) => [d.date, d.count]))
   const start = new Date(from.slice(0, 10) + 'T00:00:00')
   const end = new Date(to.slice(0, 10) + 'T00:00:00')
   for (let d = start; d <= end && days.length < 366; d = new Date(d.getTime() + 86400000)) {
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    days.push({ date: key, count: byDay.get(key) ?? 0 })
+    days.push({ key, label: formatDate(key), value: byDay.get(key) ?? 0 })
   }
-  const max = Math.max(1, ...days.map((d) => d.count))
-  const [table, setTable] = useState(false)
-  return (
-    <div>
-      <button type="button" className="mb-2 text-xs font-medium text-brand hover:underline" onClick={() => setTable(!table)}>{table ? 'Show chart' : 'Show as table'}</button>
-      {table ? (
-        <div className="max-h-56 overflow-y-auto"><table className="w-full text-sm"><thead><tr className="text-left text-slate-500"><th className="font-medium">Date</th><th className="text-right font-medium">Bookings</th></tr></thead>
-          <tbody>{days.filter((d) => d.count > 0).map((d) => <tr key={d.date}><td>{formatDate(d.date)}</td><td className="text-right tabular-nums">{d.count}</td></tr>)}</tbody></table></div>
-      ) : (
-        <div className="flex h-32 items-end gap-0.5 border-b border-slate-200" role="img" aria-label={`Bookings per day, maximum ${max}`}>
-          {days.map((d) => (
-            <div key={d.date} className="group relative flex h-full flex-1 items-end" title={`${formatDate(d.date)}: ${d.count}`}>
-              <div className="w-full rounded-t-[4px] bg-brand/80 group-hover:bg-brand" style={{ height: d.count ? `${(d.count / max) * 100}%` : '0' }} />
-            </div>
-          ))}
-        </div>
-      )}
-      {!table && <div className="mt-1 flex justify-between text-xs text-slate-500"><span>{formatDate(days[0]?.date)}</span><span>{formatDate(days[days.length - 1]?.date)}</span></div>}
-    </div>
-  )
+  return <ColumnChart columns={days} unit={['booking', 'bookings']} caption="Bookings per day" />
 }
 
 /** All figures are read from the agency's own records via the API. */
@@ -129,15 +141,15 @@ export default function DashboardPage() {
       {can('dashboard.view') && (stats.isError ? <div className="mb-6"><Alert>{toApiError(stats.error).message}</Alert></div> : (
         <section aria-label="Booking statistics" className="mb-6 space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat label={`Bookings · ${ranges[range as keyof typeof ranges].toLowerCase()}`} value={d?.bookings.total} icon={Luggage} to={can('bookings.view') ? '/admin/bookings' : undefined} loading={stats.isPending} />
-            <Stat label="Open requests" value={d?.pipeline.reduce((n, p) => n + p.count, 0)} icon={ClipboardList} loading={stats.isPending} />
-            <Stat label="Quotations accepted" value={d ? `${d.quotations.accepted} / ${d.quotations.sent}` : undefined} icon={FileCheck2} loading={stats.isPending} />
-            <Stat label="Awaiting payment" value={d ? (d.payments.awaiting.map((a) => formatMoney(a.amount, a.currency)).join(' + ') || '0') : undefined} icon={Wallet} loading={stats.isPending} />
+            <Stat label={`Bookings · ${ranges[range as keyof typeof ranges].toLowerCase()}`} value={d?.bookings.total} tone={1} icon={Luggage} to={can('bookings.view') ? '/admin/bookings' : undefined} loading={stats.isPending} />
+            <Stat label="Open requests" value={d?.pipeline.reduce((n, p) => n + p.count, 0)} tone={2} icon={ClipboardList} loading={stats.isPending} />
+            <Stat label="Quotations accepted" value={d ? `${d.quotations.accepted} / ${d.quotations.sent}` : undefined} tone={3} icon={FileCheck2} loading={stats.isPending} />
+            <Stat label="Awaiting payment" value={d ? (d.payments.awaiting.map((a) => formatMoney(a.amount, a.currency)).join(' + ') || '0') : undefined} tone={4} icon={Wallet} loading={stats.isPending} />
           </div>
           {d && (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               <Card title="Bookings per day" className="sm:col-span-2"><Trend data={d.bookings.trend} from={d.range.from} to={d.range.to} /></Card>
-              <Card title="Open pipeline"><BarList caption="Open bookings by status" empty="No open requests." rows={d.pipeline.map((p) => ({ label: p.label, value: p.count, to: `/admin/bookings?status=${p.status}` }))} /></Card>
+              <Card title="Open pipeline"><Pipeline rows={d.pipeline.map((p) => ({ label: p.label, value: p.count, to: `/admin/bookings?status=${p.status}` }))} /></Card>
               <Card title="Status of bookings in range"><BarList caption="Bookings in range by status" empty="No bookings in this period." rows={d.bookings.by_status.filter((s) => s.count > 0).map((s) => ({ label: s.label, value: s.count }))} /></Card>
               <Card title="Popular destinations"><BarList caption="Destinations by bookings" empty="No destination data yet." rows={d.popular_destinations.map((p) => ({ label: p.name, value: p.bookings }))} /></Card>
               <Card title="Popular packages"><BarList caption="Packages by bookings" empty="No package bookings yet." rows={d.popular_packages.map((p) => ({ label: p.name, value: p.bookings }))} /></Card>
@@ -148,7 +160,7 @@ export default function DashboardPage() {
                   ))}</ul>
                 )}
               </Card>
-              <Card title="Payments collected" actions={(can('payments.view') || can('refunds.process')) && <Link to="/admin/payments" className="text-sm font-medium text-brand hover:underline">View all</Link>}>
+              <Card title="Payments collected" actions={(can('payments.view') || can('refunds.process')) && <Link to="/admin/payments" className="text-sm font-medium text-brand-ink hover:underline">View all</Link>}>
                 <p className="text-2xl font-semibold tabular-nums text-slate-900 break-words">{d.payments.collected.map((c) => formatMoney(c.amount, c.currency)).join(' + ') || formatMoney(0, agency.default_currency)}</p>
                 <p className="mt-1 text-sm text-slate-500">{d.payments.collected.reduce((n, c) => n + c.payments, 0)} payments{d.payments.refunded.length > 0 && <> · refunded {d.payments.refunded.map((r) => formatMoney(r.amount, r.currency)).join(' + ')}</>}</p>
                 <p className="mt-2 text-xs text-slate-500">Only payments verified with the gateway, or recorded by your team, count here.</p>
@@ -165,15 +177,15 @@ export default function DashboardPage() {
       ))}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {canEnquiries && <Stat label="New enquiries" value={counts.new ?? 0} icon={Inbox} to="/admin/enquiries" loading={enquiries.isPending} />}
-        {can('customers.view') && <Stat label="Customers" value={customers.data?.meta.total} icon={UsersRound} to="/admin/customers" loading={customers.isPending} />}
-        <Stat label="Active services" value={enabled.length} icon={Shapes} to="/admin/services" />
-        {can('settings.manage') && <Stat label="Domains" value={domains.data?.length} icon={Globe2} to="/admin/domains" loading={domains.isPending} />}
+        {canEnquiries && <Stat label="New enquiries" value={counts.new ?? 0} tone={1} icon={Inbox} to="/admin/enquiries" loading={enquiries.isPending} />}
+        {can('customers.view') && <Stat label="Customers" value={customers.data?.meta.total} tone={3} icon={UsersRound} to="/admin/customers" loading={customers.isPending} />}
+        <Stat label="Active services" value={enabled.length} tone={2} icon={Shapes} to="/admin/services" />
+        {can('settings.manage') && <Stat label="Domains" value={domains.data?.length} tone={4} icon={Globe2} to="/admin/domains" loading={domains.isPending} />}
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         {canEnquiries && (
-          <Card title="Latest enquiries" className="lg:col-span-2" actions={<Link to="/admin/enquiries" className="text-sm font-medium text-brand hover:underline">View all</Link>}>
+          <Card title="Latest enquiries" className="lg:col-span-2" actions={<Link to="/admin/enquiries" className="text-sm font-medium text-brand-ink hover:underline">View all</Link>}>
             {enquiries.isPending ? <Spinner /> : !enquiries.data?.data.length ? <p className="text-sm text-slate-500">No enquiries yet. Enquiries from your website's contact form appear here.</p> : (
               <ul className="divide-y divide-slate-100">
                 {enquiries.data.data.map((e) => (

@@ -18,7 +18,7 @@ export function SupportThread({ ticket, side }: { ticket: SupportTicket; side: '
         const mine = m.author_type === side
         return (
           <li key={m.id} aria-label={`${m.is_internal ? 'Internal note' : 'Message'} from ${m.author}`} className={cx('flex', mine ? 'justify-end' : 'justify-start')}>
-            <div className={cx('max-w-2xl rounded-2xl px-4 py-3 text-sm', m.is_internal ? 'border border-dashed border-amber-300 bg-amber-50' : mine ? 'bg-brand/10' : 'border border-slate-200 bg-white')}>
+            <div className={cx('max-w-2xl rounded-2xl px-4 py-3 text-sm', m.is_internal ? 'border border-dashed border-amber-300 bg-amber-50' : mine ? 'bg-brand-soft' : 'border border-slate-200 bg-surface')}>
               <p className="mb-1 flex items-center gap-1.5 text-xs text-slate-500">
                 {m.is_internal && <Lock className="size-3" aria-hidden />}
                 <span className="font-medium text-slate-700">{m.author}</span> · {formatDateTime(m.created_at)}{m.is_internal && ' · internal note, not shown to the agency'}

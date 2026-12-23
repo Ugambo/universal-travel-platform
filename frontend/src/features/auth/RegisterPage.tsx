@@ -46,7 +46,7 @@ export default function RegisterPage() {
 
   return (
     <AuthCard title={t('Create your account')} subtitle={t('Book and manage your trips with {agency}', { agency: site.agency.name })}
-      footer={<>{t('Already registered?')} <Link className="font-medium text-brand hover:underline" to="/login">{t('Sign in')}</Link></>}>
+      footer={<>{t('Already registered?')} <Link className="font-medium text-brand-ink hover:underline" to="/login">{t('Sign in')}</Link></>}>
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {formError && <Alert>{formError}</Alert>}
         <div className="grid grid-cols-2 gap-3">

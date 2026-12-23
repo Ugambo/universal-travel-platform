@@ -178,7 +178,7 @@ export default function VisaServiceEditorPage() {
   return (
     <>
       <PageHeader title={service ? service.name : 'New visa service'} breadcrumbs={<Link to="/admin/visa/services" className="inline-flex items-center gap-1 hover:underline"><ArrowLeft className="size-4" />Visa services</Link>}
-        actions={service?.status === 'published' && <a href={`/visa/${service.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">View on website <ExternalLink className="size-4" /></a>} />
+        actions={service?.status === 'published' && <a href={`/visa/${service.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline">View on website <ExternalLink className="size-4" /></a>} />
       <Editor key={service?.updated_at ?? 'new'} service={service} options={options.data} />
     </>
   )

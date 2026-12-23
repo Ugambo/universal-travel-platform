@@ -72,7 +72,7 @@ export default function VisaApplicationNewPage() {
                 <div className="text-sm">
                   <p className="font-medium text-slate-700">Customer</p>
                   <p className="mt-1 text-slate-900">{customer.full_name} <span className="text-slate-500">({customer.reference})</span></p>
-                  <button type="button" className="mt-1 text-brand hover:underline" onClick={() => setCustomer(null)}>Change</button>
+                  <button type="button" className="mt-1 text-brand-ink hover:underline" onClick={() => setCustomer(null)}>Change</button>
                 </div>
               ) : (
                 <Field label="Find customer" hint="Name, e-mail or reference. Add new customers under Customers first.">{(p) => (

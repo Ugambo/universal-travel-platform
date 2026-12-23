@@ -22,10 +22,10 @@ export default function PlatformHomePage() {
   const consoleLink = session?.user.type === 'platform' ? '/platform' : session?.user.type === 'staff' ? '/admin' : null
 
   return (
-    <div className="min-h-screen bg-white text-slate-800">
+    <div className="min-h-screen bg-surface text-slate-800">
       <header className="border-b border-slate-100">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-          <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900">{platform?.branding?.logo_url ? <img src={platform.branding.logo_url} alt="" className="h-8 w-auto" /> : <Globe2 className="size-6 text-brand" aria-hidden />}{platform?.name}</Link>
+          <Link to="/" className="flex items-center gap-2 font-semibold text-slate-900">{platform?.branding?.logo_url ? <img src={platform.branding.logo_url} alt="" className="h-8 w-auto" /> : <Globe2 className="size-6 text-brand-ink" aria-hidden />}{platform?.name}</Link>
           <nav className="flex items-center gap-2 text-sm">
             <a href="#plans" className="hidden rounded-lg px-3 py-2 hover:bg-slate-50 sm:block">Plans</a>
             {consoleLink ? <Link to={consoleLink} className="rounded-lg bg-brand px-4 py-2 font-medium text-on-brand">Open console</Link> : (
@@ -41,12 +41,12 @@ export default function PlatformHomePage() {
         {platform && !platform.installed && (
           <div className="bg-amber-50 px-4 py-3 text-center text-sm text-amber-900">This platform has not been set up yet. <Link to="/setup" className="font-medium underline">Open the setup guide</Link>.</div>
         )}
-        <section className="hero-pattern bg-slate-900 px-4 py-24 text-white">
+        <section className="hero-pattern bg-brand-secondary px-4 py-24 text-white">
           <div className="mx-auto max-w-4xl text-center">
             <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Run your travel agency online, under your own brand</h1>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-300">A white-label platform for travel agencies: a branded website, enquiry handling, customer records and team management, with each agency's data kept separate.</p>
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-white/75">A white-label platform for travel agencies: a branded website, enquiry handling, customer records and team management, with each agency's data kept separate.</p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              {platform?.self_registration && <Link to="/signup" className="rounded-lg bg-white px-6 py-3 font-semibold text-slate-900">Register your agency</Link>}
+              {platform?.self_registration && <Link to="/signup" className="rounded-lg bg-surface px-6 py-3 font-semibold text-slate-900">Register your agency</Link>}
               <a href="#plans" className="rounded-lg border border-white/30 px-6 py-3 font-semibold">See plans</a>
             </div>
           </div>
@@ -56,7 +56,7 @@ export default function PlatformHomePage() {
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
               <div key={f.title} className="rounded-xl border border-slate-200 p-6">
-                <f.icon className="size-8 text-brand" aria-hidden />
+                <f.icon className="size-8 text-brand-ink" aria-hidden />
                 <h3 className="mt-4 font-semibold text-slate-900">{f.title}</h3>
                 <p className="mt-2 text-sm text-slate-600">{f.text}</p>
               </div>
@@ -69,7 +69,7 @@ export default function PlatformHomePage() {
             {plans.isPending ? <div className="mt-8"><Spinner /></div> : plans.isError ? <p className="mt-8 text-center text-slate-500">Plans could not be loaded.</p> : (
               <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                 {plans.data.map((p) => (
-                  <div key={p.key} className="flex flex-col rounded-xl border border-slate-200 bg-white p-6">
+                  <div key={p.key} className="flex flex-col rounded-xl border border-slate-200 bg-surface p-6">
                     <h3 className="font-semibold text-slate-900">{p.name}</h3>
                     {p.description && <p className="mt-1 text-sm text-slate-500">{p.description}</p>}
                     <p className="mt-4 text-3xl font-bold text-slate-900">{Number(p.price_monthly) === 0 ? 'Free' : formatMoney(p.price_monthly, p.currency)}{Number(p.price_monthly) > 0 && <span className="text-sm font-normal text-slate-500"> / month</span>}</p>

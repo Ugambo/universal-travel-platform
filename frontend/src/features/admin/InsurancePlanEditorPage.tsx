@@ -184,7 +184,7 @@ export default function InsurancePlanEditorPage() {
   return (
     <>
       <PageHeader title={plan ? plan.name : 'New insurance plan'} breadcrumbs={<Link to="/admin/insurance" className="inline-flex items-center gap-1 hover:underline"><ArrowLeft className="size-4" />Insurance plans</Link>}
-        actions={plan?.status === 'published' && <a href={`/insurance?plan=${plan.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">View on website <ExternalLink className="size-4" /></a>} />
+        actions={plan?.status === 'published' && <a href={`/insurance?plan=${plan.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline">View on website <ExternalLink className="size-4" /></a>} />
       <Editor key={plan?.updated_at ?? 'new'} plan={plan} options={options.data} />
     </>
   )

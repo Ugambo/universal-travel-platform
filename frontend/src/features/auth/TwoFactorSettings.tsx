@@ -167,7 +167,7 @@ function ScanAndConfirm({ setup, onCancel, onConfirmed }: { setup: Setup; onCanc
           <li>Enter the 6-digit code the app shows.</li>
         </ol>
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
-          <img src={`data:image/svg+xml;base64,${btoa(setup.qr_svg)}`} width={192} height={192} alt="QR code for your authenticator app" className="rounded-lg border border-slate-200 bg-white p-2" />
+          <img src={`data:image/svg+xml;base64,${btoa(setup.qr_svg)}`} width={192} height={192} alt="QR code for your authenticator app" className="rounded-lg border border-slate-200 bg-surface p-2" />
           <div className="min-w-0 text-sm">
             <p className="font-medium text-slate-700">Key (if you cannot scan)</p>
             <p className="mt-1 break-all rounded bg-slate-100 px-2 py-1 font-mono text-slate-900">{groupSecret(setup.secret)}</p>

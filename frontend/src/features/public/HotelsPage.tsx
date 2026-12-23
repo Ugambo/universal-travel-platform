@@ -19,13 +19,13 @@ const STAY_KEYS = ['check_in', 'check_out', 'rooms', 'adults', 'children'] as co
 export function HotelCard({ hotel, stay }: { hotel: Hotel; stay: string }) {
   const t = useT()
   return (
-    <Link to={`/hotels/${hotel.slug}${stay}`} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:shadow-md">
+    <Link to={`/hotels/${hotel.slug}${stay}`} className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-surface transition hover:shadow-md">
       <div className="aspect-[16/10] bg-slate-100">
         {hotel.featured_image_url && <img src={hotel.featured_image_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
       </div>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs uppercase tracking-wide text-slate-500">{hotel.property_type_label}</p>
-        <h3 className="mt-1 font-semibold text-slate-900 group-hover:text-brand">{hotel.name}</h3>
+        <h3 className="mt-1 font-semibold text-slate-900 group-hover:text-brand-ink">{hotel.name}</h3>
         <Stars n={hotel.star_rating} className="size-3.5" />
         <p className="mt-1 flex items-center gap-1 text-sm text-slate-600"><MapPin className="size-3.5" aria-hidden />{hotel.city}</p>
         {hotel.short_description && <p className="mt-2 line-clamp-2 text-sm text-slate-600">{hotel.short_description}</p>}
@@ -65,7 +65,7 @@ export default function HotelsPage() {
     <>
       <PageHero title={service.name} subtitle={service.description ?? t('Hotels we work with, and stays we can arrange for you anywhere.')} />
       <div className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6">
-        <form role="search" aria-label={t('Search hotels')} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_5rem_5rem_5rem_auto]"
+        <form role="search" aria-label={t('Search hotels')} className="grid gap-3 rounded-2xl border border-slate-200 bg-surface p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_5rem_5rem_5rem_auto]"
           onSubmit={(e) => { e.preventDefault(); setParams(new URLSearchParams(Object.entries(form).filter(([, v]) => v)), { replace: true }) }}>
           <Field label={t('Destination or hotel')}>{(p) => <Input {...p} value={form.search} onChange={set('search')} placeholder={t('City or hotel name')} />}</Field>
           <Field label={t('Check-in')}>{(p) => <Input {...p} type="date" value={form.check_in} onChange={set('check_in')} />}</Field>
@@ -95,7 +95,7 @@ export default function HotelsPage() {
           </section>
         )}
 
-        <section id="request" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <section id="request" className="rounded-2xl border border-slate-200 bg-surface p-6 sm:p-8">
           <h2 className="text-xl font-semibold text-slate-900">{t('Request any hotel')}</h2>
           <p className="mb-6 mt-1 text-sm text-slate-600">{t('Tell us where and when; {agency} will look for options with its hotel partners and send you a quotation.', { agency: agency.name })}</p>
           <HotelRequestForm key={stay} defaults={Object.fromEntries(STAY_KEYS.map((k) => [k, params.get(k) ?? undefined]))} />

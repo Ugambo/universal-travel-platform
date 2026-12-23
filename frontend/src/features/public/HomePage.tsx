@@ -55,7 +55,7 @@ export default function HomePage() {
       </section>
 
       <section aria-labelledby="planner-title" className="relative z-10 mx-auto -mt-16 max-w-6xl px-4 sm:px-6">
-        <form onSubmit={onPlan} className="grid gap-4 rounded-2xl bg-white p-5 shadow-xl ring-1 ring-slate-200 md:grid-cols-5 md:items-end">
+        <form onSubmit={onPlan} className="grid gap-4 rounded-2xl bg-surface p-5 shadow-xl ring-1 ring-slate-200 md:grid-cols-5 md:items-end">
           <h2 id="planner-title" className="sr-only">{t('Plan your trip')}</h2>
           <Field label={t('Service')}>{(p) => (
             <Select {...p} {...register('service')}>
@@ -74,18 +74,18 @@ export default function HomePage() {
         <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6" aria-labelledby="services-title">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-wider text-brand">{t('What we offer')}</p>
+              <p className="text-sm font-semibold uppercase tracking-wider text-brand-ink">{t('What we offer')}</p>
               <h2 id="services-title" className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{t('Our services')}</h2>
             </div>
-            <Link to="/services" className="hidden items-center gap-1 text-sm font-medium text-brand hover:underline sm:flex">{t('All services')} <ArrowRight className="size-4" /></Link>
+            <Link to="/services" className="hidden items-center gap-1 text-sm font-medium text-brand-ink hover:underline sm:flex">{t('All services')} <ArrowRight className="size-4" /></Link>
           </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {services.map((s) => (
-              <Link key={s.key} to={`/services/${s.key}`} className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg">
-                <span className="inline-flex rounded-xl bg-brand/10 p-3 text-brand"><ServiceIcon k={s.key} className="size-6" /></span>
+              <Link key={s.key} to={`/services/${s.key}`} className="group rounded-2xl border border-slate-200 bg-surface p-6 transition hover:-translate-y-0.5 hover:shadow-lg">
+                <span className="inline-flex rounded-xl bg-brand-soft p-3 text-brand-ink"><ServiceIcon k={s.key} className="size-6" /></span>
                 <h3 className="mt-4 font-semibold text-slate-900">{s.name}</h3>
                 <p className="mt-1 text-sm text-slate-500">{s.description}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand">{t('Learn more')} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-brand-ink">{t('Learn more')} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
               </Link>
             ))}
           </div>
@@ -96,10 +96,10 @@ export default function HomePage() {
         <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6" aria-labelledby="featured-title">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-wider text-brand">{t('Packages')}</p>
+              <p className="text-sm font-semibold uppercase tracking-wider text-brand-ink">{t('Packages')}</p>
               <h2 id="featured-title" className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{t('Featured trips')}</h2>
             </div>
-            <Link to="/packages" className="hidden items-center gap-1 text-sm font-medium text-brand hover:underline sm:flex">{t('All packages')} <ArrowRight className="size-4" /></Link>
+            <Link to="/packages" className="hidden items-center gap-1 text-sm font-medium text-brand-ink hover:underline sm:flex">{t('All packages')} <ArrowRight className="size-4" /></Link>
           </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{featured.data.data.map((p) => <PackageCard key={p.id} pkg={p} />)}</div>
         </section>
@@ -109,7 +109,7 @@ export default function HomePage() {
         <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6" aria-labelledby="destinations-title">
           <div className="flex items-end justify-between gap-4">
             <h2 id="destinations-title" className="text-3xl font-bold tracking-tight text-slate-900">{t('Popular destinations')}</h2>
-            <Link to="/destinations" className="hidden items-center gap-1 text-sm font-medium text-brand hover:underline sm:flex">{t('All destinations')} <ArrowRight className="size-4" /></Link>
+            <Link to="/destinations" className="hidden items-center gap-1 text-sm font-medium text-brand-ink hover:underline sm:flex">{t('All destinations')} <ArrowRight className="size-4" /></Link>
           </div>
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{destinations.data.data.map((d) => <DestinationCard key={d.id} d={d} />)}</div>
         </section>
@@ -117,12 +117,12 @@ export default function HomePage() {
 
       <section className="bg-slate-50 py-20" aria-labelledby="how-title">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand">{t('Simple process')}</p>
+          <p className="text-sm font-semibold uppercase tracking-wider text-brand-ink">{t('Simple process')}</p>
           <h2 id="how-title" className="mt-2 text-3xl font-bold tracking-tight text-slate-900">{t('How booking works')}</h2>
           <ol className="mt-10 grid gap-6 md:grid-cols-4">
             {steps.map((s, i) => (
-              <li key={s.title} className="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
-                <div className="flex items-center gap-3"><span className="flex size-8 items-center justify-center rounded-full bg-brand text-sm font-semibold text-on-brand">{i + 1}</span><s.icon className="size-5 text-brand" aria-hidden /></div>
+              <li key={s.title} className="rounded-2xl bg-surface p-6 ring-1 ring-slate-200">
+                <div className="flex items-center gap-3"><span className="flex size-8 items-center justify-center rounded-full bg-brand text-sm font-semibold text-on-brand">{i + 1}</span><s.icon className="size-5 text-brand-ink" aria-hidden /></div>
                 <h3 className="mt-4 font-semibold text-slate-900">{t(s.title)}</h3>
                 <p className="mt-1 text-sm text-slate-600">{t(s.text)}</p>
               </li>
@@ -135,7 +135,7 @@ export default function HomePage() {
         <section className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
           <h2 className="text-3xl font-bold tracking-tight text-slate-900">{t('About {agency}', { agency: agency.name })}</h2>
           <p className="mt-6 whitespace-pre-line text-lg text-slate-600">{settings.website.about_summary}</p>
-          <Link to="/about" className="mt-6 inline-flex items-center gap-1 font-medium text-brand hover:underline">{t('Learn more')} <ArrowRight className="size-4" /></Link>
+          <Link to="/about" className="mt-6 inline-flex items-center gap-1 font-medium text-brand-ink hover:underline">{t('Learn more')} <ArrowRight className="size-4" /></Link>
         </section>
       )}
 
@@ -145,7 +145,7 @@ export default function HomePage() {
             <h2 className="text-2xl font-bold">{t('Ready to plan your next journey?')}</h2>
             <p className="mt-2 opacity-85">{t('Send your requirements and the {agency} team will reply with a quotation.', { agency: agency.name })}</p>
           </div>
-          <Link to="/book" className="rounded-lg bg-white px-6 py-3 font-medium text-slate-900 hover:bg-slate-100">{t('Request a booking')}</Link>
+          <Link to="/book" className="rounded-lg bg-surface px-6 py-3 font-medium text-slate-900 hover:bg-slate-100">{t('Request a booking')}</Link>
         </div>
       </section>
     </>

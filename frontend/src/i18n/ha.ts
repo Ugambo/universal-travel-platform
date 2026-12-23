@@ -20,6 +20,12 @@ export const ha: Record<string, string> = {
   'Sign in': 'Shiga',
   'Skip to content': 'Tsallaka zuwa abin da ke ciki',
   'Toggle menu': 'Buɗe ko rufe menu',
+  // Colour theme button (draft, needs native review)
+  'Theme': 'Yanayin launi',
+  'Light': 'Haske',
+  'Dark': 'Duhu',
+  'Same as device': 'Kamar na na\'ura',
+  'Change theme': 'Canza yanayin launi',
   'All rights reserved.': 'Duk haƙƙoƙi a kiyaye.',
   'Chat with us on WhatsApp': 'Yi hira da mu ta WhatsApp',
   'Hello {agency}, I would like to make an enquiry.': 'Sannu {agency}, ina so in yi tambaya.',

@@ -65,7 +65,7 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen bg-slate-50 py-12">
       <AuthCard title="Register your travel agency" subtitle="Set up your agency workspace. Your public website goes live after the platform team verifies your agency."
-        footer={<>Already registered? <Link to="/login" className="font-medium text-brand">Sign in</Link></>}>
+        footer={<>Already registered? <Link to="/login" className="font-medium text-brand-ink">Sign in</Link></>}>
         <form onSubmit={onSubmit} noValidate className="space-y-6">
           {formError && <Alert>{formError}</Alert>}
           <fieldset className="space-y-4">

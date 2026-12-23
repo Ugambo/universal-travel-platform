@@ -32,7 +32,7 @@ export default function PlatformLayout() {
       ...(can(session, 'platform.system.view') ? [{ to: '/platform/system', label: 'System status', icon: Activity }] : []),
     ] },
   ]
-  const brand = logo ? <ConsoleBrand name={name} logo={logo} to="/platform" /> : <Link to="/platform" className="flex items-center gap-2 font-semibold text-slate-900"><Globe2 className="size-5 text-brand" aria-hidden />{name}</Link>
+  const brand = logo ? <ConsoleBrand name={name} logo={logo} to="/platform" /> : <Link to="/platform" className="flex items-center gap-2 font-semibold text-slate-900"><Globe2 className="size-5 text-brand-ink" aria-hidden />{name}</Link>
   if (session?.two_factor?.required_by_platform && !session.two_factor.enabled) {
     return <ConsoleLayout groups={[]} brand={brand}><TwoFactorGate who={name} /></ConsoleLayout>
   }

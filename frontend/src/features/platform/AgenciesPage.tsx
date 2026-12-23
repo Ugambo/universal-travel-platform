@@ -93,7 +93,7 @@ export default function AgenciesPage() {
         <div role="tablist" aria-label="Filter by status" className="flex gap-1">
           {statuses.map((s) => (
             <button key={s.value} role="tab" aria-selected={(list.query.status ?? '') === s.value} onClick={() => list.setFilter('status', s.value || null)}
-              className={(list.query.status ?? '') === s.value ? 'rounded-lg bg-brand/10 px-3 py-1.5 text-sm font-medium text-brand' : 'rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100'}>{s.label}</button>
+              className={(list.query.status ?? '') === s.value ? 'rounded-lg bg-brand-soft px-3 py-1.5 text-sm font-medium text-brand-ink' : 'rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100'}>{s.label}</button>
           ))}
         </div>
       </div>

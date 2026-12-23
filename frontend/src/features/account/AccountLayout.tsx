@@ -27,9 +27,9 @@ export default function AccountLayout() {
         </div>
       </div>
       <div className="mt-8 grid gap-8 md:grid-cols-4">
-        <nav aria-label={t('Account')} className="space-y-1">
+        <nav aria-label={t('Account')} className="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:block md:space-y-1 md:px-0 md:pb-0">
           {items.map((i) => (
-            <NavLink key={i.to} to={i.to} className={({ isActive }) => cx('flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium', isActive ? 'bg-brand/10 text-brand' : 'text-slate-600 hover:bg-slate-100')}>
+            <NavLink key={i.to} to={i.to} className={({ isActive }) => cx('flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium', isActive ? 'bg-brand-soft text-brand-ink' : 'text-slate-600 hover:bg-slate-100')}>
               <i.icon className="size-4" aria-hidden />{i.label}
             </NavLink>
           ))}

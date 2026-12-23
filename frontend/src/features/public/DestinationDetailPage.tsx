@@ -39,8 +39,8 @@ export default function DestinationDetailPage() {
           {d.travel_info && <section><h2 className="text-xl font-semibold text-slate-900">{t('Travel information')}</h2><p className="mt-3 whitespace-pre-line text-slate-700">{d.travel_info}</p></section>}
         </div>
         <aside className="space-y-6">
-          {!!d.attractions.length && <div className="rounded-2xl border border-slate-200 bg-white p-6"><h2 className="font-semibold text-slate-900">{t('Highlights')}</h2><ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-700">{d.attractions.map((a) => <li key={a}>{a}</li>)}</ul></div>}
-          {d.best_season && <div className="rounded-2xl border border-slate-200 bg-white p-6"><h2 className="font-semibold text-slate-900">{t('Best time to visit')}</h2><p className="mt-2 text-sm text-slate-700">{d.best_season}</p></div>}
+          {!!d.attractions.length && <div className="rounded-2xl border border-slate-200 bg-surface p-6"><h2 className="font-semibold text-slate-900">{t('Highlights')}</h2><ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-700">{d.attractions.map((a) => <li key={a}>{a}</li>)}</ul></div>}
+          {d.best_season && <div className="rounded-2xl border border-slate-200 bg-surface p-6"><h2 className="font-semibold text-slate-900">{t('Best time to visit')}</h2><p className="mt-2 text-sm text-slate-700">{d.best_season}</p></div>}
           <Link to={`/book?destination=${encodeURIComponent(d.name)}`} className="block rounded-lg bg-brand px-4 py-3 text-center font-medium text-on-brand hover:brightness-110">{t('Plan a trip to {place}', { place: d.name })}</Link>
         </aside>
       </div>

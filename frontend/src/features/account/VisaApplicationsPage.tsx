@@ -17,13 +17,13 @@ export default function VisaApplicationsPage() {
   if (query.isError) return needsVerification(query.error) ? <VerifyNotice error={toApiError(query.error)} /> : <Alert>{toApiError(query.error).message}</Alert>
   if (!query.data.data.length) {
     return <EmptyState title={t('No visa applications yet')} description={t('Choose a visa service to start an application and upload your documents.')}
-      action={<Link to="/visa" className="font-medium text-brand hover:underline">{t('See visa services')}</Link>} />
+      action={<Link to="/visa" className="font-medium text-brand-ink hover:underline">{t('See visa services')}</Link>} />
   }
   return (
     <ul className="space-y-3" aria-label={t('Your visa applications')}>
       {query.data.data.map((a) => (
         <li key={a.reference}>
-          <Link to={`/account/visa/${a.reference}`} className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:shadow-md">
+          <Link to={`/account/visa/${a.reference}`} className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-surface p-5 transition hover:shadow-md">
             <div className="min-w-0">
               <p className="font-mono text-xs text-slate-500">{a.reference}</p>
               <p className="truncate font-semibold text-slate-900">{a.service.name}</p>

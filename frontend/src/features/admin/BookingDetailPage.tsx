@@ -188,7 +188,7 @@ export default function BookingDetailPage() {
             <Card title="Customer">
               <p className="font-medium text-slate-900">{b.customer.full_name}</p>
               <p className="text-sm text-slate-500">{b.customer.reference}{b.customer.has_portal_account && ' · has an online account'}</p>
-              {b.customer.email && <p className="mt-2 text-sm"><a href={`mailto:${b.customer.email}`} className="text-brand hover:underline">{b.customer.email}</a></p>}
+              {b.customer.email && <p className="mt-2 text-sm"><a href={`mailto:${b.customer.email}`} className="text-brand-ink hover:underline">{b.customer.email}</a></p>}
               {b.customer.phone && <p className="text-sm">{b.customer.phone}</p>}
             </Card>
           )}

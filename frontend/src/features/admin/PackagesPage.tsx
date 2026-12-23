@@ -46,7 +46,7 @@ export default function PackagesPage() {
   return (
     <>
       <PageHeader title="Tour packages" description="Packages published here appear on your website. Bookings for them arrive as requests you quote."
-        actions={canManage && <><Link to="/admin/package-categories" className="text-sm font-medium text-brand hover:underline">Categories</Link><Button icon={<Plus className="size-4" />} onClick={() => navigate('/admin/packages/new')}>New package</Button></>} />
+        actions={canManage && <><Link to="/admin/package-categories" className="text-sm font-medium text-brand-ink hover:underline">Categories</Link><Button icon={<Plus className="size-4" />} onClick={() => navigate('/admin/packages/new')}>New package</Button></>} />
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="relative w-full max-w-sm"><Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-slate-500" /><Input aria-label="Search packages" className="pl-9" placeholder="Search" value={list.search} onChange={(e) => list.setSearch(e.target.value)} /></div>
         <Select aria-label="Filter by status" className="w-40" value={list.query.status ?? ''} onChange={(e) => list.setFilter('status', e.target.value || null)}><option value="">All</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></Select>

@@ -92,7 +92,7 @@ function FareSearch({ availability }: { availability: FlightAvailability }) {
       {availability.mode === 'sandbox'
         ? <Alert tone="warning" title={`${availability.provider} sandbox`}>Results are test data from the provider, not real fares. They are visible to staff only and must not be quoted to customers.</Alert>
         : <Alert tone="info" title={`Live fares from ${availability.provider}`}>Use these fares to prepare quotations. Fares change until ticketed; nothing is reserved by searching.</Alert>}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
+      <div className="rounded-xl border border-slate-200 bg-surface p-6">
         <FlightCriteriaEditor value={criteria} onChange={setCriteria} errors={errors} airportsEndpoint="/agency/airports" />
         <div className="mt-4"><SearchFaresButton onClick={search} loading={loading} /></div>
       </div>
@@ -118,7 +118,7 @@ export default function FlightRequestsPage() {
       <div role="tablist" aria-label="Flight views" className="mb-6 flex gap-2 border-b border-slate-200">
         {([['requests', 'Requests'], ['search', 'Fare search']] as const).map(([k, label]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === k ? 'border-brand text-brand' : 'border-transparent text-slate-600 hover:text-slate-900')}>{label}</button>
+            className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', tab === k ? 'border-brand text-brand-ink' : 'border-transparent text-slate-600 hover:text-slate-900')}>{label}</button>
         ))}
       </div>
       {tab === 'requests' ? <Requests /> : availability.isPending ? <Spinner /> : availability.isError ? <Alert>{toApiError(availability.error).message}</Alert> : <FareSearch availability={availability.data} />}

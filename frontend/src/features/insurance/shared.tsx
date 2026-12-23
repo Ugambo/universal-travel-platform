@@ -27,7 +27,7 @@ export function PlanCard({ plan, selected, onSelect }: { plan: InsurancePlan; se
   const t = useT()
   const ages = ageRange(plan)
   return (
-    <article aria-label={plan.name} className={`flex flex-col rounded-2xl border bg-white p-5 ${selected ? 'border-brand ring-2 ring-brand/30' : 'border-slate-200'}`}>
+    <article aria-label={plan.name} className={`flex flex-col rounded-2xl border bg-surface p-5 ${selected ? 'border-brand ring-2 ring-brand/30' : 'border-slate-200'}`}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-medium text-slate-500">{t('Insurer:')} {plan.insurer_name}</p>
         <Badge tone="blue">{plan.plan_type_label}</Badge>
@@ -53,7 +53,7 @@ export function PlanCard({ plan, selected, onSelect }: { plan: InsurancePlan; se
         <p className="text-sm"><PlanPrice plan={plan} /></p>
         <div className="flex flex-wrap items-center gap-3">
           {onSelect && <button type="button" onClick={onSelect} aria-pressed={selected} className={`rounded-lg px-3 py-2 text-sm font-medium ${selected ? 'bg-brand text-on-brand' : 'border border-slate-300 text-slate-800 hover:bg-slate-50'}`}>{selected ? t('Selected') : t('Request a quote')}</button>}
-          {plan.policy_wording_url && <a href={plan.policy_wording_url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"><FileText className="size-4" aria-hidden />{t('Policy wording')}</a>}
+          {plan.policy_wording_url && <a href={plan.policy_wording_url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline"><FileText className="size-4" aria-hidden />{t('Policy wording')}</a>}
         </div>
       </div>
     </article>

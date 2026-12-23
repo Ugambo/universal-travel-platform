@@ -139,7 +139,7 @@ export default function VisaApplicationDetailPage() {
             <dl className="grid gap-3 text-sm sm:grid-cols-3">
               <div><dt className="text-slate-500">E-mail</dt><dd className="break-all text-slate-900">{a.applicant.email}</dd></div>
               <div><dt className="text-slate-500">Phone</dt><dd className="text-slate-900">{a.applicant.phone ?? '—'}</dd></div>
-              <div><dt className="text-slate-500">Customer</dt><dd>{a.customer ? <Link className="text-brand hover:underline" to={`/admin/customers?search=${encodeURIComponent(a.customer.reference)}`}>{a.customer.full_name}</Link> : '—'}</dd></div>
+              <div><dt className="text-slate-500">Customer</dt><dd>{a.customer ? <Link className="text-brand-ink hover:underline" to={`/admin/customers?search=${encodeURIComponent(a.customer.reference)}`}>{a.customer.full_name}</Link> : '—'}</dd></div>
               <div><dt className="text-slate-500">Date of birth</dt><dd className="text-slate-900">{formatDate(a.applicant.date_of_birth)}</dd></div>
               <div><dt className="text-slate-500">Nationality</dt><dd className="text-slate-900">{countryName(a.applicant.nationality)}</dd></div>
               <div><dt className="text-slate-500">Passport</dt><dd className="font-mono text-slate-900">{a.applicant.passport_number}</dd></div>
@@ -156,7 +156,7 @@ export default function VisaApplicationDetailPage() {
               <DocumentList documents={a.documents ?? []} base={base} canDownload={sensitive} onReview={a.can_upload ? setReviewing : undefined} />
               {a.can_upload && (
                 <details>
-                  <summary className="cursor-pointer text-sm font-medium text-brand">Add a document (e.g. appointment letter or the issued visa)</summary>
+                  <summary className="cursor-pointer text-sm font-medium text-brand-ink">Add a document (e.g. appointment letter or the issued visa)</summary>
                   <div className="mt-3"><DocumentUpload base={base} requirements={a.service.requirements} onUploaded={(next) => { set(next); toast.success('Document added') }} /></div>
                 </details>
               )}

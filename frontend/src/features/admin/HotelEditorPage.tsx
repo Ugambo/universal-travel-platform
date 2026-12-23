@@ -196,7 +196,7 @@ function Editor({ hotel, options }: { hotel: Hotel | null; options: HotelOptions
                   </div>
                   <Field label="Description">{(p) => <Textarea {...p} rows={2} {...register(`rooms.${i}.description`)} />}</Field>
                   <details>
-                    <summary className="cursor-pointer text-sm font-medium text-brand">Room amenities and images</summary>
+                    <summary className="cursor-pointer text-sm font-medium text-brand-ink">Room amenities and images</summary>
                     <div className="mt-3 space-y-4">
                       <Controller control={control} name={`rooms.${i}.amenities`} render={({ field }) => <AmenityPicker legend="Room amenities" options={options.amenities} value={field.value} onChange={field.onChange} />} />
                       <Controller control={control} name={`rooms.${i}.images`} render={({ field }) => <GalleryField label="Room images" value={field.value} onChange={field.onChange} max={10} />} />
@@ -257,7 +257,7 @@ export default function HotelEditorPage() {
   return (
     <>
       <PageHeader title={hotel ? hotel.name : 'New hotel'} breadcrumbs={<Link to="/admin/hotels" className="inline-flex items-center gap-1 hover:underline"><ArrowLeft className="size-4" />Hotels</Link>}
-        actions={hotel?.status === 'published' && <a href={`/hotels/${hotel.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">View on website <ExternalLink className="size-4" /></a>} />
+        actions={hotel?.status === 'published' && <a href={`/hotels/${hotel.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline">View on website <ExternalLink className="size-4" /></a>} />
       <Editor key={hotel?.updated_at ?? 'new'} hotel={hotel} options={options.data} />
     </>
   )

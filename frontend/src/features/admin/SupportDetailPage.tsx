@@ -37,7 +37,7 @@ export default function SupportDetailPage() {
           {t.status === 'resolved' && <Alert tone="success" title="Marked as resolved">Reply below if you still need help. Otherwise it closes automatically after two weeks.</Alert>}
           <SupportThread ticket={t} side="agency" />
           <Card>
-            {closed ? <p className="text-sm text-slate-500">This request is closed. <Link to="/admin/support" className="text-brand hover:underline">Open a new request</Link> if you need more help.</p>
+            {closed ? <p className="text-sm text-slate-500">This request is closed. <Link to="/admin/support" className="text-brand-ink hover:underline">Open a new request</Link> if you need more help.</p>
               : <ReplyBox side="agency" loading={reply.isPending} onSend={(r, reset) => reply.mutate(r.body, { onSuccess: (res) => { done(res); reset(); toast.success('Reply sent') } })} />}
           </Card>
         </div>

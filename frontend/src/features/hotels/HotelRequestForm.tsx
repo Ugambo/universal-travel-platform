@@ -74,8 +74,8 @@ export function HotelRequestForm({ hotel, defaults, roomId, onRoomChange }: { ho
         <p className="mt-1 text-slate-700">{t('Your reference is')} <strong className="font-mono">{done.reference}</strong>.</p>
         <p className="mt-2 text-sm text-slate-600">{done.message} {t('Your room is not reserved until {agency} confirms it.', { agency: agency.name })}</p>
         {customer
-          ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand hover:underline">{t('Track it in your account')}</Link>
-          : <p className="mt-3 text-sm text-slate-600"><Trans text="To track it online, {link} with the same e-mail address." values={{ link: <Link to="/register" className="font-medium text-brand hover:underline">{t('create an account')}</Link> }} /></p>}
+          ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand-ink hover:underline">{t('Track it in your account')}</Link>
+          : <p className="mt-3 text-sm text-slate-600"><Trans text="To track it online, {link} with the same e-mail address." values={{ link: <Link to="/register" className="font-medium text-brand-ink hover:underline">{t('create an account')}</Link> }} /></p>}
       </div>
     )
   }

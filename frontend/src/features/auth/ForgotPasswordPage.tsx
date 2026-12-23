@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
   })
 
   return (
-    <AuthCard title={t('Reset your password')} subtitle={t("We'll e-mail you a secure link.")} footer={<Link className="font-medium text-brand hover:underline" to={`/login?portal=${portal}`}>{t('Back to sign in')}</Link>}>
+    <AuthCard title={t('Reset your password')} subtitle={t("We'll e-mail you a secure link.")} footer={<Link className="font-medium text-brand-ink hover:underline" to={`/login?portal=${portal}`}>{t('Back to sign in')}</Link>}>
       {message ? <Alert tone="success">{message}</Alert> : (
         <form onSubmit={onSubmit} className="space-y-4" noValidate>
           {error && <Alert>{error}</Alert>}

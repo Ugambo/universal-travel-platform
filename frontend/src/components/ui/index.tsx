@@ -14,9 +14,9 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'accent'
 const variants: Record<Variant, string> = {
   primary: 'bg-brand text-on-brand hover:brightness-110 shadow-sm',
   accent: 'bg-brand-accent text-on-accent hover:brightness-105 shadow-sm',
-  secondary: 'bg-white text-slate-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
+  secondary: 'bg-surface text-slate-800 shadow-sm ring-1 ring-inset ring-slate-300 hover:bg-slate-50',
   ghost: 'text-slate-700 hover:bg-slate-100',
-  danger: 'bg-red-600 text-white hover:bg-red-700 shadow-sm',
+  danger: 'bg-[#dc2626] text-white hover:bg-[#b91c1c] shadow-sm',
 }
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -36,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cx('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-60', variants[variant], sizes[size], className)}
+      className={cx('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60', variants[variant], sizes[size], className)}
       {...rest}
     >
       {loading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : icon}
@@ -46,7 +46,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 })
 
 // ---------------------------------------------------------------- Form fields
-const inputBase = 'block w-full rounded-lg border-0 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-500 focus:ring-2 focus:ring-inset focus:ring-brand disabled:bg-slate-50 disabled:text-slate-500'
+const inputBase = 'block w-full rounded-lg border-0 bg-surface px-3 py-2 text-sm text-slate-900 shadow-sm ring-1 ring-inset ring-slate-300 placeholder:text-slate-500 focus:ring-2 focus:ring-inset focus:ring-brand-ink disabled:bg-slate-50 disabled:text-slate-500'
 
 interface FieldProps {
   label: string
@@ -107,10 +107,10 @@ export function Checkbox({ label, description, ...rest }: InputHTMLAttributes<HT
 // ---------------------------------------------------------------- Display
 export function Card({ children, className, title, actions }: { children: ReactNode; className?: string; title?: ReactNode; actions?: ReactNode }) {
   return (
-    <section className={cx('rounded-2xl border border-slate-200 bg-white shadow-sm', className)}>
+    <section className={cx('rounded-2xl border border-slate-200 bg-surface shadow-[0_1px_2px_rgb(15_23_42/0.05)]', className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4">
-          {title && <h2 className="text-base font-semibold text-slate-900">{title}</h2>}
+        <header className="flex items-center justify-between gap-4 border-b border-slate-200/70 px-5 py-4">
+          {title && <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">{title}</h2>}
           {actions}
         </header>
       )}
@@ -167,7 +167,7 @@ export function Spinner({ label = 'Loading' }: { label?: string }) {
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 px-6 py-12 text-center">
-      <Inbox className="mb-3 size-8 text-slate-500" aria-hidden />
+      <span className="mb-3 rounded-full bg-slate-100 p-3"><Inbox className="size-6 text-slate-500" aria-hidden /></span>
       <p className="font-medium text-slate-800">{title}</p>
       {description && <p className="mt-1 max-w-md text-sm text-slate-500">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -181,7 +181,7 @@ export function PageHeader({ title, description, actions, breadcrumbs }: { title
       {breadcrumbs && <nav aria-label="Breadcrumb" className="mb-2 text-sm text-slate-500">{breadcrumbs}</nav>}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.65rem]">{title}</h1>
           {description && <p className="mt-1 text-sm text-slate-500">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -228,8 +228,8 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: {
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cx('max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-white shadow-xl', size === 'lg' ? 'max-w-3xl' : 'max-w-lg')}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} className={cx('max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-surface shadow-2xl ring-1 ring-slate-200', size === 'lg' ? 'max-w-3xl' : 'max-w-lg')}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 id={titleId} className="text-lg font-semibold text-slate-900">{title}</h2>
           <button data-close type="button" onClick={onClose} className="rounded-md p-1 text-slate-500 hover:bg-slate-100" aria-label="Close"><X className="size-5" /></button>
@@ -269,14 +269,14 @@ export function DataTable<T>({ columns, rows, rowKey, sort, onSort, loading, emp
   const sortKey = sort?.replace(/^-/, '')
   const desc = sort?.startsWith('-')
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-surface shadow-[0_1px_2px_rgb(15_23_42/0.05)]">
       <table className="min-w-full divide-y divide-slate-200 text-sm">
-        <thead className="bg-slate-50">
+        <thead className="bg-slate-50/80">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" aria-sort={sortKey === c.key ? (desc ? 'descending' : 'ascending') : undefined} className={cx('px-4 py-3 text-left font-semibold text-slate-600', c.className)}>
+              <th key={c.key} scope="col" aria-sort={sortKey === c.key ? (desc ? 'descending' : 'ascending') : undefined} className={cx('px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500', c.className)}>
                 {c.sortable && onSort ? (
-                  <button type="button" className="inline-flex items-center gap-1 hover:text-slate-900" onClick={() => onSort(sortKey === c.key && !desc ? `-${c.key}` : c.key)}>
+                  <button type="button" className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-slate-900" onClick={() => onSort(sortKey === c.key && !desc ? `-${c.key}` : c.key)}>
                     {c.header}{sortKey === c.key ? (desc ? ' ↓' : ' ↑') : ''}
                   </button>
                 ) : c.header}
@@ -290,7 +290,7 @@ export function DataTable<T>({ columns, rows, rowKey, sort, onSort, loading, emp
           ) : rows.length === 0 ? (
             <tr><td colSpan={columns.length} className="p-4">{empty ?? <EmptyState title="Nothing here yet" />}</td></tr>
           ) : rows.map((row) => (
-            <tr key={rowKey(row)} className={cx(onRowClick && 'cursor-pointer hover:bg-slate-50')} onClick={onRowClick ? () => onRowClick(row) : undefined}>
+            <tr key={rowKey(row)} className={cx('transition-colors hover:bg-slate-50/70', onRowClick && 'cursor-pointer')} onClick={onRowClick ? () => onRowClick(row) : undefined}>
               {columns.map((c) => <td key={c.key} className={cx('px-4 py-3 text-slate-700', c.className)}>{c.render(row)}</td>)}
             </tr>
           ))}
@@ -329,7 +329,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-80 flex-col gap-2">
         {toasts.map((t) => (
-          <div key={t.id} className={cx('pointer-events-auto rounded-lg px-4 py-3 text-sm text-white shadow-lg', t.tone === 'success' ? 'bg-emerald-600' : 'bg-red-600')}>{t.message}</div>
+          <div key={t.id} className={cx('pointer-events-auto flex items-start gap-2.5 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ring-1 ring-black/5', t.tone === 'success' ? 'bg-[#047857]' : 'bg-[#dc2626]')}>{t.tone === 'success' ? <CheckCircle2 className="mt-px size-4 shrink-0" aria-hidden /> : <AlertCircle className="mt-px size-4 shrink-0" aria-hidden />}{t.message}</div>
         ))}
       </div>
     </ToastContext.Provider>

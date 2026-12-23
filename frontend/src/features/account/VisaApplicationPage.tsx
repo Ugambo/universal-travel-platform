@@ -44,7 +44,7 @@ export default function VisaApplicationPage() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/account/visa" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline"><ArrowLeft className="size-4" aria-hidden />{t('Visa applications')}</Link>
+        <Link to="/account/visa" className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline"><ArrowLeft className="size-4" aria-hidden />{t('Visa applications')}</Link>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="font-mono text-xs text-slate-500">{a.reference}</p>
@@ -76,7 +76,7 @@ export default function VisaApplicationPage() {
           {a.can_upload ? <DocumentUpload base={base} requirements={a.service.requirements} onUploaded={(next) => { update(next); toast.success(t('Document uploaded')) }} />
             : <p className="text-sm text-slate-500">{t('This application is closed; documents can no longer be added.')}</p>}
           <details>
-            <summary className="cursor-pointer text-sm font-medium text-brand">{t('Documents requested for this visa')}</summary>
+            <summary className="cursor-pointer text-sm font-medium text-brand-ink">{t('Documents requested for this visa')}</summary>
             <div className="mt-3"><RequirementList requirements={a.service.requirements} /></div>
           </details>
         </div>

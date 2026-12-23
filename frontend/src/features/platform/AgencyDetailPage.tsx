@@ -107,7 +107,7 @@ export default function AgencyDetailPage() {
         </Card>
         <Card title="Usage"><UsageMeters usage={usage} /></Card>
         <Card title="Plan request">
-          {openChange ? <><ChangeLine change={openChange} />{openChange.status === 'pending' && manageSubs && <Link to="/platform/subscriptions" className="mt-2 inline-block text-sm font-medium text-brand hover:underline">Decide in Subscription requests</Link>}</> : <p className="text-sm text-slate-500">No open request.</p>}
+          {openChange ? <><ChangeLine change={openChange} />{openChange.status === 'pending' && manageSubs && <Link to="/platform/subscriptions" className="mt-2 inline-block text-sm font-medium text-brand-ink hover:underline">Decide in Subscription requests</Link>}</> : <p className="text-sm text-slate-500">No open request.</p>}
         </Card>
         <Card title="Subscription history"><div className="max-h-80 overflow-y-auto"><SubscriptionHistory events={history} /></div></Card>
         <Card title="Owners">

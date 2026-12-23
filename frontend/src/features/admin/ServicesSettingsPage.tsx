@@ -19,7 +19,7 @@ function ServiceRow({ service, editable }: { service: ServiceItem; editable: boo
   const locked = !service.allowed_by_plan
   return (
     <li className="flex flex-col gap-4 py-4 sm:flex-row sm:items-center">
-      <span className="inline-flex w-fit rounded-xl bg-brand/10 p-3 text-brand"><ServiceIcon k={service.key} className="size-5" /></span>
+      <span className="inline-flex w-fit rounded-xl bg-brand-soft p-3 text-brand-ink"><ServiceIcon k={service.key} className="size-5" /></span>
       <div className="flex-1">
         <p className="font-medium text-slate-900">{service.default_name} {locked && <Badge tone="gray"><Lock className="mr-1 size-3" />Not in your plan</Badge>}</p>
         <p className="text-sm text-slate-500">{service.description}</p>
@@ -36,7 +36,7 @@ function ServiceRow({ service, editable }: { service: ServiceItem; editable: boo
       )}
       <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
         <input type="checkbox" role="switch" className="peer sr-only" checked={service.enabled} disabled={!editable || busy || (locked && !service.enabled)} onChange={(e) => update({ enabled: e.target.checked })} />
-        <span className="relative h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-brand peer-disabled:opacity-50 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:transition peer-checked:after:translate-x-5" aria-hidden />
+        <span className="relative h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-brand peer-disabled:opacity-50 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-surface after:transition peer-checked:after:translate-x-5" aria-hidden />
         <span className="w-16">{service.enabled ? 'Enabled' : 'Disabled'}</span>
       </label>
     </li>

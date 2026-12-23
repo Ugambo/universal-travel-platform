@@ -56,7 +56,7 @@ export function GalleryField({ label, value, onChange, max = 20 }: { label: stri
         {value.map((url, i) => (
           <li key={url} className="relative">
             <img src={url} alt={`Gallery image ${i + 1}`} className="h-20 w-28 rounded-lg object-cover ring-1 ring-slate-200" />
-            <button type="button" aria-label={`Remove gallery image ${i + 1}`} onClick={() => onChange(value.filter((u) => u !== url))} className="absolute -right-2 -top-2 rounded-full bg-white p-1 shadow ring-1 ring-slate-200 hover:bg-red-50"><X className="size-3 text-red-600" /></button>
+            <button type="button" aria-label={`Remove gallery image ${i + 1}`} onClick={() => onChange(value.filter((u) => u !== url))} className="absolute -right-2 -top-2 rounded-full bg-surface p-1 shadow ring-1 ring-slate-200 hover:bg-red-50"><X className="size-3 text-red-600" /></button>
           </li>
         ))}
       </ul>

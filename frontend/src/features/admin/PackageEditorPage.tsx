@@ -131,7 +131,7 @@ function Editor({ pkg }: { pkg: TourPackage | null }) {
           <Field label="URL slug" error={errors.slug?.message} hint="Leave empty to generate from the title">{(p) => <Input {...p} {...register('slug')} />}</Field>
           <Field label="Service" error={errors.service_key?.message}>{(p) => <Select {...p} {...register('service_key')}>{serviceOptions.map((s) => <option key={s.key} value={s.key}>{s.name}{!s.enabled && ' (off)'}</option>)}</Select>}</Field>
           <Field label="Destination">{(p) => <Select {...p} {...register('destination_id')}><option value="">None</option>{destinations.data?.map((d) => <option key={d.id} value={d.id}>{d.name}{d.status !== 'published' && ' (draft)'}</option>)}</Select>}</Field>
-          <Field label="Category" hint={<Link to="/admin/package-categories" className="text-brand hover:underline">Manage categories</Link>}>{(p) => <Select {...p} {...register('category_id')}><option value="">None</option>{categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>}</Field>
+          <Field label="Category" hint={<Link to="/admin/package-categories" className="text-brand-ink hover:underline">Manage categories</Link>}>{(p) => <Select {...p} {...register('category_id')}><option value="">None</option>{categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>}</Field>
           <Field label="Travel type">{(p) => <Select {...p} {...register('travel_type')}><option value="">—</option>{Object.entries(travelTypes).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>}</Field>
           <Field label="Short description" error={errors.short_description?.message} hint="Shown on cards (max 500)" className="sm:col-span-2">{(p) => <Textarea {...p} rows={2} {...register('short_description')} />}</Field>
           <Field label="Full description" error={errors.description?.message} className="sm:col-span-2">{(p) => <Textarea {...p} rows={6} {...register('description')} />}</Field>
@@ -241,7 +241,7 @@ export default function PackageEditorPage() {
   return (
     <>
       <PageHeader title={pkg ? pkg.title : 'New package'} breadcrumbs={<Link to="/admin/packages" className="inline-flex items-center gap-1 hover:underline"><ArrowLeft className="size-4" />Packages</Link>}
-        actions={pkg?.status === 'published' && <a href={`/packages/${pkg.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">View on website <ExternalLink className="size-4" /></a>} />
+        actions={pkg?.status === 'published' && <a href={`/packages/${pkg.slug}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-brand-ink hover:underline">View on website <ExternalLink className="size-4" /></a>} />
       <Editor key={pkg?.updated_at ?? 'new'} pkg={pkg} />
     </>
   )

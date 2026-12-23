@@ -71,7 +71,7 @@ export default function UsersPage() {
       {q.isError ? <Alert>{toApiError(q.error).message}</Alert> : <DataTable columns={columns} rows={q.data?.data ?? []} rowKey={(u) => u.id} loading={q.isPending} />}
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         {roles.map((r) => (
-          <div key={r.key} className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+          <div key={r.key} className="rounded-xl border border-slate-200 bg-surface p-4 text-sm">
             <p className="font-medium text-slate-900">{r.name}</p>
             <p className="mt-1 text-slate-600">{r.description}</p>
             <p className="mt-2 text-xs text-slate-500">{r.permissions.length} permissions: {r.permissions.map((p) => p.replace('platform.', '')).join(', ')}</p>

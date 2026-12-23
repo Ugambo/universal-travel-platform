@@ -40,7 +40,7 @@ export default function InsurancePage() {
             {meta && <InsuranceDisclaimer text={meta.disclaimer} />}
             {plans.length === 0 ? (
               <EmptyState title={t('No plans listed yet')} description={t('Tell us about your trip below and we will find suitable cover.')}
-                action={<Link to="/contact?service=travel_insurance" className="font-medium text-brand hover:underline">{t('Contact the agency')}</Link>} />
+                action={<Link to="/contact?service=travel_insurance" className="font-medium text-brand-ink hover:underline">{t('Contact the agency')}</Link>} />
             ) : (
               <section aria-label={t('Insurance plans')}>
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -49,7 +49,7 @@ export default function InsurancePage() {
                 <p className="mt-4 text-xs text-slate-500">{t('Cover limits and conditions are summaries. The insurer\'s policy wording is what applies; read it before you buy.')}</p>
               </section>
             )}
-            <section id="quote" aria-labelledby="quote-title" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+            <section id="quote" aria-labelledby="quote-title" className="scroll-mt-24 rounded-2xl border border-slate-200 bg-surface p-6 sm:p-8">
               <h2 id="quote-title" className="text-xl font-semibold text-slate-900">{t('Request a quote')}</h2>
               <p className="mb-6 mt-1 text-sm text-slate-600">{t('We get a quote from the insurer for your exact trip and travellers and send it to you. There is nothing to pay now.')}</p>
               <InsuranceQuoteForm plans={plans} plan={plan} onPlanChange={choose} regions={meta?.regions ?? {}} maxTravellers={meta?.max_travellers ?? 9} />

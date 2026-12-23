@@ -62,7 +62,7 @@ function SecurityCard() {
   return (
     <Card title="Sign-in security">
       <div className="space-y-3 text-sm text-slate-600">
-        <p>Your own password and two-step sign-in are in <Link to="/admin/account" className="font-medium text-brand hover:underline">My account</Link>.</p>
+        <p>Your own password and two-step sign-in are in <Link to="/admin/account" className="font-medium text-brand-ink hover:underline">My account</Link>.</p>
         {can('settings.manage') && (
           <>
             <Checkbox label="Require two-step sign-in for all staff" checked={required} disabled={busy} onChange={(e) => void toggle(e.target.checked)}
@@ -156,7 +156,7 @@ export default function AgencySettingsPage() {
               {subscription.ends_at && <div className="flex justify-between"><dt>{subscription.status === 'trialing' ? 'Trial ends' : 'Current period ends'}</dt><dd>{new Date(subscription.ends_at).toLocaleDateString()}</dd></div>}
             </dl>
             {can('subscription.manage')
-              ? <Link to="/admin/subscription" className="mt-3 inline-block text-sm font-medium text-brand hover:underline">Manage subscription</Link>
+              ? <Link to="/admin/subscription" className="mt-3 inline-block text-sm font-medium text-brand-ink hover:underline">Manage subscription</Link>
               : <p className="mt-3 text-xs text-slate-500">The agency owner manages the subscription.</p>}
           </Card>
           <SecurityCard />

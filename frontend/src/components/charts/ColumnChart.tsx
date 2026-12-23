@@ -3,9 +3,9 @@ import { useId, useState, type KeyboardEvent } from 'react'
 /** One series over time. The server sends every bucket, zeros included, so nothing is guessed here. */
 export interface Column { key: string; label: string; value: number }
 
-// Single series: one validated hue (dataviz reference slot 1, ≥3:1 on white). Text never takes this colour.
-const SERIES = '#257de0'
-const SERIES_ACTIVE = '#1d64b4'
+// Single series: validated palette slot 1, stepped per theme in index.css (≥3:1 on both surfaces). Text never takes this colour.
+const SERIES = 'var(--chart-1)'
+const SERIES_ACTIVE = 'color-mix(in oklab, var(--chart-1) 78%, var(--color-slate-900))'
 
 function niceStep(max: number): number {
   const rough = Math.max(1, max) / 4
@@ -47,7 +47,7 @@ export function ColumnChart({ columns, unit, caption, height = 160 }: { columns:
         <p className="text-sm text-slate-600" aria-live="polite" data-testid="chart-readout">
           {current ? <><span className="font-semibold text-slate-900 tabular-nums">{noun(current.value)}</span> · {current.label}</> : <>Total <span className="font-semibold text-slate-900 tabular-nums">{noun(total)}</span></>}
         </p>
-        <button type="button" className="text-xs font-medium text-brand hover:underline" onClick={() => setTable(!table)} aria-controls={id}>{table ? 'Show chart' : 'Show as table'}</button>
+        <button type="button" className="text-xs font-medium text-brand-ink hover:underline" onClick={() => setTable(!table)} aria-controls={id}>{table ? 'Show chart' : 'Show as table'}</button>
       </div>
       <div id={id}>
         {table ? (
@@ -67,7 +67,7 @@ export function ColumnChart({ columns, unit, caption, height = 160 }: { columns:
               <div
                 role="img" tabIndex={0} aria-label={`${caption}. ${noun(total)} in total, highest ${noun(max)}. Use the arrow keys to read each period, or show the table.`}
                 onKeyDown={onKey} onBlur={() => setActive(null)} onMouseLeave={() => setActive(null)}
-                className="relative rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40" style={{ height }}>
+                className="relative rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-brand-ink/40" style={{ height }}>
                 {ticks.map((t) => <div key={t} aria-hidden className="pointer-events-none absolute inset-x-0 border-t border-slate-200" style={{ bottom: `${(t / top) * 100}%` }} />)}
                 <div className="absolute inset-0 flex items-end">
                   {columns.map((c, i) => (

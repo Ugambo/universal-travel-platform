@@ -36,7 +36,7 @@ export function RouteError() {
       {import.meta.env.DEV && error instanceof Error && <pre className="mt-4 max-w-full overflow-auto rounded bg-slate-100 p-3 text-left text-xs text-slate-700">{error.message}</pre>}
       <div className="mt-6 flex gap-4">
         <button type="button" onClick={() => { sessionStorage.removeItem(RELOADED_KEY); window.location.reload() }} className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-on-brand shadow-sm hover:brightness-110">Reload page</button>
-        <a href="/" className="px-4 py-2 text-sm font-medium text-brand hover:underline">Go to home page</a>
+        <a href="/" className="px-4 py-2 text-sm font-medium text-brand-ink hover:underline">Go to home page</a>
       </div>
     </div>
   )

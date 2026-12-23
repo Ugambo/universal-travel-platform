@@ -36,7 +36,7 @@ export default function DomainsPage() {
 
   const columns: Column<PlatformDomain>[] = [
     { key: 'domain', header: 'Domain', render: (d) => <div><p className="font-medium text-slate-900">{d.domain}</p><p className="text-xs text-slate-500">{d.type === 'custom' ? 'Custom domain' : 'Platform subdomain'}{d.is_primary && ' · primary'}</p></div> },
-    { key: 'agency', header: 'Agency', render: (d) => d.agency ? <Link to={`/platform/agencies/${d.agency.uuid}`} className="text-brand hover:underline">{d.agency.name}</Link> : '—' },
+    { key: 'agency', header: 'Agency', render: (d) => d.agency ? <Link to={`/platform/agencies/${d.agency.uuid}`} className="text-brand-ink hover:underline">{d.agency.name}</Link> : '—' },
     { key: 'status', header: 'Status', render: (d) => d.verified_at ? <Badge tone="green">Verified</Badge> : <div><Badge tone="yellow">Not verified</Badge>{d.last_check_error && <p className="mt-1 max-w-xs text-xs text-slate-500">{d.last_check_error}</p>}</div> },
     { key: 'checked', header: 'Last checked', render: (d) => <span className="text-sm">{d.last_checked_at ? formatDateTime(d.last_checked_at) : d.verified_at ? formatDateTime(d.verified_at) : '—'}</span> },
     { key: 'actions', header: '', render: (d) => manage && d.type === 'custom' && (
