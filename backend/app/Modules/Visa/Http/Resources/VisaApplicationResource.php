@@ -56,6 +56,7 @@ class VisaApplicationResource extends JsonResource
                 'phone' => $this->phone,
                 'date_of_birth' => $this->date_of_birth?->toDateString(),
                 'nationality' => $this->nationality,
+                /** Masked to the last 3 characters unless the caller is the customer or holds customers.view_sensitive. */
                 'passport_number' => $this->sensitive ? $this->passport_number : $this->maskedPassport(),
                 'passport_expiry' => $this->passport_expiry?->toDateString(),
             ],

@@ -104,6 +104,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Continuous integration | ✅ | GitHub Actions: backend tests on MySQL 8.4, Pint, `composer audit`; frontend type check, lint, tests, build, bundle budget, `npm audit`. |
 | Dependency updates | ✅ | Dependabot: weekly grouped minor/patch pull requests for Composer and npm, majors one by one; monthly for Actions and Docker images. |
 | Browser journey tests | ✅ | Playwright against the real backend: sign-up and e-mail confirmation, request, quotation, acceptance, card payment (Paystack stand-in, server-side verification, duplicate webhook counted once), staff confirmation and PDF; declined payment and forged webhook. Runs in CI. |
+| Fuller API documentation | ✅ | Request bodies, parameters and success responses for all 239 operations, generated from the code (Scramble) and merged with the hand-written descriptions by `php artisan api:docs`; a test fails while the spec is out of date. |
 
 ## Milestone 7: deployment and operations (Phase 12)
 

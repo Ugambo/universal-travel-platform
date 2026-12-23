@@ -8,6 +8,7 @@ use App\Modules\Agencies\Services\SystemDnsTxtLookup;
 use App\Modules\Identity\Services\AccessControl;
 use App\Modules\Platform\Support\PlatformSettingCache;
 use App\Modules\Tenancy\TenantContext;
+use Dedoc\Scramble\Scramble;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -27,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(AccessControl::class);
         $this->app->scoped(PlatformSettingCache::class);
         $this->app->bind(DnsTxtLookup::class, SystemDnsTxtLookup::class);
+
+        // Scramble (development only) feeds `php artisan api:docs`; docs/openapi.json is the
+        // published spec, so its own /docs/api pages are not served.
+        if (class_exists(Scramble::class)) {
+            Scramble::ignoreDefaultRoutes();
+        }
     }
 
     public function boot(): void

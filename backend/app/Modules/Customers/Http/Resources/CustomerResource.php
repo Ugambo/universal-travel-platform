@@ -35,6 +35,7 @@ class CustomerResource extends JsonResource
             'date_of_birth' => $this->date_of_birth?->toDateString(),
             'nationality' => $this->nationality,
             'has_portal_account' => $this->user_id !== null,
+            /** Masked to the last 3 characters unless the caller is the customer or holds customers.view_sensitive. */
             'passport_number' => $this->withSensitive ? $passport : ($passport ? '••••'.substr($passport, -3) : null),
             'passport_expiry' => $this->passport_expiry?->toDateString(),
             'source' => $this->source,

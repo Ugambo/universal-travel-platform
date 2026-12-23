@@ -1,9 +1,39 @@
 # API
 
 - Base path: `/api/v1`, same origin as the website (agency domain or central domain).
-- Machine-readable spec: [openapi.json](openapi.json) (OpenAPI 3.1, 58 operations; validated with Redocly CLI).
+- Machine-readable spec: [openapi.json](openapi.json) (OpenAPI 3.1, 239 operations, with the request
+  body, parameters and success response of each; validated with Redocly CLI). See "Keeping the spec
+  current" below.
 - Format: JSON. Success `{ "data": …, "meta": … }`. Errors `{ "message", "code", "details" }`;
   validation errors are HTTP 422 with `errors: { field: [messages] }`.
+
+## Keeping the spec current
+
+`docs/openapi.json` is rebuilt by `php artisan api:docs` (in `backend`, with development
+dependencies installed). Each operation has two sources:
+
+| Written by hand, kept from the file | Generated from the code ([Scramble](https://scramble.dedoc.co)) |
+|---|---|
+| `summary`, `description`, `tags`, `operationId`, `security` | request body, from the validation rules (form request or `$request->validate`) |
+| descriptions of parameters and body fields | path and query parameters |
+| error responses (`401`, `403`, `404`, `409`, `422`, `429`, …) | success responses, from the API resource or controller return value |
+| `info`, tags, shared parameters and responses, `Error`, `ValidationError` | the request and resource schemas under `components.schemas` |
+
+A field description can also be written in the code, as a `/** … */` comment above the field in a
+resource's `toArray()` or above the rule in a form request; see the passport fields for an example.
+
+After changing an endpoint, run `php artisan api:docs` and commit `docs/openapi.json`. The backend
+tests fail while the file is out of date (`ApiDocumentationTest`). A new endpoint gets the summary
+"Not yet described." and the command names it: write its summary and description in the file (a
+later run keeps them), and say whether it needs sign-in with `security` (`[]` for public). If it needs
+sign-in, this is filled in for you. To check the file with Redocly:
+
+```bash
+REDOCLY_TELEMETRY=off npx @redocly/cli lint docs/openapi.json
+```
+
+Scramble only runs on development machines and in CI. It is not installed on servers
+(`composer install --no-dev`), and its own `/docs/api` pages are turned off.
 
 ## Authentication (Sanctum SPA)
 

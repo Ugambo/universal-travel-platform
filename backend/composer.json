@@ -17,6 +17,7 @@
         "sentry/sentry-laravel": "^4.32"
     },
     "require-dev": {
+        "dedoc/scramble": "^0.13",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.16",
         "laravel/pail": "^1.2.5",

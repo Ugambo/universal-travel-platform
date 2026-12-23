@@ -102,6 +102,7 @@ class BookingResource extends JsonResource
                 'date_of_birth' => $t->date_of_birth?->toDateString(),
                 'gender' => $t->gender,
                 'nationality' => $t->nationality,
+                /** Masked to the last 3 characters, also for the customer, unless the caller is staff holding customers.view_sensitive. */
                 'passport_number' => $this->sensitive ? $t->passport_number : $t->maskedPassport(),
                 'passport_expiry' => $t->passport_expiry?->toDateString(),
                 'is_lead' => $t->is_lead,

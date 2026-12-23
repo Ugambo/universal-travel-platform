@@ -37,6 +37,7 @@ class SavedTravellerResource extends JsonResource
             'gender' => $this->gender,
             'nationality' => $this->nationality,
             'has_passport' => $passport !== null && $passport !== '',
+            /** Masked to the last 3 characters unless the caller is the customer or holds customers.view_sensitive. */
             'passport_number' => $passport ? ($this->sensitive ? $passport : str_repeat('•', max(0, strlen($passport) - 3)).substr($passport, -3)) : null,
             'passport_expiry' => $this->passport_expiry?->toDateString(),
         ];
