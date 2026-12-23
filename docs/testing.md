@@ -7,8 +7,16 @@
 cd backend
 php artisan test
 vendor/bin/pint --test
+composer analyse     # Larastan (PHPStan for Laravel), level 5
 composer audit
 ```
+
+Static analysis (`backend/phpstan.neon`) runs at level 5 over `app`, `config`, `routes` and
+`database`, with no baseline. Keep it at zero errors: fix the cause rather than adding ignore
+comments. Two settings matter: `parseModelCastsMethod` (models declare casts in a `casts()`
+method, so dates and JSON columns get their real types) and `treatPhpDocTypesAsCertain: false`
+(model property types are guesses from migrations, so defensive null checks are kept). Relation
+methods carry `@return BelongsTo<Model, $this>`-style docblocks so related models are typed.
 
 ```bash
 # Frontend

@@ -38,7 +38,7 @@ class AgencyServiceManager
                 'default_name' => $def['name'],
                 'description' => $def['description'],
                 'enabled' => $enabled,
-                'booking_mode' => $module?->booking_mode ?? AgencyModule::MODE_ENQUIRY,
+                'booking_mode' => $module->booking_mode ?? AgencyModule::MODE_ENQUIRY,
                 'instant_capable' => $def['instant_capable'],
                 'allowed_by_plan' => $plan?->allowsService($key) ?? false,
             ];

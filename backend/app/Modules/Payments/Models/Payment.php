@@ -60,21 +60,25 @@ class Payment extends Model
         return 'reference';
     }
 
+    /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class)->withTrashed();
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class)->withTrashed();
     }
 
+    /** @return BelongsTo<User, $this> */
     public function initiator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'initiated_by');
     }
 
+    /** @return HasMany<Refund, $this> */
     public function refunds(): HasMany
     {
         return $this->hasMany(Refund::class)->orderByDesc('id');

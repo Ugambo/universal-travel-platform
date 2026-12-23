@@ -10,7 +10,6 @@ use App\Modules\Identity\Services\PasswordResetService;
 use App\Modules\Identity\Services\PermissionRegistrar;
 use App\Modules\Platform\Models\SubscriptionPlan;
 use App\Modules\Platform\Services\SubscriptionService;
-use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -22,7 +21,6 @@ use Illuminate\Support\Str;
 class AgencyRegistrationService
 {
     public function __construct(
-        private readonly TenantContext $context,
         private readonly DomainService $domains,
         private readonly AgencySettingsService $settings,
         private readonly AgencyServiceManager $services,

@@ -27,16 +27,19 @@ class AgencyMembership extends Pivot
         return ['joined_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Agency, $this> */
     public function agency(): BelongsTo
     {
         return $this->belongsTo(Agency::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Role, $this> */
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);

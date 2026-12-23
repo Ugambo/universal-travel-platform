@@ -8,6 +8,9 @@ return [
 
     // The built website's index.html when Laravel serves the pages (shared hosting,
     // docs/cpanel-deployment.md). Kept outside public/ so Apache never serves it directly.
+    // Optional fixed password for demo accounts created by db:seed (development only). Empty: random.
+    'seed_password' => env('SEED_PASSWORD'),
+
     'spa_index' => env('SPA_INDEX_PATH', resource_path('spa/index.html')),
 
     // Public base URL of the API, used for webhook URLs given to payment gateways.

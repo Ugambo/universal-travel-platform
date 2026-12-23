@@ -39,7 +39,7 @@ class AuthController extends Controller
         $user = $this->findAccount($data['portal'], Str::lower($data['email']));
 
         // Always run a hash check so response timing does not reveal whether the account exists.
-        $valid = Hash::check($data['password'], $user?->password ?? self::dummyHash());
+        $valid = Hash::check($data['password'], $user->password ?? self::dummyHash());
         if (! $user || ! $valid) {
             throw ValidationException::withMessages(['email' => 'These credentials do not match our records.']);
         }

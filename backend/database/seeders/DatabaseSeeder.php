@@ -31,7 +31,7 @@ class DatabaseSeeder extends Seeder
         $this->call(SubscriptionPlanSeeder::class);
 
         $credentials = [];
-        $password = fn () => env('SEED_PASSWORD') ?: Str::password(16, symbols: false);
+        $password = fn () => config('platform.seed_password') ?: Str::password(16, symbols: false);
 
         // Platform super admin
         $adminPassword = $password();

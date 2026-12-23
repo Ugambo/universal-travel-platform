@@ -74,21 +74,25 @@ class Agency extends Model
         return $this->isActive();
     }
 
+    /** @return HasMany<AgencyDomain, $this> */
     public function domains(): HasMany
     {
         return $this->hasMany(AgencyDomain::class);
     }
 
+    /** @return HasOne<AgencyDomain, $this> */
     public function primaryDomain(): HasOne
     {
         return $this->hasOne(AgencyDomain::class)->where('is_primary', true);
     }
 
+    /** @return HasMany<AgencyMembership, $this> */
     public function memberships(): HasMany
     {
         return $this->hasMany(AgencyMembership::class);
     }
 
+    /** @return BelongsToMany<User, $this, AgencyMembership, 'pivot'> */
     public function staff(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'agency_user')
@@ -97,6 +101,7 @@ class Agency extends Model
             ->withTimestamps();
     }
 
+    /** @return HasMany<AgencySubscription, $this> */
     public function subscriptions(): HasMany
     {
         return $this->hasMany(AgencySubscription::class);

@@ -202,7 +202,7 @@ class SupportService
 
     private function notifyAgency(SupportTicket $ticket, Agency $agency, string $subject, array $lines, ?string $quote = null): void
     {
-        $to = User::query()->where('status', User::STATUS_ACTIVE)->find($ticket->opened_by)?->email ?? $agency->email;
+        $to = User::query()->where('status', User::STATUS_ACTIVE)->find($ticket->opened_by)->email ?? $agency->email;
         if ($to) {
             Notification::route('mail', $to)->notify(new PlatformMessage('support.agency', $subject, array_values($lines),
                 $this->urls->frontendBase($agency).'/admin/support/'.$ticket->reference, 'Open the request', $quote));

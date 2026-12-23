@@ -2,9 +2,9 @@
 
 namespace App\Support\Query;
 
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Applies whitelisted search / sort / pagination from query params:

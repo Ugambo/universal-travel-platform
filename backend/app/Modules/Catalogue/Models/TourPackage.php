@@ -46,21 +46,25 @@ class TourPackage extends Model
         ];
     }
 
+    /** @return BelongsTo<Destination, $this> */
     public function destination(): BelongsTo
     {
         return $this->belongsTo(Destination::class);
     }
 
+    /** @return BelongsTo<PackageCategory, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(PackageCategory::class, 'category_id');
     }
 
+    /** @return HasMany<ItineraryDay, $this> */
     public function itinerary(): HasMany
     {
         return $this->hasMany(ItineraryDay::class, 'package_id')->orderBy('sort_order');
     }
 
+    /** @return HasMany<PackagePrice, $this> */
     public function prices(): HasMany
     {
         return $this->hasMany(PackagePrice::class, 'package_id')->orderBy('sort_order');

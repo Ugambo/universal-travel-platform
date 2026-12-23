@@ -17,6 +17,7 @@ class PackageCategory extends Model
         return ['sort_order' => 'integer'];
     }
 
+    /** @return HasMany<TourPackage, $this> */
     public function packages(): HasMany
     {
         return $this->hasMany(TourPackage::class, 'category_id');

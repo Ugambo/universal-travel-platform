@@ -38,11 +38,13 @@ class Customer extends Model
         return CustomerFactory::new();
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<Traveller, $this> */
     public function travellers(): HasMany
     {
         return $this->hasMany(Traveller::class);

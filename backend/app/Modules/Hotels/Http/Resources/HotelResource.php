@@ -8,7 +8,12 @@ use App\Modules\Hotels\Support\HotelCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** @mixin Hotel */
+/**
+ * @mixin Hotel
+ *
+ * @property-read string|null $price_from present only on search results (cheapest matching room)
+ * @property-read int|null $matching_rooms present only on search results
+ */
 class HotelResource extends JsonResource
 {
     public function toArray(Request $request): array

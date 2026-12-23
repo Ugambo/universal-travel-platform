@@ -76,7 +76,7 @@ class DashboardController extends Controller
                     ->select('currency', DB::raw('SUM(amount) as amount'))->groupBy('currency')->get()
                     ->map(fn ($r) => ['currency' => $r->currency, 'amount' => number_format((float) $r->amount, 2, '.', '')]),
                 'awaiting' => Booking::query()->whereIn('status', BookingStatus::PAYABLE)->whereRaw('total - amount_paid > 0')
-                    ->select('currency', DB::raw('SUM(total - amount_paid) as amount'), DB::raw('COUNT(*) as bookings'))->groupBy('currency')->get()
+                    ->select('currency', DB::raw('SUM(total - amount_paid) as amount'), DB::raw('COUNT(*) as bookings'))->groupBy('currency')->toBase()->get()
                     ->map(fn ($r) => ['currency' => $r->currency, 'amount' => number_format((float) $r->amount, 2, '.', ''), 'bookings' => (int) $r->bookings]),
                 'needs_attention' => [
                     'refund_requests' => Refund::query()->where('status', Refund::REQUESTED)->count(),

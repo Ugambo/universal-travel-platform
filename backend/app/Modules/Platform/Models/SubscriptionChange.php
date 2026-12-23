@@ -35,21 +35,25 @@ class SubscriptionChange extends Model
         return ['effective_at' => 'datetime', 'decided_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<SubscriptionPlan, $this> */
     public function fromPlan(): BelongsTo
     {
         return $this->belongsTo(SubscriptionPlan::class, 'from_plan_id');
     }
 
+    /** @return BelongsTo<SubscriptionPlan, $this> */
     public function toPlan(): BelongsTo
     {
         return $this->belongsTo(SubscriptionPlan::class, 'to_plan_id');
     }
 
+    /** @return BelongsTo<Agency, $this> */
     public function agency(): BelongsTo
     {
         return $this->belongsTo(Agency::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function requester(): BelongsTo
     {
         return $this->belongsTo(User::class, 'requested_by');

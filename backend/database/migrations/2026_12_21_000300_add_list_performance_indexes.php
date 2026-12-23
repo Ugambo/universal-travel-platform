@@ -29,8 +29,8 @@ return new class extends Migration
     {
         foreach (self::INDEXES as $table => $indexes) {
             Schema::table($table, function (Blueprint $t) use ($indexes) {
-                foreach ($indexes as $name => $columns) {
-                    $t->index($columns, is_string($name) ? $name : null);
+                foreach ($indexes as $columns) {
+                    $t->index($columns);
                 }
             });
         }
@@ -40,8 +40,8 @@ return new class extends Migration
     {
         foreach (self::INDEXES as $table => $indexes) {
             Schema::table($table, function (Blueprint $t) use ($indexes) {
-                foreach ($indexes as $name => $columns) {
-                    $t->dropIndex(is_string($name) ? $name : $columns);
+                foreach ($indexes as $columns) {
+                    $t->dropIndex($columns);
                 }
             });
         }

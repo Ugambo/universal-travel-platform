@@ -30,11 +30,13 @@ class AuditLog extends Model
         static::deleting(fn () => false);
     }
 
+    /** @return BelongsTo<Agency, $this> */
     public function agency(): BelongsTo
     {
         return $this->belongsTo(Agency::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

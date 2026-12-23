@@ -47,16 +47,19 @@ class SupportTicket extends Model
         return ['last_activity_at' => 'datetime', 'resolved_at' => 'datetime', 'closed_at' => 'datetime'];
     }
 
+    /** @return HasMany<SupportMessage, $this> */
     public function messages(): HasMany
     {
         return $this->hasMany(SupportMessage::class)->orderBy('id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function opener(): BelongsTo
     {
         return $this->belongsTo(User::class, 'opened_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');

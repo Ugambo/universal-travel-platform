@@ -56,6 +56,8 @@ jobs:
         run: composer audit
       - name: Code style (Pint)
         run: vendor/bin/pint --test
+      - name: Static analysis (Larastan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G
       - name: Backup tools (the backup tests use mysqldump and age, as the production image does)
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends age mysql-client
       - name: Prepare environment

@@ -53,6 +53,7 @@ trait BelongsToAgency
         });
     }
 
+    /** @return BelongsTo<Agency, $this> */
     public function agency(): BelongsTo
     {
         return $this->belongsTo(Agency::class);

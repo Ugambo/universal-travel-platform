@@ -37,11 +37,13 @@ class Hotel extends Model
         ];
     }
 
+    /** @return BelongsTo<Destination, $this> */
     public function destination(): BelongsTo
     {
         return $this->belongsTo(Destination::class);
     }
 
+    /** @return HasMany<HotelRoom, $this> */
     public function rooms(): HasMany
     {
         return $this->hasMany(HotelRoom::class)->orderBy('sort_order')->orderBy('id');

@@ -50,7 +50,7 @@ class HotelRequestDetails implements ServiceDetailsHandler
             if ($v->errors()->isNotEmpty()) {
                 return;
             }
-            $nights = CarbonImmutable::parse($input['check_in'])->diffInDays(CarbonImmutable::parse($input['check_out']));
+            $nights = (int) round(CarbonImmutable::parse($input['check_in'])->diffInDays(CarbonImmutable::parse($input['check_out'])));
             if ($nights > HotelService::MAX_NIGHTS) {
                 $v->errors()->add('check_out', 'Stays of more than '.HotelService::MAX_NIGHTS.' nights need a separate request per period.');
             }
@@ -81,7 +81,7 @@ class HotelRequestDetails implements ServiceDetailsHandler
             throw ValidationException::withMessages(collect($v->errors()->messages())->mapWithKeys(fn ($m, $k) => ["details.$k" => $m])->all());
         }
 
-        $nights = CarbonImmutable::parse($input['check_in'])->diffInDays(CarbonImmutable::parse($input['check_out']));
+        $nights = (int) round(CarbonImmutable::parse($input['check_in'])->diffInDays(CarbonImmutable::parse($input['check_out'])));
         $rooms = (int) $input['rooms'];
         $details = [
             'check_in' => $input['check_in'], 'check_out' => $input['check_out'], 'nights' => (int) $nights, 'rooms' => $rooms,

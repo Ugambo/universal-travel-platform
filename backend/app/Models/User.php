@@ -70,22 +70,29 @@ class User extends Authenticatable
         return $this->status === self::STATUS_ACTIVE;
     }
 
-    /** The agency a customer account belongs to. */
+    /**
+     * The agency a customer account belongs to.
+     *
+     * @return BelongsTo<Agency, $this>
+     */
     public function customerAgency(): BelongsTo
     {
         return $this->belongsTo(Agency::class, 'agency_id');
     }
 
+    /** @return BelongsTo<Role, $this> */
     public function platformRole(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'platform_role_id');
     }
 
+    /** @return HasMany<AgencyMembership, $this> */
     public function memberships(): HasMany
     {
         return $this->hasMany(AgencyMembership::class);
     }
 
+    /** @return BelongsToMany<Agency, $this, AgencyMembership, 'pivot'> */
     public function agencies(): BelongsToMany
     {
         return $this->belongsToMany(Agency::class, 'agency_user')

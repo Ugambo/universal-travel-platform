@@ -2,10 +2,15 @@
 
 namespace App\Modules\Agencies\Http\Resources;
 
+use App\Modules\Agencies\Models\Agency;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/** Administrative view of an agency (staff of the agency / platform admins only). */
+/**
+ * Administrative view of an agency (staff of the agency / platform admins only).
+ *
+ * @mixin Agency
+ */
 class AgencyResource extends JsonResource
 {
     public function toArray(Request $request): array

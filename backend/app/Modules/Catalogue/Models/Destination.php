@@ -26,6 +26,7 @@ class Destination extends Model
         return ['gallery' => 'array', 'attractions' => 'array', 'is_featured' => 'boolean', 'sort_order' => 'integer'];
     }
 
+    /** @return HasMany<TourPackage, $this> */
     public function packages(): HasMany
     {
         return $this->hasMany(TourPackage::class);

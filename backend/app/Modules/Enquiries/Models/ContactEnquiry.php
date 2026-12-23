@@ -22,6 +22,7 @@ class ContactEnquiry extends Model
         return ['travel_date' => 'date'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');

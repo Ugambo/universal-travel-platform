@@ -21,11 +21,13 @@ class SubscriptionEvent extends Model
         return ['data' => 'array', 'created_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<SubscriptionPlan, $this> */
     public function plan(): BelongsTo
     {
         return $this->belongsTo(SubscriptionPlan::class, 'plan_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');

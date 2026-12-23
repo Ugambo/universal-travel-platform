@@ -43,7 +43,7 @@ final class SupportPresenter
         return [
             'id' => $m->id,
             'author_type' => $m->author_type,
-            'author' => $m->author_type === 'platform' && ! $platform ? PlatformSettings::name().' support' : ($m->author?->name ?? 'Former user'),
+            'author' => $m->author_type === 'platform' && ! $platform ? PlatformSettings::name().' support' : ($m->author->name ?? 'Former user'),
             'body' => $m->body,
             'is_internal' => $platform ? $m->is_internal : false,
             'created_at' => $m->created_at?->toIso8601String(),

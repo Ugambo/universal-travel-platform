@@ -98,7 +98,7 @@ class PublicCatalogueController extends Controller
             $query->where(fn (Builder $q) => $q->where('title', 'like', $like)->orWhere('short_description', 'like', $like));
         }
         if ($slug = $filters['destination'] ?? null) {
-            $query->whereHas('destination', fn (Builder $q) => $q->published()->where('slug', $slug));
+            $query->whereHas('destination', fn ($q) => $q->published()->where('slug', $slug));
         }
         if ($slug = $filters['category'] ?? null) {
             $query->whereHas('category', fn (Builder $q) => $q->where('slug', $slug));
@@ -156,6 +156,10 @@ class PublicCatalogueController extends Controller
         return new PackageResource($package);
     }
 
+    /**
+     * @param  Builder<TourPackage>  $query
+     * @return Builder<TourPackage>
+     */
     private function visiblePackages(Builder $query): Builder
     {
         $enabled = array_column($this->services->list($this->context->require(), true), 'key');

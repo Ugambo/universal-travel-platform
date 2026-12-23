@@ -35,6 +35,7 @@ class VisaService extends Model
         ];
     }
 
+    /** @return HasMany<VisaApplication, $this> */
     public function applications(): HasMany
     {
         return $this->hasMany(VisaApplication::class);

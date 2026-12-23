@@ -5,12 +5,11 @@ namespace App\Modules\Identity\Services;
 use App\Models\User;
 use App\Modules\Identity\Http\Resources\UserResource;
 use App\Modules\Identity\Models\AgencyMembership;
-use App\Modules\Tenancy\TenantContext;
 
 /** Builds the "who am I" payload the SPA uses to render navigation. Not an authorization source. */
 class SessionPayload
 {
-    public function __construct(private readonly AccessControl $access, private readonly TenantContext $context) {}
+    public function __construct(private readonly AccessControl $access) {}
 
     public function for(User $user): array
     {

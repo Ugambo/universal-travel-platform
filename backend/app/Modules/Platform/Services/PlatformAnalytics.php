@@ -102,7 +102,7 @@ class PlatformAnalytics
             ->join('subscription_plans', 'subscription_plans.id', '=', 'agency_subscriptions.subscription_plan_id')
             ->selectRaw('subscription_plans.key as plan_key, subscription_plans.name as plan, subscription_plans.sort_order as sort, agency_subscriptions.status, count(*) as c')
             ->groupBy('subscription_plans.key', 'subscription_plans.name', 'subscription_plans.sort_order', 'agency_subscriptions.status')
-            ->get();
+            ->toBase()->get();
 
         $byPlan = $rows->groupBy('plan_key')->map(function ($group, $key) {
             $count = fn (string $status) => (int) $group->where('status', $status)->sum('c');
@@ -123,7 +123,7 @@ class PlatformAnalytics
         $recorded = AgencySubscription::query()->where('status', AgencySubscription::STATUS_ACTIVE)
             ->whereIn('billing_cycle', ['monthly', 'annual'])->where('price', '>', 0)
             ->selectRaw("currency, SUM(CASE WHEN billing_cycle = 'annual' THEN price / 12 ELSE price END) as monthly, count(*) as c")
-            ->groupBy('currency')->orderBy('currency')->get()
+            ->groupBy('currency')->orderBy('currency')->toBase()->get()
             ->map(fn ($r) => ['currency' => $r->currency, 'monthly_equivalent' => number_format((float) $r->monthly, 2, '.', ''), 'subscriptions' => (int) $r->c]);
 
         return [
@@ -156,7 +156,7 @@ class PlatformAnalytics
             'new' => array_sum($counts),
             'confirmed' => $this->between(Booking::query(), $from, $to, 'confirmed_at')->count(),
             'cancelled' => $this->between(Booking::query(), $from, $to, 'cancelled_at')->count(),
-            'by_service' => $inRange()->select('service_key', DB::raw('COUNT(*) as n'))->groupBy('service_key')->orderByDesc('n')->orderBy('service_key')->get()
+            'by_service' => $inRange()->select('service_key', DB::raw('COUNT(*) as n'))->groupBy('service_key')->orderByDesc('n')->orderBy('service_key')->toBase()->get()
                 ->map(fn ($r) => ['service_key' => $r->service_key, 'label' => ServiceCatalog::all()[$r->service_key]['name'] ?? $r->service_key, 'count' => (int) $r->n]),
             'trend' => $trend,
         ];
@@ -183,12 +183,12 @@ class PlatformAnalytics
         $money = fn ($rows) => $rows->map(fn ($r) => ['currency' => $r->currency, 'amount' => number_format((float) $r->amount, 2, '.', ''), 'payments' => (int) $r->n]);
 
         $collected = $this->counted($succeeded())->select('payments.currency', DB::raw('SUM(payments.amount) as amount'), DB::raw('COUNT(*) as n'))
-            ->groupBy('payments.currency')->orderBy('payments.currency')->get();
+            ->groupBy('payments.currency')->orderBy('payments.currency')->toBase()->get();
         $byGateway = $this->counted($succeeded())->select('payments.gateway', 'payments.currency', DB::raw('SUM(payments.amount) as amount'), DB::raw('COUNT(*) as n'))
-            ->groupBy('payments.gateway', 'payments.currency')->orderBy('payments.gateway')->orderBy('payments.currency')->get()
+            ->groupBy('payments.gateway', 'payments.currency')->orderBy('payments.gateway')->orderBy('payments.currency')->toBase()->get()
             ->map(fn ($r) => ['gateway' => $r->gateway, 'currency' => $r->currency, 'amount' => number_format((float) $r->amount, 2, '.', ''), 'payments' => (int) $r->n]);
         $test = $succeeded()->where('payments.mode', 'test')->where('payments.gateway', '!=', Payment::MANUAL)
-            ->select('payments.currency', DB::raw('SUM(payments.amount) as amount'), DB::raw('COUNT(*) as n'))->groupBy('payments.currency')->orderBy('payments.currency')->get();
+            ->select('payments.currency', DB::raw('SUM(payments.amount) as amount'), DB::raw('COUNT(*) as n'))->groupBy('payments.currency')->orderBy('payments.currency')->toBase()->get();
 
         $refunded = $this->counted($this->between(Refund::query()->where('refunds.status', Refund::SUCCEEDED), $from, $to, 'refunds.completed_at')
             ->join('payments', 'payments.id', '=', 'refunds.payment_id'))

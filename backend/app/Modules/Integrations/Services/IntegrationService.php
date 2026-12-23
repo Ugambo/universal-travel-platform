@@ -129,7 +129,7 @@ class IntegrationService
 
     public function present(IntegrationProvider $provider, ?IntegrationConnection $connection): array
     {
-        $credentials = $connection?->credentials ?? [];
+        $credentials = $connection->credentials ?? [];
         $fields = [];
         foreach ($provider->credentialFields() as $name => $f) {
             $value = $credentials[$name] ?? null;

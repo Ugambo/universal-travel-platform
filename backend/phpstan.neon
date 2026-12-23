@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    paths:
+        - app
+        - config
+        - routes
+        - database
+    level: 5
+    # Models declare casts in a casts() method; read it so dates and JSON columns get their real types.
+    parseModelCastsMethod: true
+    # Model property types are inferred from migrations and docblocks, not enforced at runtime:
+    # keep defensive null checks instead of reporting them as unnecessary.
+    treatPhpDocTypesAsCertain: false

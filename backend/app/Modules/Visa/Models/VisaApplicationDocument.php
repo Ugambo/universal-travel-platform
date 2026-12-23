@@ -27,16 +27,19 @@ class VisaApplicationDocument extends Model
         return ['size' => 'integer', 'reviewed_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<VisaApplication, $this> */
     public function application(): BelongsTo
     {
         return $this->belongsTo(VisaApplication::class, 'visa_application_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');

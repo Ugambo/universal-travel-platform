@@ -42,7 +42,7 @@ class PasswordResetService
 
     public function sendReset(User $user, ?Agency $agency): void
     {
-        $user->notify(new ResetPassword($this->linkFor($user, $agency), $agency?->name ?? PlatformSettings::name(), MailBrand::for($agency)));
+        $user->notify(new ResetPassword($this->linkFor($user, $agency), $agency->name ?? PlatformSettings::name(), MailBrand::for($agency)));
     }
 
     public function sendInvitation(User $user, Agency $agency): void

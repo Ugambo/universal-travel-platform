@@ -52,7 +52,7 @@ class GatewaySettingsService
             'secret_key_hint' => PaymentGateway::hint($config?->secret_key),
             'webhook_secret_hint' => PaymentGateway::hint($config?->webhook_secret),
             'webhook_secret_label' => self::NEEDS_WEBHOOK_SECRET[$adapter->key()] ?? null,
-            'currencies' => $config?->currencies ?? [],
+            'currencies' => $config->currencies ?? [],
             'supported_currencies' => $adapter->currencies(),
             'webhook_url' => config('platform.api_url')."/api/v1/webhooks/payments/{$adapter->key()}/{$agency->uuid}",
             'last_checked_at' => $config?->last_checked_at?->toIso8601String(),

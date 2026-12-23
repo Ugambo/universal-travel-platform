@@ -41,26 +41,31 @@ class VisaApplication extends Model
         return 'reference';
     }
 
+    /** @return BelongsTo<VisaService, $this> */
     public function service(): BelongsTo
     {
         return $this->belongsTo(VisaService::class, 'visa_service_id')->withTrashed();
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class)->withTrashed();
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
+    /** @return HasMany<VisaApplicationDocument, $this> */
     public function documents(): HasMany
     {
         return $this->hasMany(VisaApplicationDocument::class)->orderBy('id');
     }
 
+    /** @return HasMany<VisaApplicationStatusHistory, $this> */
     public function history(): HasMany
     {
         return $this->hasMany(VisaApplicationStatusHistory::class)->orderBy('id');

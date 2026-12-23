@@ -54,41 +54,49 @@ class Booking extends Model
         return 'reference';
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class)->withTrashed();
     }
 
+    /** @return BelongsTo<TourPackage, $this> */
     public function package(): BelongsTo
     {
         return $this->belongsTo(TourPackage::class, 'package_id')->withTrashed();
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
+    /** @return HasMany<BookingTraveller, $this> */
     public function travellers(): HasMany
     {
         return $this->hasMany(BookingTraveller::class)->orderBy('sort_order');
     }
 
+    /** @return HasMany<BookingStatusHistory, $this> */
     public function history(): HasMany
     {
         return $this->hasMany(BookingStatusHistory::class)->orderBy('id');
     }
 
+    /** @return HasMany<Quotation, $this> */
     public function quotations(): HasMany
     {
         return $this->hasMany(Quotation::class)->orderByDesc('version');
     }
 
+    /** @return HasMany<Payment, $this> */
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class)->orderByDesc('id');
     }
 
+    /** @return HasMany<Refund, $this> */
     public function refunds(): HasMany
     {
         return $this->hasMany(Refund::class)->orderByDesc('id');

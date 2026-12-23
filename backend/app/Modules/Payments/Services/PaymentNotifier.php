@@ -83,11 +83,11 @@ class PaymentNotifier
     {
         $this->mail->toAgency($agency, new BookingMessage('refund.requested',
             "Refund requested for booking {$booking->reference}",
-            array_filter([
+            [
                 "{$booking->contact_name} asked for a refund ({$refund->reference}).",
                 $refund->amount ? 'Amount: '.$this->money($refund->currency, $refund->amount) : 'Amount: everything refundable',
                 "Reason: {$refund->reason}",
-            ]),
+            ],
             'Open booking', $this->mail->adminUrl($agency, $booking),
         ));
     }

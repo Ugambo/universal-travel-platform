@@ -52,6 +52,7 @@ class CustomerBookingController extends Controller
         return $this->present($booking->refresh());
     }
 
+    /** @return Builder<Booking> */
     private function own(Request $request): Builder
     {
         $user = $request->user();
