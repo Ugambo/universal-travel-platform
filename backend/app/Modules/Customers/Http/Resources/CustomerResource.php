@@ -3,6 +3,7 @@
 namespace App\Modules\Customers\Http\Resources;
 
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Customers\Models\CustomerDocument;
 use App\Modules\Identity\Services\AvatarService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -42,6 +43,21 @@ class CustomerResource extends JsonResource
             /** National Identification Number, never verified with NIMC. Masked like the passport number. */
             'nin' => $this->withSensitive ? $this->nin : ($this->nin ? '••••'.substr((string) $this->nin, -3) : null),
             'avatar_url' => $this->relationLoaded('user') && $this->user?->avatar_path ? AvatarService::url($this->user, "/api/v1/agency/customers/{$this->id}/avatar") : null,
+            /**
+             * Which identity documents are on file (never the files themselves). Present only when loaded.
+             * Opening a file needs the customer's own session or customers.view_sensitive.
+             */
+            'documents' => $this->whenLoaded('documents', fn () => collect(CustomerDocument::TYPES)->mapWithKeys(function (string $type) {
+                $doc = $this->documents->firstWhere('type', $type);
+
+                return [$type => $doc ? [
+                    'mime_type' => $doc->mime_type,
+                    'size' => $doc->size,
+                    'uploaded_by' => $doc->uploaded_by_type,
+                    'uploaded_at' => $doc->updated_at?->toIso8601String(),
+                    'version' => substr(hash('sha256', $doc->path), 0, 12),
+                ] : null];
+            })->all()),
             'source' => $this->source,
             'status' => $this->status,
             'notes' => $this->notes,

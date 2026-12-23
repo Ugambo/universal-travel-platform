@@ -17,8 +17,10 @@ use App\Modules\Catalogue\Http\Controllers\PackageCategoryController;
 use App\Modules\Catalogue\Http\Controllers\PackageController;
 use App\Modules\Catalogue\Http\Controllers\PublicCatalogueController;
 use App\Modules\Customers\Http\Controllers\CustomerController;
+use App\Modules\Customers\Http\Controllers\CustomerDocumentController;
 use App\Modules\Customers\Http\Controllers\CustomerPortalController;
 use App\Modules\Customers\Http\Controllers\SavedTravellerController;
+use App\Modules\Customers\Models\CustomerDocument;
 use App\Modules\Enquiries\Http\Controllers\EnquiryController;
 use App\Modules\Flights\Http\Controllers\FlightController;
 use App\Modules\Hotels\Http\Controllers\HotelController;
@@ -148,6 +150,9 @@ Route::prefix('v1')->group(function () {
     Route::prefix('customer')->middleware(['tenant.public', 'auth:sanctum', 'tenant.customer'])->group(function () {
         Route::get('profile', [CustomerPortalController::class, 'show']);
         Route::put('profile', [CustomerPortalController::class, 'update']);
+        Route::post('documents/{type}', [CustomerDocumentController::class, 'ownStore'])->whereIn('type', CustomerDocument::TYPES)->middleware('throttle:uploads');
+        Route::get('documents/{type}', [CustomerDocumentController::class, 'ownShow'])->whereIn('type', CustomerDocument::TYPES)->middleware('throttle:documents');
+        Route::delete('documents/{type}', [CustomerDocumentController::class, 'ownDestroy'])->whereIn('type', CustomerDocument::TYPES);
         Route::get('travellers', [SavedTravellerController::class, 'index']);
         Route::post('travellers', [SavedTravellerController::class, 'store']);
         Route::put('travellers/{traveller}', [SavedTravellerController::class, 'update'])->whereNumber('traveller');
@@ -211,6 +216,10 @@ Route::prefix('v1')->group(function () {
         Route::get('customers', [CustomerController::class, 'index'])->middleware('agency.can:customers.view');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('agency.can:customers.view');
         Route::get('customers/{customer}/avatar', [AvatarController::class, 'customer'])->middleware('agency.can:customers.view');
+        // Identity documents: opening needs customers.view_sensitive; changing needs that and customers.manage.
+        Route::get('customers/{customer}/documents/{type}', [CustomerDocumentController::class, 'show'])->whereIn('type', CustomerDocument::TYPES)->middleware(['agency.can:customers.view_sensitive', 'throttle:documents']);
+        Route::post('customers/{customer}/documents/{type}', [CustomerDocumentController::class, 'store'])->whereIn('type', CustomerDocument::TYPES)->middleware(['agency.can:customers.manage', 'agency.can:customers.view_sensitive', 'throttle:uploads']);
+        Route::delete('customers/{customer}/documents/{type}', [CustomerDocumentController::class, 'destroy'])->whereIn('type', CustomerDocument::TYPES)->middleware(['agency.can:customers.manage', 'agency.can:customers.view_sensitive']);
         Route::get('customers/{customer}/travellers', [SavedTravellerController::class, 'forCustomer'])->middleware('agency.can:customers.view,bookings.update');
         Route::post('customers', [CustomerController::class, 'store'])->middleware('agency.can:customers.manage');
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('agency.can:customers.manage');

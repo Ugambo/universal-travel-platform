@@ -9166,7 +9166,17 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/CustomerResource"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CustomerResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "documents"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -9224,7 +9234,17 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/CustomerResource"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CustomerResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "documents"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -9290,7 +9310,17 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/CustomerResource"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CustomerResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "documents"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -9802,6 +9832,398 @@
         ]
       }
     },
+    "/customer/documents/{type}": {
+      "get": {
+        "operationId": "getCustomerDocumentsByType",
+        "tags": [
+          "CustomerDocument"
+        ],
+        "summary": "Own passport document",
+        "description": "Streams the signed-in customer's own passport photo or data page. `type` is `passport_photo` or `passport_data_page`. Add `?download=1` to download instead of viewing. Sent with `Cache-Control: private, no-store`.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Transfer-Encoding": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "chunked"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postCustomerDocumentsByType",
+        "tags": [
+          "CustomerDocument"
+        ],
+        "summary": "Upload own passport document",
+        "description": "Multipart field `file`. `type` is `passport_photo` or `passport_data_page`. The photo must be a JPG, PNG or WebP picture at least 300 px on its shorter side; the data page may also be a PDF (checked to be one) and a picture must be at least 800 px on its longer side. Pictures are turned upright and redrawn as JPEGs, so no camera or location metadata is kept. Replaces any earlier file of the same type. Returns the customer profile.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`CustomerResource`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CustomerResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "documents"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteCustomerDocumentsByType",
+        "tags": [
+          "CustomerDocument"
+        ],
+        "summary": "Remove own passport document",
+        "description": "Deletes the customer's own passport photo or data page, file included. `type` is `passport_photo` or `passport_data_page`. Returns the customer profile.",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`CustomerResource`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CustomerResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "documents"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/agency/customers/{customer}/documents/{type}": {
+      "get": {
+        "operationId": "getAgencyCustomersByCustomerDocumentsByType",
+        "tags": [
+          "CustomerDocument"
+        ],
+        "summary": "A customer's passport document",
+        "description": "Streams a customer's passport photo or data page. Requires `customers.view_sensitive`. `type` is `passport_photo` or `passport_data_page`. Add `?download=1` to download.",
+        "parameters": [
+          {
+            "name": "customer",
+            "in": "path",
+            "required": true,
+            "description": "The customer ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Transfer-Encoding": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "chunked"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postAgencyCustomersByCustomerDocumentsByType",
+        "tags": [
+          "CustomerDocument"
+        ],
+        "summary": "Upload a passport document for a customer",
+        "description": "For customers who bring their passport to the office. Requires `customers.manage` and `customers.view_sensitive`. Same file rules as the customer's own upload; recorded as uploaded by staff. Returns the customer.",
+        "parameters": [
+          {
+            "name": "customer",
+            "in": "path",
+            "required": true,
+            "description": "The customer ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`CustomerResource`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CustomerResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "documents"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteAgencyCustomersByCustomerDocumentsByType",
+        "tags": [
+          "CustomerDocument"
+        ],
+        "summary": "Remove a customer's passport document",
+        "description": "Requires `customers.manage` and `customers.view_sensitive`. Returns the customer.",
+        "parameters": [
+          {
+            "name": "customer",
+            "in": "path",
+            "required": true,
+            "description": "The customer ID",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`CustomerResource`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CustomerResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "documents"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
     "/customer/bookings/{reference}/payment-options": {
       "get": {
         "operationId": "getCustomerBookingsByReferencePaymentOptions",
@@ -10248,7 +10670,17 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/CustomerResource"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CustomerResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "documents"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -10382,7 +10814,17 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/CustomerResource"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/CustomerResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "documents"
+                          ]
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -30295,6 +30737,13 @@
               "string",
               "null"
             ]
+          },
+          "documents": {
+            "type": "object",
+            "description": "Which identity documents are on file (never the files themselves). Present only when loaded.\nOpening a file needs the customer's own session or customers.view_sensitive.",
+            "additionalProperties": {
+              "type": "string"
+            }
           },
           "source": {
             "type": "string"

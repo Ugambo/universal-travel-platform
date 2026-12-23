@@ -9,6 +9,7 @@ import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
 import type { Customer } from '../../lib/types'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
 import { ProfilePhoto } from '../auth/ProfilePhoto'
+import { PassportDocuments } from './PassportDocuments'
 import { LANGUAGE_NAMES, useLanguage } from '../../i18n'
 import { useT } from '../../i18n/core'
 
@@ -42,7 +43,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (query.data) {
       const c = query.data
-      reset({ first_name: c.first_name, last_name: c.last_name, phone: c.phone ?? '', city: c.city ?? '', country_code: c.country_code ?? '', nationality: c.nationality ?? '', date_of_birth: c.date_of_birth ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '', nin: c.nin ?? '', marketing_opt_in: c.marketing_opt_in, text_updates: c.text_updates ?? false, locale: c.locale && offered.includes(c.locale as never) ? c.locale : 'en' })
+      reset({ first_name: c.first_name, last_name: c.last_name, phone: c.phone ?? '', city: c.city ?? '', country_code: c.country_code ?? '', nationality: c.nationality ?? '', date_of_birth: c.date_of_birth ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '', nin: c.nin ?? '', marketing_opt_in: c.marketing_opt_in, text_updates: c.text_updates ?? false, locale: c.locale && offered.includes(c.locale as never) ? c.locale : 'en' }, { keepDirtyValues: true }) // a document upload refreshes the profile; unsaved edits stay
     }
   }, [query.data, reset, offered])
 
@@ -86,6 +87,10 @@ export default function ProfilePage() {
           <Field label={t('Passport number')} error={errors.passport_number?.message}>{(p) => <Input {...p} autoComplete="off" {...register('passport_number')} />}</Field>
           <Field label={t('Passport expiry')} error={errors.passport_expiry?.message}>{(p) => <Input {...p} type="date" {...register('passport_expiry')} />}</Field>
         </div>
+      </Card>
+      <Card title={t('Passport documents')}>
+        <PassportDocuments customer={query.data} base="/customer/documents"
+          onChanged={(c) => qc.setQueryData<Customer>(['customer-profile'], (old) => old && { ...old, documents: c.documents })} />
       </Card>
       <Card>
         <div className="space-y-4">

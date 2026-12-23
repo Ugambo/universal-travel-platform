@@ -46,6 +46,12 @@ class Customer extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<CustomerDocument, $this> */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(CustomerDocument::class);
+    }
+
     /** @return HasMany<Traveller, $this> */
     public function travellers(): HasMany
     {

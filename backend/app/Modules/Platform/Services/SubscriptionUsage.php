@@ -7,6 +7,7 @@ use App\Modules\Agencies\Models\AgencyDomain;
 use App\Modules\Agencies\Models\AgencyModule;
 use App\Modules\Agencies\Support\ServiceCatalog;
 use App\Modules\Bookings\Models\Booking;
+use App\Modules\Customers\Models\CustomerDocument;
 use App\Modules\Identity\Models\AgencyMembership;
 use App\Modules\Integrations\Models\IntegrationConnection;
 use App\Modules\Media\Models\Media;
@@ -40,7 +41,8 @@ class SubscriptionUsage
     public function storageBytes(Agency $agency): int
     {
         return $this->context->withoutTenancy(fn () => (int) Media::query()->where('agency_id', $agency->getKey())->sum('size_bytes')
-            + (int) VisaApplicationDocument::query()->where('agency_id', $agency->getKey())->sum('size'));
+            + (int) VisaApplicationDocument::query()->where('agency_id', $agency->getKey())->sum('size')
+            + (int) CustomerDocument::query()->where('agency_id', $agency->getKey())->sum('size'));
     }
 
     public function customDomains(Agency $agency): int

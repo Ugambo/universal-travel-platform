@@ -12,6 +12,7 @@ import type { Customer, SavedTraveller } from '../../lib/types'
 import { formatDate } from '../../lib/format'
 import { Avatar } from '../auth/ProfilePhoto'
 import { useAdmin } from './context'
+import { PassportDocuments } from '../account/PassportDocuments'
 
 const iso2 = z.string().regex(/^([A-Za-z]{2})?$/, '2-letter code').optional()
 const schema = z.object({
@@ -34,6 +35,7 @@ type Values = z.infer<typeof schema>
 
 function CustomerForm({ customer, canSensitive, onDone }: { customer: Customer | null; canSensitive: boolean; onDone: () => void }) {
   const qc = useQueryClient()
+  const { can } = useAdmin()
   const toast = useToast()
   const [error, setFormError] = useState<string | null>(null)
   const c = customer
@@ -85,6 +87,13 @@ function CustomerForm({ customer, canSensitive, onDone }: { customer: Customer |
       <Field label="Status" error={errors.status?.message}>{(p) => <Select {...p} {...register('status')}><option value="active">Active</option><option value="inactive">Inactive</option></Select>}</Field>
       <Field label="Internal notes" error={errors.notes?.message} className="sm:col-span-2">{(p) => <Textarea {...p} {...register('notes')} />}</Field>
       <div className="sm:col-span-2"><Checkbox label="Opted in to marketing" {...register('marketing_opt_in')} /></div>
+      {c && (
+        <div className="rounded-xl border border-slate-200 p-3 sm:col-span-2">
+          <h3 className="mb-2 text-sm font-semibold text-slate-700">Passport documents</h3>
+          <PassportDocuments customer={c} base={`/agency/customers/${c.id}/documents`} subject="customer" canView={canSensitive} canChange={canSensitive && can('customers.manage')}
+            onChanged={() => qc.invalidateQueries({ queryKey: ['customers'] })} />
+        </div>
+      )}
       {c && <div className="sm:col-span-2"><SavedTravellers customerId={c.id} /></div>}
       <div className="flex justify-end gap-2 sm:col-span-2"><Button variant="secondary" onClick={onDone}>Cancel</Button><Button type="submit" loading={isSubmitting}>{c ? 'Save changes' : 'Create customer'}</Button></div>
     </form>

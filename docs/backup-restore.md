@@ -6,7 +6,7 @@
 |---|---|---|
 | MySQL database | volume `mysql-data` | Daily encrypted dump (`backup:run`) |
 | Public uploads (logos, images) | volume `media` (`storage/app/public`) | In the daily file archive |
-| Private customer documents (visa applications) and profile pictures | volume `private-files` (`storage/app/private`) | In the daily file archive |
+| Private customer documents (visa applications, passport photos and data pages) and profile pictures | volume `private-files` (`storage/app/private`) | In the daily file archive |
 | `APP_KEY` | `.env` | **Not in backups. Keep a copy in a password manager or vault.** It decrypts passport numbers and every agency's payment and provider credentials. A restored database is unusable in those fields without the same key. |
 | `.env` | server | Keep it in a secrets manager; it holds credentials. |
 | The backup private key (`backup-key.txt`) | **never on the server** | Two people / two safe places. Without it, backups cannot be decrypted. |

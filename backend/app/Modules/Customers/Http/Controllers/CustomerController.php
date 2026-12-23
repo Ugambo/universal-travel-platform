@@ -30,7 +30,7 @@ class CustomerController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Customer::query()->with('user:id,avatar_path');
+        $query = Customer::query()->with(['user:id,avatar_path', 'documents']);
         if ($status = $request->query('status')) {
             $query->where('status', $status);
         }
@@ -68,7 +68,7 @@ class CustomerController extends Controller
 
     private function present(Request $request, Customer $customer): CustomerResource
     {
-        return (new CustomerResource($customer->loadMissing('user:id,avatar_path')))->withSensitive(
+        return (new CustomerResource($customer->loadMissing(['user:id,avatar_path', 'documents'])))->withSensitive(
             $this->access->agencyCan($request->user(), $this->context->require(), 'customers.view_sensitive')
         );
     }

@@ -63,9 +63,17 @@ class RouteSecurityTest extends TestCase
         return false;
     }
 
-    private function url(string $uri): string
+    /** Fills each placeholder with 1, or, where the route only accepts listed words (whereIn), with the first of them. */
+    private function url(Route $route): string
     {
-        return '/'.preg_replace('/\{[^}]+\}/', '1', $uri);
+        return '/'.preg_replace_callback('/\{([^}?]+)\??\}/', function (array $m) use ($route) {
+            $pattern = $route->wheres[$m[1]] ?? null;
+            if ($pattern === null || preg_match('/^(?:'.$pattern.')$/', '1')) {
+                return '1';
+            }
+
+            return explode('|', $pattern)[0];
+        }, $route->uri());
     }
 
     public function test_every_route_is_either_deliberately_public_or_guarded_for_its_area(): void
@@ -130,7 +138,7 @@ class RouteSecurityTest extends TestCase
                 continue;
             }
             [$method] = explode(' ', $key);
-            $path = $this->url($route->uri());
+            $path = $this->url($route);
             $area = match (true) {
                 str_starts_with($route->uri(), 'api/v1/agency/') => 'agency',
                 str_starts_with($route->uri(), 'api/v1/admin/') => 'admin',

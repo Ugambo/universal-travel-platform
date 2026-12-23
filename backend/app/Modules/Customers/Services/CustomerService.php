@@ -106,8 +106,10 @@ class CustomerService
         return $customer;
     }
 
+    /** Customer records are not restored once deleted, so identity documents go with them. */
     public function delete(Customer $customer): void
     {
+        app(CustomerDocumentService::class)->removeAll($customer);
         $customer->delete();
         $this->audit->log('customer.deleted', $customer, ['reference' => $customer->reference]);
     }

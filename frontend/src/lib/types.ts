@@ -192,6 +192,8 @@ export interface Customer {
   /** National Identification Number: in full for the customer and staff with customers.view_sensitive, else masked. */
   nin?: string | null
   avatar_url?: string | null
+  /** Which identity documents are on file. Opening one needs the customer's session or customers.view_sensitive. */
+  documents?: Record<CustomerDocumentType, CustomerDocumentInfo | null>
   source: string
   status: 'active' | 'inactive'
   notes: string | null
@@ -1057,3 +1059,6 @@ export interface SupportMeta {
   statuses: Record<string, string>
   assignees?: Array<{ id: number; name: string }>
 }
+
+export type CustomerDocumentType = 'passport_photo' | 'passport_data_page'
+export interface CustomerDocumentInfo { mime_type: string; size: number; uploaded_by: 'customer' | 'staff'; uploaded_at: string | null; version: string }

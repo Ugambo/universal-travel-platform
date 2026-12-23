@@ -4,6 +4,7 @@ namespace App\Modules\Identity\Services;
 
 use App\Models\User;
 use App\Support\Http\ApiException;
+use App\Support\Images\ImageSanitizer;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Profile pictures. Every upload is decoded and redrawn as a 256 × 256 JPEG,
+ * Profile pictures. Every upload is decoded, turned upright and redrawn as a 256 × 256 JPEG,
  * so nothing from the original file survives: no camera or GPS metadata, and
  * no content disguised as an image. Pictures sit on the private document disk
  * and are only served to signed-in users allowed to see them.
@@ -22,10 +23,7 @@ class AvatarService
 
     public function store(User $user, UploadedFile $file): User
     {
-        $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
-        if ($source === false) {
-            throw new ApiException('This image could not be read. Use a JPG, PNG or WebP photo.', 'invalid_image');
-        }
+        $source = ImageSanitizer::decode($file->getRealPath());
 
         $width = imagesx($source);
         $height = imagesy($source);
@@ -34,9 +32,7 @@ class AvatarService
         imagefill($square, 0, 0, (int) imagecolorallocate($square, 255, 255, 255));
         imagecopyresampled($square, $source, 0, 0, intdiv($width - $side, 2), intdiv($height - $side, 2), self::SIZE, self::SIZE, $side, $side);
 
-        ob_start();
-        imagejpeg($square, null, 85);
-        $jpeg = (string) ob_get_clean();
+        $jpeg = ImageSanitizer::jpeg($square, 85);
 
         $folder = $user->agency_id ? 'avatars/agency-'.$user->agency_id : 'avatars/platform';
         $path = $folder.'/'.Str::uuid()->toString().'.jpg';

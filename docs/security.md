@@ -58,6 +58,14 @@
   shown only to them. It is never checked with NIMC, and audit entries redact it. **BVN is not
   collected**: a travel agency has no use for it, and the CBN reserves it for banks and licensed
   financial institutions.
+- **Passport photo and data page** (customer documents): uploaded by the customer on their profile,
+  or by staff with `customers.manage` and `customers.view_sensitive` for a customer at the office.
+  Pictures are decoded, turned upright and redrawn as JPEGs (no camera or location metadata, nothing
+  disguised as an image); a data page sent as PDF must really be one. Files sit on the private disk
+  under `agencies/{id}/customers/{id}/`, count towards the plan's storage, and are served with
+  `Cache-Control: private, no-store` and a sandboxing Content-Security-Policy, only to the customer
+  and to staff with `customers.view_sensitive` (others see only whether a document is on file).
+  Uploads, replacements and removals are audited; deleting the customer deletes the files.
 - **Profile pictures**: decoded and redrawn as a 256 × 256 JPEG (no camera or location metadata
   survives, nor anything disguised as an image), kept on the private disk under `avatars/`, and
   served only to their owner and, for a customer's, to staff of that agency with `customers.view`.

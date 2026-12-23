@@ -20,7 +20,7 @@ class CustomerPortalController extends Controller
 
     public function show(Request $request): CustomerResource
     {
-        return (new CustomerResource($this->own($request)))->withSensitive();
+        return (new CustomerResource($this->own($request)->load('documents')))->withSensitive();
     }
 
     public function update(Request $request): CustomerResource
@@ -50,7 +50,7 @@ class CustomerPortalController extends Controller
             $request->user()->forceFill(['name' => $customer->full_name])->save();
         }
 
-        return (new CustomerResource($customer))->withSensitive();
+        return (new CustomerResource($customer->load('documents')))->withSensitive();
     }
 
     public function own(Request $request): Customer
