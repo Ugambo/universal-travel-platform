@@ -10,7 +10,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | React TypeScript app | ✅ | Type-checked, linted, built, tested |
 | Secure authentication | ✅ | Staff, customer, platform; reset and invitations |
 | Agency registration | ✅ | Self-service (pending verification) and by platform admin |
-| Agency configuration | ✅ | Profile, branding, content, SEO, services, domains, compliance record |
+| Agency configuration | ✅ | Profile, branding, content, SEO (server-written page titles and link-preview tags, robots.txt, sitemap.xml: [seo.md](seo.md)), services, domains, compliance record |
 | Tenant identification and isolation | ✅ | Tested at API, model, DB and queue level |
 | Initial platform admin | ✅ | CLI installer and token-protected web installer |
 | Initial HJS agency record | ✅ | `platform:initial-agency` |

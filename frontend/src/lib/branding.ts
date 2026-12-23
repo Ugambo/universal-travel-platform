@@ -83,8 +83,15 @@ export function siteTitle(): string {
 export function setDocumentMeta({ title, description, noindex, site }: { title?: string; description?: string | null; noindex?: boolean; site?: string | true }) {
   if (site) baseTitle = site === true ? (title ?? baseTitle) : site
   if (title) document.title = title
-  const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]')
-  if (desc && description !== undefined) desc.content = description ?? ''
+  let desc = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+  if (description !== undefined) {
+    // The server-rendered head omits the tag when a page has no description.
+    if (!desc) {
+      desc = Object.assign(document.createElement('meta'), { name: 'description' })
+      document.head.appendChild(desc)
+    }
+    desc.content = description ?? ''
+  }
   let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]')
   if (noindex) {
     if (!robots) {

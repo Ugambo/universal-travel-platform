@@ -238,7 +238,9 @@ upgrade and start the previous image tag (`APP_VERSION=<previous> docker compose
 3. Frontend: `npm ci && npm run build`, then serve `frontend/dist` as the web root.
 4. nginx: adapt `docker/nginx/default.conf` (point `fastcgi_pass` at your PHP-FPM socket,
    `SCRIPT_FILENAME` at `backend/public/index.php`, `/storage/` at `backend/storage/app/public/`),
-   and include `docker/nginx/security-headers.conf`. Use Caddy (`docker/caddy/Caddyfile`, with
+   and include `docker/nginx/security-headers.conf` and `docker/nginx/laravel-fastcgi.conf`. Keep
+   the `ssi on` lines and the page-meta, robots.txt and sitemap.xml locations: they give each page
+   its link-preview tags ([seo.md](seo.md)). Use Caddy (`docker/caddy/Caddyfile`, with
    `reverse_proxy 127.0.0.1:<nginx port>` and the ask URL on the same port) or certbot for TLS.
 5. systemd units (or Supervisor) for the worker and the scheduler, as the `www-data` user:
 

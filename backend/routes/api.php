@@ -51,6 +51,7 @@ use App\Modules\Visa\Http\Controllers\CustomerVisaController;
 use App\Modules\Visa\Http\Controllers\PublicVisaController;
 use App\Modules\Visa\Http\Controllers\VisaApplicationController;
 use App\Modules\Visa\Http\Controllers\VisaServiceController;
+use App\Modules\Website\Http\Controllers\SeoController;
 use App\Modules\Website\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -75,6 +76,12 @@ Route::prefix('v1')->group(function () {
         Route::get('health/details', [SystemStatusController::class, 'monitor'])->middleware('throttle:30,1');
     });
     Route::get('site', SiteController::class);
+    // Search and link previews: page <head> tags (inserted by nginx SSI), robots.txt, sitemap.xml.
+    Route::prefix('public')->group(function () {
+        Route::get('page-meta/{path?}', [SeoController::class, 'pageMeta'])->where('path', '.*');
+        Route::get('robots.txt', [SeoController::class, 'robots']);
+        Route::get('sitemap.xml', [SeoController::class, 'sitemap']);
+    });
     Route::get('plans', [PlanController::class, 'publicIndex']);
 
     Route::get('setup/status', [SetupController::class, 'status']);

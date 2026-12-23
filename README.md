@@ -129,6 +129,7 @@ docker compose exec app php artisan system:status
 - [HJS GLOBAL BRIDGE LTD agency user guide (PowerPoint)](docs/guides/HJS-Global-Bridge-Agency-User-Guide.pptx): for agency staff, covering every page of the public website, the customer account and the agency console
 - [Deployment](docs/deployment.md) · [Backup and restore](docs/backup-restore.md) · [Operations and monitoring](docs/operations.md)
 - [Environment variables](docs/environment.md) · [E-mail sender name and delivery (SPF, DKIM, DMARC)](docs/email.md)
+- [Link previews, robots.txt and sitemap.xml](docs/seo.md)
 - [API](docs/api.md) · [OpenAPI spec](docs/openapi.json)
 - [Initial agency and content compliance](docs/compliance.md)
 - [Roadmap and incomplete functionality](docs/roadmap.md)

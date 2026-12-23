@@ -159,6 +159,86 @@
         "security": []
       }
     },
+    "/public/page-meta/{path}": {
+      "get": {
+        "operationId": "getPageMeta",
+        "tags": [
+          "Website"
+        ],
+        "summary": "HTML <head> tags (title, description, canonical, Open Graph) for one page of the site. Called by nginx SSI only; the nginx location is internal.",
+        "description": "No authentication. The agency is resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page path without the leading slash; empty for the home page."
+          }
+        ]
+      }
+    },
+    "/public/robots.txt": {
+      "get": {
+        "operationId": "getRobots",
+        "tags": [
+          "Website"
+        ],
+        "summary": "robots.txt for the requesting host (served by nginx at /robots.txt).",
+        "description": "No authentication. The agency is resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/public/sitemap.xml": {
+      "get": {
+        "operationId": "getSitemap",
+        "tags": [
+          "Website"
+        ],
+        "summary": "sitemap.xml of the agency's published pages (served by nginx at /sitemap.xml).",
+        "description": "No authentication. The agency is resolved from the Host.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
     "/plans": {
       "get": {
         "operationId": "getPlans",

@@ -28,6 +28,7 @@ class RouteSecurityTest extends TestCase
         'GET api/v1/packages/{slug}', 'GET api/v1/airports', 'GET api/v1/flights/availability', 'POST api/v1/flights/search',
         'GET api/v1/hotels', 'GET api/v1/hotels/{slug}', 'GET api/v1/visa', 'GET api/v1/visa/{slug}', 'GET api/v1/insurance-plans',
         'POST api/v1/webhooks/payments/{gateway}/{agency}',
+        'GET api/v1/public/page-meta/{path?}', 'GET api/v1/public/robots.txt', 'GET api/v1/public/sitemap.xml',
     ];
 
     /** Staff routes every active member may call: generic data with no agency secrets. */

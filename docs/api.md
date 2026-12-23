@@ -115,6 +115,13 @@ the TLS terminator can call them on internal addresses:
 Every API response has an `X-Request-Id` header (the proxy's id, or a new UUID). The same id is in
 the nginx access log and every Laravel log line for the request.
 
+## Link previews and search
+
+- `GET /public/page-meta/{path}`: the page's `<head>` tags as HTML. nginx inserts it into
+  `index.html` with SSI; the nginx location is internal-only.
+- `GET /public/robots.txt` and `GET /public/sitemap.xml`: served at `/robots.txt` and `/sitemap.xml`
+  by nginx. See [seo.md](seo.md).
+
 ## Endpoint groups
 
 | Group | Prefix |
