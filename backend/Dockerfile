@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Laravel API image (PHP-FPM). Also used for the queue worker and the scheduler
 # (which also runs the encrypted backups: mysql-client and age).
-FROM ubuntu:24.04 AS base
+FROM ubuntu:26.04 AS base
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl unzip \
