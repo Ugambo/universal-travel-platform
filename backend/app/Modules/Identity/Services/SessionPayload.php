@@ -30,6 +30,8 @@ class SessionPayload
             'platform_permissions' => $this->access->platformPermissions($user),
             'memberships' => $memberships,
             'customer_agency' => $user->isCustomer() ? $user->customerAgency?->only(['uuid', 'name', 'slug']) : null,
+            // The customer's chosen language, so the website can start in it on a new device.
+            'locale' => $user->isCustomer() ? $user->preferredLocale() : null,
             // Staff and administrators only: drives the "set up two-step sign-in" gate in the consoles.
             'two_factor' => $user->isCustomer() ? null : [
                 'enabled' => $user->hasTwoFactorEnabled(),

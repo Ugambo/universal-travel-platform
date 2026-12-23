@@ -1,37 +1,35 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { send } from '../lib/api'
 import { useSite } from '../features/site/SiteProvider'
-import { ha } from './ha'
+import { useSession } from '../features/auth/session'
+import { LANGUAGE_NAMES, LanguageContext, translate, useLanguage, type Lang, type Translate } from './core'
+
+export { EnglishOnly, LANGUAGE_NAMES, useLanguage, useT, type Lang, type Translate } from './core'
 
 /**
- * Website languages. English text is the key; a missing translation shows the
- * English text, so untranslated pages still work. Hausa: ./ha.ts (to be
- * reviewed by a native speaker). Staff and platform screens stay in English.
+ * Website languages. Hausa text lives in ./ha.ts (to be reviewed by a native
+ * speaker) and is only downloaded by visitors who choose Hausa.
  */
-export type Lang = 'en' | 'ha'
-export const LANGUAGE_NAMES: Record<Lang, string> = { en: 'English', ha: 'Hausa' }
-const DICTIONARIES: Record<Exclude<Lang, 'en'>, Record<string, string>> = { ha }
 const STORAGE_KEY = 'utp.lang'
-
-type Vars = Record<string, string | number>
-export type Translate = (text: string, vars?: Vars) => string
-
-function translate(lang: Lang, text: string, vars?: Vars): string {
-  const template = lang === 'en' ? text : DICTIONARIES[lang][text] ?? text
-  return vars ? template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : template
+const loaders: Record<Exclude<Lang, 'en'>, () => Promise<Record<string, string>>> = {
+  ha: () => import('./ha').then((m) => m.ha),
 }
 
-interface LanguageState { lang: Lang; offered: Lang[]; setLang: (lang: Lang) => void; t: Translate }
+function stored(): string | null {
+  try { return localStorage.getItem(STORAGE_KEY) } catch { return null }
+}
 
-const LanguageContext = createContext<LanguageState>({ lang: 'en', offered: ['en'], setLang: () => {}, t: (text, vars) => translate('en', text, vars) })
+function remember(lang: Lang) {
+  try { localStorage.setItem(STORAGE_KEY, lang) } catch { /* storage unavailable */ }
+}
 
 function initial(offered: Lang[]): Lang {
-  const fromUrl = new URLSearchParams(window.location.search).get('lang')
-  let stored: string | null = null
-  try { stored = localStorage.getItem(STORAGE_KEY) } catch { /* storage unavailable */ }
-  const wanted = (fromUrl ?? stored) as Lang | null
-  return wanted && offered.includes(wanted) ? wanted : 'en'
+  const fromUrl = new URLSearchParams(window.location.search).get('lang') as Lang | null
+  // A shared ?lang= link keeps the language for the rest of the visit.
+  if (fromUrl && offered.includes(fromUrl)) { remember(fromUrl); return fromUrl }
+  const saved = stored() as Lang | null
+  return saved && offered.includes(saved) ? saved : 'en'
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -42,30 +40,35 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return ['en', ...(['ha'] as const).filter((l) => chosen.includes(l))]
   }, [site])
   const [chosen, setChosen] = useState<Lang>(() => initial(offered))
+  // A signed-in customer who chose a language on another device starts in it here,
+  // unless this browser already has a choice of its own.
+  const session = useSession().data
+  const profileLang = session?.user.type === 'customer' ? session.locale as Lang | null | undefined : null
+  useEffect(() => {
+    if (profileLang && offered.includes(profileLang) && stored() === null) { setChosen(profileLang); remember(profileLang) }
+  }, [profileLang, offered])
+  const [dictionaries, setDictionaries] = useState<Partial<Record<Lang, Record<string, string>>>>({})
   const lang: Lang = offered.includes(chosen) ? chosen : 'en'
 
-  useEffect(() => { document.documentElement.lang = lang }, [lang])
+  useEffect(() => {
+    if (lang === 'en' || dictionaries[lang]) return
+    let live = true
+    void loaders[lang]().then((d) => { if (live) setDictionaries((all) => ({ ...all, [lang]: d })) })
+    return () => { live = false }
+  }, [lang, dictionaries])
 
   const setLang = useCallback((next: Lang) => {
     setChosen(next)
-    try { localStorage.setItem(STORAGE_KEY, next) } catch { /* storage unavailable */ }
+    remember(next)
     // A signed-in customer's e-mails follow the language they browse in.
     const session = qc.getQueryData<{ user?: { type?: string } }>(['session'])
     if (session?.user?.type === 'customer') void send('put', '/customer/profile', { locale: next }).catch(() => {})
   }, [qc])
 
-  const t = useCallback<Translate>((text, vars) => translate(lang, text, vars), [lang])
+  const dictionary = lang === 'en' ? null : dictionaries[lang] ?? null
+  const t = useCallback<Translate>((text, vars) => translate(dictionary, text, vars), [dictionary])
   const value = useMemo(() => ({ lang, offered, setLang, t }), [lang, offered, setLang, t])
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
-}
-
-export function useLanguage(): LanguageState {
-  return useContext(LanguageContext)
-}
-
-/** The translate function for the current website language. */
-export function useT(): Translate {
-  return useContext(LanguageContext).t
 }
 
 /** A switcher shown only when the agency offers more than one language. */

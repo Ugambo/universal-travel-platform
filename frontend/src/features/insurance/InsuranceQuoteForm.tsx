@@ -8,6 +8,7 @@ import type { InsurancePlan } from '../../lib/types'
 import { useSession } from '../auth/session'
 import { useAgencySite } from '../site/SiteProvider'
 import { coverDays, indicativeTotal, planProblem } from './labels'
+import { Trans, useT } from '../../i18n/core'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -18,6 +19,7 @@ const today = () => new Date().toISOString().slice(0, 10)
 export function InsuranceQuoteForm({ plans, plan, onPlanChange, regions, maxTravellers }: {
   plans: InsurancePlan[]; plan: InsurancePlan | null; onPlanChange: (slug: string) => void; regions: Record<string, string>; maxTravellers: number
 }) {
+  const t = useT()
   const { agency } = useAgencySite()
   const { data: session } = useSession()
   const customer = session?.user.type === 'customer' ? session.user : null
@@ -73,42 +75,42 @@ export function InsuranceQuoteForm({ plans, plan, onPlanChange, regions, maxTrav
     return (
       <div role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
         <CheckCircle2 className="size-8 text-emerald-600" aria-hidden />
-        <h3 className="mt-3 text-lg font-semibold text-slate-900">Quote request received</h3>
-        <p className="mt-1 text-slate-700">Your reference is <strong className="font-mono">{done.reference}</strong>.</p>
-        <p className="mt-2 text-sm text-slate-600">{done.message} You are not insured yet: cover starts only when the insurer issues your policy.</p>
+        <h3 className="mt-3 text-lg font-semibold text-slate-900">{t('Quote request received')}</h3>
+        <p className="mt-1 text-slate-700">{t('Your reference is')} <strong className="font-mono">{done.reference}</strong>.</p>
+        <p className="mt-2 text-sm text-slate-600">{done.message} {t('You are not insured yet: cover starts only when the insurer issues your policy.')}</p>
         {customer
-          ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand hover:underline">Track it in your account</Link>
-          : <p className="mt-3 text-sm text-slate-600">To track it online, <Link to="/register" className="font-medium text-brand hover:underline">create an account</Link> with the same e-mail address.</p>}
+          ? <Link to={`/account/bookings/${done.reference}`} className="mt-4 inline-block font-medium text-brand hover:underline">{t('Track it in your account')}</Link>
+          : <p className="mt-3 text-sm text-slate-600"><Trans text="To track it online, {link} with the same e-mail address." values={{ link: <Link to="/register" className="font-medium text-brand hover:underline">{t('create an account')}</Link> }} /></p>}
       </div>
     )
   }
 
   return (
-    <form onSubmit={submit} noValidate aria-label="Insurance quote request" className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={submit} noValidate aria-label={t('Insurance quote request')} className="grid gap-4 sm:grid-cols-2">
       {formError && <div className="sm:col-span-2"><Alert>{formError}</Alert></div>}
-      <Field label="Plan" error={errors.plan_slug} className="sm:col-span-2">{(p) => (
+      <Field label={t('Plan')} error={errors.plan_slug} className="sm:col-span-2">{(p) => (
         <Select {...p} value={plan?.slug ?? ''} onChange={(e) => onPlanChange(e.target.value)}>
-          <option value="">Recommend a plan for me</option>
+          <option value="">{t('Recommend a plan for me')}</option>
           {plans.map((pl) => <option key={pl.slug} value={pl.slug}>{pl.name} ({pl.insurer_name})</option>)}
         </Select>
       )}</Field>
-      <Field label="Where are you travelling?" error={errors.destination} required>{(p) => <Input {...p} placeholder="Country or countries" value={v.destination} onChange={set('destination')} />}</Field>
-      <Field label="Area of cover" error={errors.region}>{(p) => (
-        <Select {...p} value={v.region} onChange={set('region')}><option value="">Not sure</option>{Object.entries(regions).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
+      <Field label={t('Where are you travelling?')} error={errors.destination} required>{(p) => <Input {...p} placeholder={t('Country or countries')} value={v.destination} onChange={set('destination')} />}</Field>
+      <Field label={t('Area of cover')} error={errors.region}>{(p) => (
+        <Select {...p} value={v.region} onChange={set('region')}><option value="">{t('Not sure')}</option>{Object.entries(regions).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
       )}</Field>
-      <Field label="Cover starts" error={errors.start_date} required>{(p) => <Input {...p} type="date" min={today()} value={v.start_date} onChange={set('start_date')} />}</Field>
-      <Field label="Cover ends" error={errors.end_date} required hint={days ? `${days} day${days === 1 ? '' : 's'} of cover` : undefined}>{(p) => <Input {...p} type="date" min={v.start_date || today()} value={v.end_date} onChange={set('end_date')} />}</Field>
+      <Field label={t('Cover starts')} error={errors.start_date} required>{(p) => <Input {...p} type="date" min={today()} value={v.start_date} onChange={set('start_date')} />}</Field>
+      <Field label={t('Cover ends')} error={errors.end_date} required hint={days ? t(days === 1 ? '{n} day of cover' : '{n} days of cover', { n: days }) : undefined}>{(p) => <Input {...p} type="date" min={v.start_date || today()} value={v.end_date} onChange={set('end_date')} />}</Field>
       <div className="grid grid-cols-3 gap-3 sm:col-span-2">
-        <Field label="Adults" error={errors.adults} required>{(p) => <Input {...p} type="number" min={1} max={maxTravellers} value={v.adults} onChange={setParty('adults')} />}</Field>
-        <Field label="Children" error={errors.children} hint="2–11">{(p) => <Input {...p} type="number" min={0} max={maxTravellers} value={v.children} onChange={setParty('children')} />}</Field>
-        <Field label="Infants" error={errors.infants} hint="Under 2">{(p) => <Input {...p} type="number" min={0} max={maxTravellers} value={v.infants} onChange={setParty('infants')} />}</Field>
+        <Field label={t('Adults')} error={errors.adults} required>{(p) => <Input {...p} type="number" min={1} max={maxTravellers} value={v.adults} onChange={setParty('adults')} />}</Field>
+        <Field label={t('Children')} error={errors.children} hint="2–11">{(p) => <Input {...p} type="number" min={0} max={maxTravellers} value={v.children} onChange={setParty('children')} />}</Field>
+        <Field label={t('Infants')} error={errors.infants} hint={t('Under 2')}>{(p) => <Input {...p} type="number" min={0} max={maxTravellers} value={v.infants} onChange={setParty('infants')} />}</Field>
       </div>
       <fieldset className="sm:col-span-2">
-        <legend className="text-sm font-medium text-slate-700">Age of each traveller on the start date <span className="text-red-600">*</span></legend>
-        <p className="text-xs text-slate-500">Insurers price and accept cover by age.{travellers > maxTravellers && ` At most ${maxTravellers} travellers per request.`}</p>
+        <legend className="text-sm font-medium text-slate-700">{t('Age of each traveller on the start date')} <span className="text-red-600">*</span></legend>
+        <p className="text-xs text-slate-500">{t('Insurers price and accept cover by age.')}{travellers > maxTravellers && ` ${t('At most {n} travellers per request.', { n: maxTravellers })}`}</p>
         <div className="mt-2 flex flex-wrap gap-3">
           {ages.map((a, i) => (
-            <label key={i} className="w-24 text-xs text-slate-600">Traveller {i + 1}
+            <label key={i} className="w-24 text-xs text-slate-600">{t('Traveller')} {i + 1}
               <Input type="number" min={0} max={120} value={a} aria-invalid={Boolean(errors.traveller_ages)} onChange={(e) => { setAges(ages.map((x, j) => (j === i ? e.target.value : x))); setErrors((errs) => { const next = { ...errs }; delete next.traveller_ages; return next }) }} />
             </label>
           ))}
@@ -116,24 +118,24 @@ export function InsuranceQuoteForm({ plans, plan, onPlanChange, regions, maxTrav
         {errors.traveller_ages && <p className="mt-1 text-sm text-red-600" role="alert">{errors.traveller_ages}</p>}
       </fieldset>
       <div className="sm:col-span-2">
-        <Checkbox label="A traveller has a pre-existing medical condition to declare" checked={v.pre_existing_conditions} onChange={(e) => setV({ ...v, pre_existing_conditions: e.target.checked })} />
-        <p className="mt-1 text-xs text-slate-500">Do not describe it here. The agency will ask the insurer how to declare it; undeclared conditions can make a claim fail.</p>
+        <Checkbox label={t('A traveller has a pre-existing medical condition to declare')} checked={v.pre_existing_conditions} onChange={(e) => setV({ ...v, pre_existing_conditions: e.target.checked })} />
+        <p className="mt-1 text-xs text-slate-500">{t('Do not describe it here. The agency will ask the insurer how to declare it; undeclared conditions can make a claim fail.')}</p>
       </div>
-      {problem && <div className="sm:col-span-2"><Alert tone="warning">{problem} Choose another plan or ask us to recommend one.</Alert></div>}
+      {problem && <div className="sm:col-span-2"><Alert tone="warning">{problem} {t('Choose another plan or ask us to recommend one.')}</Alert></div>}
       {estimate !== null && plan && !problem && (
         <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700 sm:col-span-2">
-          About <strong>{formatMoney(estimate, plan.currency)}</strong> at the listed price. Indicative only: the insurer sets the final premium, which we confirm in a quotation.
+          <Trans text="About {amount} at the listed price. Indicative only: the insurer sets the final premium, which we confirm in a quotation." values={{ amount: <strong>{formatMoney(estimate, plan.currency)}</strong> }} />
         </p>
       )}
-      <Field label="First name" error={errors.first_name} required>{(p) => <Input {...p} autoComplete="given-name" value={v.first_name} onChange={set('first_name')} />}</Field>
-      <Field label="Last name" error={errors.last_name} required>{(p) => <Input {...p} autoComplete="family-name" value={v.last_name} onChange={set('last_name')} />}</Field>
-      <Field label="E-mail" error={errors.email} required>{(p) => <Input {...p} type="email" autoComplete="email" value={v.email} onChange={set('email')} />}</Field>
-      <Field label="Phone" error={errors.phone}>{(p) => <Input {...p} type="tel" autoComplete="tel" value={v.phone} onChange={set('phone')} />}</Field>
-      <Field label="Anything else?" error={errors.special_requests} className="sm:col-span-2">{(p) => <Textarea {...p} rows={3} placeholder="Activities such as skiing or diving, cover you need…" value={v.special_requests} onChange={set('special_requests')} />}</Field>
-      <div className="hidden" aria-hidden><label>Website<input tabIndex={-1} autoComplete="off" value={v.website} onChange={set('website')} /></label></div>
+      <Field label={t('First name')} error={errors.first_name} required>{(p) => <Input {...p} autoComplete="given-name" value={v.first_name} onChange={set('first_name')} />}</Field>
+      <Field label={t('Last name')} error={errors.last_name} required>{(p) => <Input {...p} autoComplete="family-name" value={v.last_name} onChange={set('last_name')} />}</Field>
+      <Field label={t('E-mail')} error={errors.email} required>{(p) => <Input {...p} type="email" autoComplete="email" value={v.email} onChange={set('email')} />}</Field>
+      <Field label={t('Phone')} error={errors.phone}>{(p) => <Input {...p} type="tel" autoComplete="tel" value={v.phone} onChange={set('phone')} />}</Field>
+      <Field label={t('Anything else?')} error={errors.special_requests} className="sm:col-span-2">{(p) => <Textarea {...p} rows={3} placeholder={t('Activities such as skiing or diving, cover you need…')} value={v.special_requests} onChange={set('special_requests')} />}</Field>
+      <div className="hidden" aria-hidden><label>{t('Website')}<input tabIndex={-1} autoComplete="off" value={v.website} onChange={set('website')} /></label></div>
       <div className="sm:col-span-2">
-        <Button type="submit" size="lg" loading={busy} icon={<ShieldCheck className="size-4" />}>Request a quote</Button>
-        <p className="mt-3 text-xs text-slate-500">This is a quote request, not a policy. {agency.name} will send you the insurer's quote; you are covered only once the insurer issues your policy.</p>
+        <Button type="submit" size="lg" loading={busy} icon={<ShieldCheck className="size-4" />}>{t('Request a quote')}</Button>
+        <p className="mt-3 text-xs text-slate-500">{t("This is a quote request, not a policy. {agency} will send you the insurer's quote; you are covered only once the insurer issues your policy.", { agency: agency.name })}</p>
       </div>
     </form>
   )

@@ -79,7 +79,8 @@ class AuthenticationTest extends TestCase
         $this->postJson($this->onAgency($agency, 'auth/register'), [
             'first_name' => 'Amina', 'last_name' => 'Bello', 'email' => 'Amina@Example.com',
             'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD,
-        ])->assertCreated()->assertJsonPath('data.user.type', 'customer')->assertJsonPath('data.customer_agency.uuid', $agency->uuid);
+        ])->assertCreated()->assertJsonPath('data.user.type', 'customer')->assertJsonPath('data.customer_agency.uuid', $agency->uuid)
+            ->assertJsonPath('data.locale', 'en');
 
         $user = User::query()->where('email', 'amina@example.com')->firstOrFail();
         $this->assertSame($agency->id, $user->agency_id);

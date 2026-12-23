@@ -12,7 +12,7 @@ export default function BookPage() {
   const { agency, services } = useAgencySite()
   const [params] = useSearchParams()
   const t = useT()
-  useEffect(() => { setDocumentMeta({ title: `Request a booking · ${agency.name}` }) }, [agency.name])
+  useEffect(() => { setDocumentMeta({ title: `${t('Request a booking')} · ${agency.name}` }) }, [agency.name, t])
   // Flights and hotels have their own request pages.
   const requested = params.get('service') ?? ''
   const own = services.filter((s) => s.key in ownForms)

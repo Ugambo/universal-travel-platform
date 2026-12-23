@@ -99,6 +99,8 @@ export interface Session {
   platform_permissions: string[]
   memberships: Membership[]
   customer_agency: { uuid: string; name: string; slug: string } | null
+  /** Customers only: the language they chose for e-mails and the website. */
+  locale?: string | null
   /** Staff and administrators only (null for customers). */
   two_factor?: { enabled: boolean; required_by_platform: boolean } | null
 }

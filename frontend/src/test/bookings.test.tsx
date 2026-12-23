@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { AgencyContext, Booking, Quotation, Session, TourPackage } from '../lib/types'
+import type { AgencyContext, Booking, Quotation, Session, Site, TourPackage } from '../lib/types'
 import { agencySite, customerSession, fakeServer } from './server'
 import { renderApp } from './renderApp'
 
@@ -28,6 +28,9 @@ const quotation: Quotation = {
   valid_until: '2099-01-01', notes: null, terms: null, sent_at: '2026-12-18T10:00:00Z', responded_at: null, response_note: null, created_at: '',
   items: [{ id: 1, description: 'Flights and hotel', quantity: 3, unit_price: '333.33', amount: '999.99' }, { id: 2, description: 'Transfer', quantity: 1, unit_price: '50.10', amount: '50.10' }],
 }
+
+const base = agencySite as Extract<Site, { kind: 'agency' }>
+const hausaSite: Site = { ...base, settings: { ...base.settings, localization: { ...base.settings.localization, supported_languages: ['en', 'ha'] } } }
 
 function booking(overrides: Partial<Booking> = {}): Booking {
   return {
@@ -105,6 +108,19 @@ describe('customer portal bookings', () => {
     expect(server.calls.find((c) => c.url.endsWith('/respond'))!.body).toMatchObject({ accept: true })
   })
 
+  it('shows the account area in Hausa when the customer chose it', async () => {
+    localStorage.setItem('utp.lang', 'ha')
+    fakeServer().on('GET /site', [200, { data: hausaSite }]).on('GET /auth/me', [200, { data: customerSession() }])
+      .on('GET /customer/bookings/BK-2612-ABCDEF', [200, { data: booking() }])
+    renderApp('/account/bookings/BK-2612-ABCDEF')
+    expect(await screen.findByText('ana jiran amsarku')).toBeInTheDocument()
+    expect(screen.getAllByText('An aika ƙiyasin farashi').length).toBeGreaterThan(0) // status sent by the server
+    expect(screen.getByRole('button', { name: 'Karɓi ƙiyasin farashi' })).toBeInTheDocument()
+    expect(screen.getByText(/manya 2/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ajiyoyi' })).toBeInTheDocument()
+    expect(screen.getByText('Flights and hotel')).toBeInTheDocument() // the agency's own words stay as written
+  })
+
   it('asks the customer to confirm their e-mail before showing bookings', async () => {
     const server = fakeServer().on('GET /site', [200, { data: agencySite }]).on('GET /auth/me', [200, { data: customerSession() }])
       .on('GET /customer/bookings', [403, { message: 'Confirm your e-mail address to see your bookings.', code: 'email_verification_required' }])
@@ -137,6 +153,17 @@ describe('agency booking administration', () => {
     subscription: { status: 'active', billing_cycle: 'monthly', starts_at: null, ends_at: null, plan: null }, services: agencySite.kind === 'agency' ? agencySite.services : [],
     settings: agencySite.kind === 'agency' ? agencySite.settings : undefined,
   } as unknown as AgencyContext
+
+  it('keeps the staff console in English even after browsing the website in Hausa', async () => {
+    localStorage.setItem('utp.lang', 'ha')
+    fakeServer().on('GET /site', [200, { data: hausaSite }]).on('GET /auth/me', [200, { data: staffSession }]).on('GET /agency/context', [200, { data: context }])
+      .on('GET /agency/bookings/BK-2612-ABCDEF', [200, { data: booking({ status: 'enquiry', status_label: 'Enquiry', allowed_transitions: ['awaiting_customer'] }) }])
+    renderApp('/admin/bookings/BK-2612-ABCDEF')
+    expect(await screen.findByRole('button', { name: 'Waiting on customer' })).toBeInTheDocument()
+    expect(screen.getAllByText('Enquiry').length).toBeGreaterThan(0) // shared status badge, not "Tambaya"
+    expect(screen.queryByText('Tambaya')).toBeNull()
+    expect(document.documentElement.lang).toBe('en')
+  })
 
   it('previews exact quotation totals and only offers transitions staff may perform', async () => {
     const draft: Quotation = { ...quotation, status: 'draft', sent_at: null }

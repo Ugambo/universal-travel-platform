@@ -6,6 +6,7 @@ import { RequireAuth } from '../features/auth/RequireAuth'
 import { PublicLayout } from '../features/public/PublicLayout'
 import { NotFoundPage } from '../features/public/NotFoundPage'
 import { RouteError } from './RouteError'
+import { EnglishOnly } from '../i18n/core'
 
 const HomePage = lazy(() => import('../features/public/HomePage'))
 const ServicesPage = lazy(() => import('../features/public/ServicesPage'))
@@ -109,7 +110,7 @@ const authRoutes: RouteObject[] = [
 
 const adminRoutes: RouteObject = {
   path: 'admin',
-  element: <RequireAuth type="staff">{page(<AdminLayout />)}</RequireAuth>,
+  element: <EnglishOnly><RequireAuth type="staff">{page(<AdminLayout />)}</RequireAuth></EnglishOnly>,
   children: [
     { index: true, element: page(<DashboardPage />) },
     { path: 'bookings', element: page(<AdminBookingsPage />) },
@@ -166,7 +167,7 @@ export function routesFor(kind: Site['kind']): RouteObject[] {
       ...authRoutes,
       {
         path: 'platform',
-        element: <RequireAuth type="platform">{page(<PlatformLayout />)}</RequireAuth>,
+        element: <EnglishOnly><RequireAuth type="platform">{page(<PlatformLayout />)}</RequireAuth></EnglishOnly>,
         children: [
           { index: true, element: page(<PlatformOverviewPage />) },
           { path: 'agencies', element: page(<PlatformAgenciesPage />) },

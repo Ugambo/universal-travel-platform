@@ -9,6 +9,7 @@ import { get, send, toApiError } from '../../lib/api'
 import { applyServerErrors } from '../../lib/forms'
 import { formatDate } from '../../lib/format'
 import type { SavedTraveller } from '../../lib/types'
+import { useT } from '../../i18n/core'
 
 const TITLES = ['Mr', 'Mrs', 'Ms', 'Miss', 'Mstr', 'Dr', 'Prof', 'Alhaji', 'Hajia']
 const schema = z.object({
@@ -27,6 +28,7 @@ type Values = z.infer<typeof schema>
 
 /** People the customer often books for. Passport numbers are only ever shown masked here. */
 export default function TravellersPage() {
+  const t = useT()
   const qc = useQueryClient()
   const toast = useToast()
   const query = useQuery({ queryKey: ['saved-travellers'], queryFn: () => get<SavedTraveller[]>('/customer/travellers') })
@@ -34,7 +36,7 @@ export default function TravellersPage() {
   const [deleting, setDeleting] = useState<SavedTraveller | null>(null)
   const remove = useMutation({
     mutationFn: (t: SavedTraveller) => send('delete', `/customer/travellers/${t.id}`),
-    onSuccess: () => { setDeleting(null); qc.invalidateQueries({ queryKey: ['saved-travellers'] }); toast.success('Traveller removed') },
+    onSuccess: () => { setDeleting(null); qc.invalidateQueries({ queryKey: ['saved-travellers'] }); toast.success(t('Traveller removed')) },
     onError: (e) => toast.error(toApiError(e).message),
   })
 
@@ -43,35 +45,36 @@ export default function TravellersPage() {
   const list = query.data
 
   return (
-    <Card title="Saved travellers" actions={list.length < 20 && <Button size="sm" icon={<Plus className="size-4" />} onClick={() => setEditing('new')}>Add traveller</Button>}>
-      <p className="mb-4 text-sm text-slate-600">Save the people you often travel with. When you add travellers to a booking you can fill their details from here instead of typing them again. Passport numbers are encrypted and shown only partly.</p>
-      {list.length === 0 ? <p className="text-sm text-slate-500">No saved travellers yet.</p> : (
+    <Card title={t('Saved travellers')} actions={list.length < 20 && <Button size="sm" icon={<Plus className="size-4" />} onClick={() => setEditing('new')}>{t('Add traveller')}</Button>}>
+      <p className="mb-4 text-sm text-slate-600">{t('Save the people you often travel with. When you add travellers to a booking you can fill their details from here instead of typing them again. Passport numbers are encrypted and shown only partly.')}</p>
+      {list.length === 0 ? <p className="text-sm text-slate-500">{t('No saved travellers yet.')}</p> : (
         <ul className="divide-y divide-slate-100 text-sm">
-          {list.map((t) => (
-            <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+          {list.map((tr) => (
+            <li key={tr.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
               <div>
-                <p className="font-medium text-slate-900">{[t.title, t.first_name, t.last_name].filter(Boolean).join(' ')}{t.relationship && <span className="font-normal text-slate-500"> · {t.relationship}</span>}</p>
+                <p className="font-medium text-slate-900">{[tr.title, tr.first_name, tr.last_name].filter(Boolean).join(' ')}{tr.relationship && <span className="font-normal text-slate-500"> · {tr.relationship}</span>}</p>
                 <p className="text-slate-500">
-                  {[t.date_of_birth && `born ${formatDate(t.date_of_birth)}`, t.nationality, t.passport_number && `passport ${t.passport_number}${t.passport_expiry ? `, expires ${formatDate(t.passport_expiry)}` : ''}`].filter(Boolean).join(' · ') || 'No other details'}
+                  {[tr.date_of_birth && t('born {date}', { date: formatDate(tr.date_of_birth) }), tr.nationality, tr.passport_number && (tr.passport_expiry ? t('passport {number}, expires {date}', { number: tr.passport_number, date: formatDate(tr.passport_expiry) }) : t('passport {number}', { number: tr.passport_number }))].filter(Boolean).join(' · ') || t('No other details')}
                 </p>
               </div>
               <div className="flex gap-1">
-                <Button size="sm" variant="ghost" icon={<Pencil className="size-4" />} onClick={() => setEditing(t)}>Edit</Button>
-                <Button size="sm" variant="ghost" icon={<Trash2 className="size-4 text-red-600" />} onClick={() => setDeleting(t)}>Remove</Button>
+                <Button size="sm" variant="ghost" icon={<Pencil className="size-4" />} onClick={() => setEditing(tr)}>{t('Edit')}</Button>
+                <Button size="sm" variant="ghost" icon={<Trash2 className="size-4 text-red-600" />} onClick={() => setDeleting(tr)}>{t('Remove')}</Button>
               </div>
             </li>
           ))}
         </ul>
       )}
       {editing && <TravellerForm traveller={editing === 'new' ? null : editing} onClose={() => setEditing(null)}
-        onSaved={() => { setEditing(null); qc.invalidateQueries({ queryKey: ['saved-travellers'] }); toast.success('Traveller saved') }} />}
-      <ConfirmDialog open={!!deleting} title="Remove saved traveller?" message={deleting ? `${deleting.first_name} ${deleting.last_name} will be removed from your saved travellers. Bookings already made are not changed.` : ''}
-        confirmLabel="Remove" loading={remove.isPending} onConfirm={() => deleting && remove.mutate(deleting)} onCancel={() => setDeleting(null)} />
+        onSaved={() => { setEditing(null); qc.invalidateQueries({ queryKey: ['saved-travellers'] }); toast.success(t('Traveller saved')) }} />}
+      <ConfirmDialog open={!!deleting} title={t('Remove saved traveller?')} message={deleting ? `${deleting.first_name} ${deleting.last_name} will be removed from your saved travellers. Bookings already made are not changed.` : ''}
+        confirmLabel={t('Remove')} loading={remove.isPending} onConfirm={() => deleting && remove.mutate(deleting)} onCancel={() => setDeleting(null)} />
     </Card>
   )
 }
 
 function TravellerForm({ traveller, onClose, onSaved }: { traveller: SavedTraveller | null; onClose: () => void; onSaved: () => void }) {
+  const t = useT()
   const [formError, setFormError] = useState<string | null>(null)
   const { register, handleSubmit, setError, watch, formState: { errors, isSubmitting } } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -100,26 +103,26 @@ function TravellerForm({ traveller, onClose, onSaved }: { traveller: SavedTravel
   })
 
   return (
-    <Modal open title={traveller ? 'Edit traveller' : 'Add traveller'} onClose={onClose}>
+    <Modal open title={traveller ? t('Edit traveller') : t('Add traveller')} onClose={onClose}>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {formError && <Alert>{formError}</Alert>}
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Title">{(p) => <Select {...p} {...register('title')}><option value="">—</option>{TITLES.map((t) => <option key={t}>{t}</option>)}</Select>}</Field>
-          <Field label="Relationship" hint="e.g. Spouse, Son" error={errors.relationship?.message}>{(p) => <Input {...p} {...register('relationship')} />}</Field>
-          <Field label="First name" required error={errors.first_name?.message}>{(p) => <Input {...p} {...register('first_name')} />}</Field>
-          <Field label="Last name" required error={errors.last_name?.message}>{(p) => <Input {...p} {...register('last_name')} />}</Field>
-          <Field label="Date of birth" error={errors.date_of_birth?.message}>{(p) => <Input {...p} type="date" {...register('date_of_birth')} />}</Field>
-          <Field label="Gender">{(p) => <Select {...p} {...register('gender')}><option value="">—</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option><option value="unspecified">Prefer not to say</option></Select>}</Field>
-          <Field label="Nationality" hint="2-letter code" error={errors.nationality?.message}>{(p) => <Input {...p} maxLength={2} {...register('nationality')} />}</Field>
-          <Field label="Passport number" error={errors.passport_number?.message} hint={traveller?.has_passport ? 'Leave empty to keep the saved number' : undefined}>
+          <Field label={t('Title')}>{(p) => <Select {...p} {...register('title')}><option value="">—</option>{TITLES.map((t) => <option key={t}>{t}</option>)}</Select>}</Field>
+          <Field label={t('Relationship')} hint={t('e.g. Spouse, Son')} error={errors.relationship?.message}>{(p) => <Input {...p} {...register('relationship')} />}</Field>
+          <Field label={t('First name')} required error={errors.first_name?.message}>{(p) => <Input {...p} {...register('first_name')} />}</Field>
+          <Field label={t('Last name')} required error={errors.last_name?.message}>{(p) => <Input {...p} {...register('last_name')} />}</Field>
+          <Field label={t('Date of birth')} error={errors.date_of_birth?.message}>{(p) => <Input {...p} type="date" {...register('date_of_birth')} />}</Field>
+          <Field label={t('Gender')}>{(p) => <Select {...p} {...register('gender')}><option value="">—</option><option value="female">{t('Female')}</option><option value="male">{t('Male')}</option><option value="other">{t('Other')}</option><option value="unspecified">{t('Prefer not to say')}</option></Select>}</Field>
+          <Field label={t('Nationality')} hint={t('2-letter code')} error={errors.nationality?.message}>{(p) => <Input {...p} maxLength={2} {...register('nationality')} />}</Field>
+          <Field label={t('Passport number')} error={errors.passport_number?.message} hint={traveller?.has_passport ? t('Leave empty to keep the saved number') : undefined}>
             {(p) => <Input {...p} autoComplete="off" disabled={clearing} placeholder={traveller?.passport_number ?? ''} {...register('passport_number')} />}
           </Field>
-          <Field label="Passport expiry" error={errors.passport_expiry?.message}>{(p) => <Input {...p} type="date" disabled={clearing} {...register('passport_expiry')} />}</Field>
+          <Field label={t('Passport expiry')} error={errors.passport_expiry?.message}>{(p) => <Input {...p} type="date" disabled={clearing} {...register('passport_expiry')} />}</Field>
         </div>
-        {traveller?.has_passport && <Checkbox label="Remove the saved passport details" {...register('clear_passport')} />}
+        {traveller?.has_passport && <Checkbox label={t('Remove the saved passport details')} {...register('clear_passport')} />}
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" loading={isSubmitting}>Save</Button>
+          <Button variant="secondary" onClick={onClose}>{t('Cancel')}</Button>
+          <Button type="submit" loading={isSubmitting}>{t('Save')}</Button>
         </div>
       </form>
     </Modal>

@@ -40,7 +40,7 @@ describe('website language', () => {
     const nav = await screen.findByRole('navigation', { name: 'Main' })
     await userEvent.click(within(nav).getByRole('button', { name: 'Hausa' }))
 
-    expect(within(nav).getByRole('link', { name: 'Gida' })).toBeInTheDocument()
+    expect(await within(nav).findByRole('link', { name: 'Gida' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Yadda ajiya ke aiki' })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('ha')
     expect(localStorage.getItem('utp.lang')).toBe('ha')
@@ -60,6 +60,27 @@ describe('website language', () => {
     await userEvent.type(screen.getByLabelText(/^Tabbatar da kalmar sirri/), 'Passw0rd-long')
     await userEvent.click(screen.getByRole('button', { name: 'Buɗe asusu' }))
     await waitFor(() => expect(server.calls.find((c) => c.url === '/auth/register')?.body).toMatchObject({ email: 'hauwa@example.test', locale: 'ha' }))
+  })
+
+  it('keeps the language of a shared ?lang=ha link for the rest of the visit', async () => {
+    fakeServer().on('GET /site', [200, { data: hausaSite }]).on('GET /auth/me', [401, {}])
+    renderApp('/?lang=ha')
+    expect(await within(await screen.findByRole('navigation', { name: 'Main' })).findByRole('link', { name: 'Gida' })).toBeInTheDocument()
+    expect(localStorage.getItem('utp.lang')).toBe('ha')
+  })
+
+  it("starts a signed-in customer in the language saved on their profile, unless this browser chose one", async () => {
+    const hausaCustomer = { ...customerSession(), locale: 'ha' }
+    fakeServer().on('GET /site', [200, { data: hausaSite }]).on('GET /auth/me', [200, { data: hausaCustomer }]).on('GET /customer/bookings', [200, { data: [] }])
+    const first = renderApp('/account/bookings')
+    expect(await screen.findByText('Babu ajiya tukuna')).toBeInTheDocument()
+    expect(localStorage.getItem('utp.lang')).toBe('ha')
+    first.unmount()
+
+    localStorage.setItem('utp.lang', 'en') // the visitor switched to English on this device
+    fakeServer().on('GET /site', [200, { data: hausaSite }]).on('GET /auth/me', [200, { data: hausaCustomer }]).on('GET /customer/bookings', [200, { data: [] }])
+    renderApp('/account/bookings')
+    expect(await screen.findByText('No bookings yet')).toBeInTheDocument()
   })
 
   it('ignores a stored language the agency no longer offers', async () => {

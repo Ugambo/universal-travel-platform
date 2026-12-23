@@ -87,12 +87,22 @@ Branding is applied through CSS custom properties (`--brand-primary`, `--brand-s
 ### Languages
 
 An agency can offer its public website in Hausa as well as English (Content & SEO → Languages,
-`settings.manage`). Visitors then get an English / Hausa switcher; the choice is kept in the
-browser and, for a signed-in customer, saved as the language of their e-mails. Translated: the
-header and footer, home, services, about, contact, booking request, sign-in, registration and
-password reset pages. Still English: flights, hotels, visa, insurance, package and destination
-pages, the customer account area and every staff screen. Text the agency writes itself (headline,
-company profile, service and package names) is shown as written. The Hausa text, here and in
+`settings.manage`). Visitors then get an English / Hausa switcher. The choice is kept in the
+browser (a `?lang=ha` link sets it too) and, for a signed-in customer, saved as the language of
+their e-mails; a customer who chose Hausa starts in Hausa on a new device (`locale` in
+`GET /auth/me`) unless that browser has a choice of its own.
+
+All public pages, the sign-in and e-mail pages and the customer account area are translated,
+including the shared booking, payment, visa, flight, hotel and insurance components they use.
+The staff and platform consoles are always English (`<EnglishOnly>` in `app/routes.tsx`), even
+where they reuse those components. Still English: country names, messages written by the server
+(validation and error text from the API), and text the agency writes itself (headline, company
+profile, service, package, hotel and room names, quotation lines), which is shown as written.
+
+Customer-facing text is wrapped in `t('…')`, or `<Trans text="… {link} …">` for a sentence with a
+link inside it, so each whole sentence is translated. `src/test/i18n-coverage.test.ts` fails when
+customer-facing text has no Hausa entry, and checks that every `{placeholder}` is kept. The Hausa
+dictionary is downloaded only when a visitor chooses Hausa. The Hausa text, here and in
 `backend/lang/ha.json`, needs review by a native speaker.
 
 ## Data model (current)

@@ -13,8 +13,10 @@ import { serviceTitle } from '../visa/labels'
 import { RequirementList, VisaDisclaimer, VisaFees } from '../visa/shared'
 import { useSession } from '../auth/session'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
+import { useT } from '../../i18n/core'
 
 export default function VisaApplyPage() {
+  const t = useT()
   const [params] = useSearchParams()
   const slug = params.get('service') ?? ''
   const navigate = useNavigate()
@@ -36,10 +38,10 @@ export default function VisaApplyPage() {
     })
   }, [profile.data, reset, session?.user.email])
 
-  if (!slug) return <Alert tone="info">Choose a visa service first. <Link to="/visa" className="font-medium underline">See visa services</Link></Alert>
+  if (!slug) return <Alert tone="info">{t('Choose a visa service first.')} <Link to="/visa" className="font-medium underline">{t('See visa services')}</Link></Alert>
   if (service.isPending || profile.isPending) return <Spinner />
   if (profile.isError && needsVerification(profile.error)) return <VerifyNotice error={toApiError(profile.error)} />
-  if (service.isError) return <Alert>{toApiError(service.error).status === 404 ? 'This visa service is not available.' : toApiError(service.error).message}</Alert>
+  if (service.isError) return <Alert>{toApiError(service.error).status === 404 ? t('This visa service is not available.') : toApiError(service.error).message}</Alert>
   const v = service.data
 
   const onSubmit = handleSubmit(async (values) => {
@@ -52,31 +54,31 @@ export default function VisaApplyPage() {
       navigate(`/account/visa/${created.reference}`)
     } catch (e) {
       const err = applyServerErrors(e, setError)
-      setFormError(needsVerification(e) ? err.message : Object.keys(err.fieldErrors).length ? 'Some fields need attention.' : err.message)
+      setFormError(needsVerification(e) ? err.message : Object.keys(err.fieldErrors).length ? t('Some fields need attention.') : err.message)
     }
   })
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-semibold text-slate-900">Apply: {serviceTitle(v)}</h2>
-        <p className="text-sm text-slate-600">Fill in the applicant's details. You upload the documents on the next page.</p>
+        <h2 className="text-xl font-semibold text-slate-900">{t('Apply: {service}', { service: serviceTitle(v) })}</h2>
+        <p className="text-sm text-slate-600">{t('Fill in the applicant\'s details. You upload the documents on the next page.')}</p>
       </div>
       <VisaDisclaimer text={v.disclaimer} />
-      <Card title="What you will need">
+      <Card title={t('What you will need')}>
         <RequirementList requirements={v.requirements} />
         <div className="mt-4 border-t border-slate-100 pt-4"><VisaFees service={v} /></div>
       </Card>
-      <form onSubmit={onSubmit} noValidate aria-label="Visa application" className="space-y-6">
+      <form onSubmit={onSubmit} noValidate aria-label={t('Visa application')} className="space-y-6">
         {formError && <Alert>{formError}</Alert>}
         <Card><ApplicantFields register={register} errors={errors} /></Card>
         <label className="flex items-start gap-2 text-sm text-slate-700">
           <input type="checkbox" className="mt-1" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
-          <span>I confirm the details are correct, and I understand that the decision on this visa is made by the authority, not by the agency.</span>
+          <span>{t('I confirm the details are correct, and I understand that the decision on this visa is made by the authority, not by the agency.')}</span>
         </label>
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => navigate(`/visa/${v.slug}`)}>Back</Button>
-          <Button type="submit" loading={isSubmitting} disabled={!confirmed}>Submit application</Button>
+          <Button variant="secondary" onClick={() => navigate(`/visa/${v.slug}`)}>{t('Back')}</Button>
+          <Button type="submit" loading={isSubmitting} disabled={!confirmed}>{t('Submit application')}</Button>
         </div>
       </form>
     </div>

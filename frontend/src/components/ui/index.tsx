@@ -3,6 +3,7 @@ import {
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from 'react'
 import { AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Inbox, Loader2, X } from 'lucide-react'
+import { useT } from '../../i18n/core'
 
 export function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ')
@@ -58,6 +59,9 @@ interface FieldProps {
 
 export function Field({ label, error, hint, required, children, className }: FieldProps) {
   const id = useId()
+  // Form-library messages are English keys; on the website they follow the visitor's language.
+  const t = useT()
+  if (typeof error === 'string') error = t(error)
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined
   return (
     <div className={className}>

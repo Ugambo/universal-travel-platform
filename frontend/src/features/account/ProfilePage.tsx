@@ -9,6 +9,7 @@ import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
 import type { Customer } from '../../lib/types'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
 import { LANGUAGE_NAMES, useLanguage } from '../../i18n'
+import { useT } from '../../i18n/core'
 
 const optional = z.string().optional()
 const schema = z.object({
@@ -28,6 +29,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>
 
 export default function ProfilePage() {
+  const t = useT()
   const qc = useQueryClient()
   const toast = useToast()
   const { offered } = useLanguage()
@@ -50,7 +52,7 @@ export default function ProfilePage() {
       const { locale, ...rest } = v
       const updated = await send<Customer>('put', '/customer/profile', { ...nullifyEmpty(rest), ...(choosesLanguage ? { locale } : {}) })
       qc.setQueryData(['customer-profile'], updated)
-      toast.success('Profile saved')
+      toast.success(t('Profile saved'))
     } catch (e) {
       toast.error(applyServerErrors(e, setError).message)
     }
@@ -58,37 +60,37 @@ export default function ProfilePage() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
-      <Card title="Personal details">
+      <Card title={t('Personal details')}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="First name" error={errors.first_name?.message} required>{(p) => <Input {...p} {...register('first_name')} />}</Field>
-          <Field label="Last name" error={errors.last_name?.message} required>{(p) => <Input {...p} {...register('last_name')} />}</Field>
-          <Field label="E-mail" hint="Contact the agency to change your e-mail.">{(p) => <Input {...p} value={query.data.email ?? ''} disabled />}</Field>
-          <Field label="Phone" error={errors.phone?.message}>{(p) => <Input {...p} type="tel" {...register('phone')} />}</Field>
-          <Field label="City" error={errors.city?.message}>{(p) => <Input {...p} {...register('city')} />}</Field>
-          <Field label="Country (ISO code)" error={errors.country_code?.message}>{(p) => <Input {...p} maxLength={2} {...register('country_code')} />}</Field>
-          <Field label="Date of birth" error={errors.date_of_birth?.message}>{(p) => <Input {...p} type="date" {...register('date_of_birth')} />}</Field>
+          <Field label={t('First name')} error={errors.first_name?.message} required>{(p) => <Input {...p} {...register('first_name')} />}</Field>
+          <Field label={t('Last name')} error={errors.last_name?.message} required>{(p) => <Input {...p} {...register('last_name')} />}</Field>
+          <Field label={t('E-mail')} hint={t('Contact the agency to change your e-mail.')}>{(p) => <Input {...p} value={query.data.email ?? ''} disabled />}</Field>
+          <Field label={t('Phone')} error={errors.phone?.message}>{(p) => <Input {...p} type="tel" {...register('phone')} />}</Field>
+          <Field label={t('City')} error={errors.city?.message}>{(p) => <Input {...p} {...register('city')} />}</Field>
+          <Field label={t('Country (ISO code)')} error={errors.country_code?.message}>{(p) => <Input {...p} maxLength={2} {...register('country_code')} />}</Field>
+          <Field label={t('Date of birth')} error={errors.date_of_birth?.message}>{(p) => <Input {...p} type="date" {...register('date_of_birth')} />}</Field>
         </div>
       </Card>
-      <Card title="Travel document">
-        <p className="mb-4 text-sm text-slate-500">Stored encrypted and only visible to you and authorised agency staff.</p>
+      <Card title={t('Travel document')}>
+        <p className="mb-4 text-sm text-slate-500">{t('Stored encrypted and only visible to you and authorised agency staff.')}</p>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Nationality (ISO code)" error={errors.nationality?.message}>{(p) => <Input {...p} maxLength={2} {...register('nationality')} />}</Field>
-          <Field label="Passport number" error={errors.passport_number?.message}>{(p) => <Input {...p} autoComplete="off" {...register('passport_number')} />}</Field>
-          <Field label="Passport expiry" error={errors.passport_expiry?.message}>{(p) => <Input {...p} type="date" {...register('passport_expiry')} />}</Field>
+          <Field label={t('Nationality (ISO code)')} error={errors.nationality?.message}>{(p) => <Input {...p} maxLength={2} {...register('nationality')} />}</Field>
+          <Field label={t('Passport number')} error={errors.passport_number?.message}>{(p) => <Input {...p} autoComplete="off" {...register('passport_number')} />}</Field>
+          <Field label={t('Passport expiry')} error={errors.passport_expiry?.message}>{(p) => <Input {...p} type="date" {...register('passport_expiry')} />}</Field>
         </div>
       </Card>
       <Card>
         <div className="space-y-4">
-          <Checkbox label="Send me booking updates by SMS or WhatsApp" description="Short messages about your bookings, payments and visa applications, to the phone number above, if the agency offers text updates. E-mails are always sent." {...register('text_updates')} />
-          <Checkbox label="Send me travel offers and news" {...register('marketing_opt_in')} />
+          <Checkbox label={t('Send me booking updates by SMS or WhatsApp')} description={t('Short messages about your bookings, payments and visa applications, to the phone number above, if the agency offers text updates. E-mails are always sent.')} {...register('text_updates')} />
+          <Checkbox label={t('Send me travel offers and news')} {...register('marketing_opt_in')} />
           {choosesLanguage && (
-            <Field label="Language for e-mails and messages" hint="Booking, payment and visa e-mails, and text updates, are written in this language.">{(p) => (
+            <Field label={t('Language for e-mails and messages')} hint={t('Booking, payment and visa e-mails, and text updates, are written in this language.')}>{(p) => (
               <Select {...p} {...register('locale')}>{offered.map((l) => <option key={l} value={l} lang={l}>{LANGUAGE_NAMES[l]}</option>)}</Select>
             )}</Field>
           )}
         </div>
       </Card>
-      <Button type="submit" loading={isSubmitting} disabled={!isDirty}>Save changes</Button>
+      <Button type="submit" loading={isSubmitting} disabled={!isDirty}>{t('Save changes')}</Button>
     </form>
   )
 }

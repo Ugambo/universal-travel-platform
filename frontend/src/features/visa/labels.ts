@@ -38,10 +38,10 @@ export function fileSize(bytes: number): string {
 }
 
 /** Mirrors the backend document rules so the customer hears about problems before uploading. */
-export function documentProblem(file: File, maxKb: number, types: string[]): string | null {
+export function documentProblem(file: File, maxKb: number, types: string[]): { text: string; vars: Record<string, string> } | null {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
-  if (!types.includes(ext)) return `Use one of: ${types.map((t) => t.toUpperCase()).join(', ')}.`
-  if (file.size > maxKb * 1024) return `The file is larger than ${fileSize(maxKb * 1024)}.`
+  if (!types.includes(ext)) return { text: 'Use one of: {types}.', vars: { types: types.map((type) => type.toUpperCase()).join(', ') } }
+  if (file.size > maxKb * 1024) return { text: 'The file is larger than {size}.', vars: { size: fileSize(maxKb * 1024) } }
   return null
 }
 

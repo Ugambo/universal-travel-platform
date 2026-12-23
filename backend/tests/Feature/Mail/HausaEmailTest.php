@@ -90,7 +90,8 @@ class HausaEmailTest extends TestCase
 
         $this->offerHausa(true);
         $this->postJson($this->onAgency($this->agency, 'auth/register'), ['first_name' => 'Hauwa', 'last_name' => 'Idris', 'email' => 'hauwa@example.com',
-            'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD, 'locale' => 'ha'])->assertCreated();
+            'password' => self::PASSWORD, 'password_confirmation' => self::PASSWORD, 'locale' => 'ha'])->assertCreated()
+            ->assertJsonPath('data.locale', 'ha'); // the website starts in Hausa on any device
         $hauwa = User::query()->where('email', 'hauwa@example.com')->firstOrFail();
         $this->assertSame('ha', $hauwa->preferredLocale());
         App::setLocale('ha');
