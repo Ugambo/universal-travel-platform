@@ -11136,6 +11136,66 @@
           }
         }
       }
+    },
+    "/agency/exports/{type}": {
+      "get": {
+        "summary": "Download bookings, payments or refunds for a period as CSV",
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bookings",
+                "payments",
+                "refunds"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "At most one year after from"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV file",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing reports.view or the matching view permission"
+          },
+          "422": {
+            "description": "Invalid period"
+          }
+        }
+      }
     }
   },
   "components": {

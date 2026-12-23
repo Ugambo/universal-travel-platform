@@ -3,7 +3,7 @@ import { api } from '../lib/api'
 import type { Session, Site } from '../lib/types'
 
 type Reply = [status: number, body?: unknown]
-type Req = { method: string; url: string; body: unknown; headers: AxiosHeaders; params: Record<string, unknown> }
+type Req = { method: string; url: string; query: URLSearchParams; body: unknown; headers: AxiosHeaders; params: Record<string, unknown> }
 type Handler = (req: Req) => Reply | Promise<Reply>
 
 /**
@@ -18,7 +18,7 @@ export function fakeServer() {
     const method = (config.method ?? 'get').toUpperCase()
     const path = (config.url ?? '').replace(/^\/api\/v1/, '').split('?')[0]
     const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data
-    const req: Req = { method, url: path, body, headers: AxiosHeaders.from(config.headers), params: (config.params ?? {}) as Record<string, unknown> }
+    const req: Req = { method, url: path, query: new URLSearchParams((config.url ?? '').split('?')[1] ?? ''), body, headers: AxiosHeaders.from(config.headers), params: (config.params ?? {}) as Record<string, unknown> }
     calls.push(req)
     const handler = routes.get(`${method} ${path}`)
     const [status, data] = handler ? await handler(req) : [404, { message: 'Not found.', code: 'not_found' }]

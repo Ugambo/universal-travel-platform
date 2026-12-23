@@ -5,10 +5,10 @@ import { api, toApiError, type ApiErrorShape } from './api'
  * Downloads a generated document (PDF) through the API client, so the session
  * cookie and the agency header go with it, then saves it under the server's name.
  */
-export async function downloadDocument(url: string, fallbackName: string): Promise<void> {
+export async function downloadDocument(url: string, fallbackName: string, accept = 'application/pdf'): Promise<void> {
   let res
   try {
-    res = await api.get<Blob>(url, { responseType: 'blob', headers: { Accept: 'application/pdf, application/json' } })
+    res = await api.get<Blob>(url, { responseType: 'blob', headers: { Accept: `${accept}, application/json` } })
   } catch (e) {
     throw await blobError(e)
   }

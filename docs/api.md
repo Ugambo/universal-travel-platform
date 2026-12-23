@@ -177,6 +177,18 @@ the nginx access log and every Laravel log line for the request.
   already uses it (deleted accounts included). Staff and other agencies' logins do not conflict.
 - Customers cannot change their own sign-in e-mail from the portal.
 
+## Finance exports
+
+`GET /api/v1/agency/exports/{bookings|payments|refunds}?from=YYYY-MM-DD&to=YYYY-MM-DD` → `text/csv`
+(UTF-8 with a byte-order mark so Excel shows names correctly). Needs `reports.view` plus
+`bookings.view` (bookings) or `payments.view` (payments, refunds); 10 per minute per user; at most
+one year per file. Dates are the agency's time zone. A booking is in the period if it was created
+in it; a payment if it was paid in it (or, never paid, created in it); a refund if it was completed
+in it (or, not completed, requested in it). Payments carry a `Mode` column (`test` or `live`) for
+gateway payments. Text cells starting with `= + - @` are prefixed with `'` so spreadsheets do not
+run them as formulas. Passport details are never exported. Each export is audit-logged
+(`report.exported` with type, period and row count).
+
 ## Payments
 
 - Amounts are always computed by the server from the booking. A payment becomes `succeeded` only

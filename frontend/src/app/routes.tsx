@@ -40,6 +40,7 @@ const ResetPasswordPage = lazy(() => import('../features/auth/ResetPasswordPage'
 const AccountLayout = lazy(() => import('../features/account/AccountLayout'))
 const AccountProfilePage = lazy(() => import('../features/account/ProfilePage'))
 const AccountSecurityPage = lazy(() => import('../features/account/SecurityPage'))
+const ExportsPage = lazy(() => import('../features/admin/ExportsPage'))
 const MyAccountPage = lazy(() => import('../features/auth/MyAccountPage'))
 
 const PlatformHomePage = lazy(() => import('../features/platform/PlatformHomePage'))
@@ -146,6 +147,7 @@ const adminRoutes: RouteObject = {
     { path: 'roles', element: page(<RolesPage />) },
     { path: 'settings', element: page(<AgencySettingsPage />) },
     { path: 'audit-log', element: page(<AuditLogPage />) },
+    { path: 'exports', element: page(<ExportsPage />) },
     { path: 'account', element: page(<MyAccountPage />) },
   ],
 }

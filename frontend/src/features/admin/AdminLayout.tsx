@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Navigate, Outlet } from 'react-router'
-import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Gem, Globe2, Inbox, LifeBuoy, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Stamp, Umbrella, Users, UsersRound } from 'lucide-react'
+import { BedDouble, Building2, ClipboardList, CreditCard, Landmark, Gem, Globe2, Inbox, LifeBuoy, Luggage, Map as MapIcon, Package, LayoutDashboard, Plane, PlugZap, Palette, PenSquare, Settings, ShieldCheck, Shapes, Stamp, Umbrella, Users, UsersRound, FileSpreadsheet } from 'lucide-react'
 import { ConsoleBrand, ConsoleLayout, type NavGroup } from '../../components/layout/ConsoleLayout'
 import { Alert, Badge, FullPageMessage, Select, Spinner } from '../../components/ui'
 import { activeAgency, toApiError } from '../../lib/api'
@@ -59,6 +59,7 @@ export default function AdminLayout() {
       ...(can('customers.view') || can('bookings.view') ? [{ to: '/admin/enquiries', label: 'Enquiries', icon: Inbox }] : []),
       ...(can('payments.view') || can('refunds.process') ? [{ to: '/admin/payments', label: 'Payments', icon: CreditCard }] : []),
       ...(can('customers.view') ? [{ to: '/admin/customers', label: 'Customers', icon: UsersRound }] : []),
+      ...(can('reports.view') && (can('bookings.view') || can('payments.view')) ? [{ to: '/admin/exports', label: 'Exports', icon: FileSpreadsheet }] : []),
     ] },
     { label: 'Catalogue', items: [
       ...(can('packages.manage') ? [{ to: '/admin/packages', label: 'Tour packages', icon: Package }] : []),

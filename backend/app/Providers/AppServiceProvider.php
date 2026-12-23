@@ -58,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('uploads', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->getKey() ?: $request->ip()));
         RateLimiter::for('public-forms', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         // Browser error reports: enough for a real crash, not enough to flood the logs.
+        // Exports read a year of records at a time.
+        RateLimiter::for('exports', fn (Request $request) => Limit::perMinute(10)->by($request->user()?->getKey() ?: $request->ip()));
         RateLimiter::for('client-errors', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
         // Starting or checking payments calls the gateway's API.
         RateLimiter::for('payments', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->getKey() ?: $request->ip()));

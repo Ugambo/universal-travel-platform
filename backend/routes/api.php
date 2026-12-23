@@ -8,6 +8,7 @@ use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Bookings\Http\Controllers\BookingController;
 use App\Modules\Bookings\Http\Controllers\CustomerBookingController;
 use App\Modules\Bookings\Http\Controllers\DashboardController;
+use App\Modules\Bookings\Http\Controllers\ExportController;
 use App\Modules\Bookings\Http\Controllers\PublicBookingController;
 use App\Modules\Bookings\Http\Controllers\QuotationController;
 use App\Modules\Catalogue\Http\Controllers\DestinationController;
@@ -177,6 +178,7 @@ Route::prefix('v1')->group(function () {
             Route::post('support-requests/{reference}/close', [AgencySupportController::class, 'close']);
         });
         Route::get('dashboard', DashboardController::class)->middleware('agency.can:dashboard.view');
+        Route::get('exports/{type}', ExportController::class)->middleware(['agency.can:reports.view', 'throttle:exports']);
 
         Route::put('profile', [AgencyAdminController::class, 'updateProfile'])->middleware('agency.can:settings.manage');
         Route::put('security', [AgencyAdminController::class, 'updateSecurity'])->middleware('agency.can:settings.manage');
