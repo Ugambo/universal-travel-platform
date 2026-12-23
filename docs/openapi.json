@@ -753,7 +753,13 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "type": "object",
+                "properties": {
+                  "text_updates": {
+                    "type": "boolean",
+                    "description": "Consent to booking, payment and visa updates by SMS / WhatsApp (if the agency offers them). Audit-logged."
+                  }
+                }
               }
             }
           }
@@ -11625,6 +11631,19 @@
           },
           "422": {
             "description": "Invalid (an amount above zero is required)"
+          }
+        }
+      }
+    },
+    "/agency/text-messages": {
+      "get": {
+        "summary": "SMS / WhatsApp message log: the latest 100, numbers partly hidden (integrations.manage)",
+        "tags": [
+          "Integrations"
+        ],
+        "responses": {
+          "200": {
+            "description": "Messages: status sandbox (never sent) | queued | sending | sent | failed"
           }
         }
       }

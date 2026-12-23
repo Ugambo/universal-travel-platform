@@ -64,6 +64,18 @@ class TenantContext
         return $this->bypassDepth > 0;
     }
 
+    /** @return array{0: ?Agency, 1: ?string, 2: int} */
+    public function snapshot(): array
+    {
+        return [$this->agency, $this->source, $this->bypassDepth];
+    }
+
+    /** @param array{0: ?Agency, 1: ?string, 2: int} $snapshot */
+    public function restore(array $snapshot): void
+    {
+        [$this->agency, $this->source, $this->bypassDepth] = $snapshot;
+    }
+
     /**
      * Run a callback as a specific agency, restoring the previous context afterwards.
      *

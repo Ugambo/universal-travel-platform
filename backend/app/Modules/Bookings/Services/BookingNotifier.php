@@ -8,6 +8,7 @@ use App\Modules\Bookings\Models\Booking;
 use App\Modules\Bookings\Models\Quotation;
 use App\Modules\Bookings\Notifications\BookingMessage;
 use App\Modules\Bookings\Support\BookingStatus;
+use App\Modules\Messaging\Services\TextNotifier;
 use Illuminate\Support\Facades\Notification;
 
 /** Booking e-mails to the agency inbox and to the booking contact. */
@@ -90,6 +91,7 @@ class BookingNotifier
     public function toContact(Booking $booking, BookingMessage $message): void
     {
         Notification::route('mail', $booking->contact_email)->notify($message->forAgency($booking->agency, replyToAgency: true));
+        app(TextNotifier::class)->forBooking($booking, $message);
     }
 
     public function adminUrl(Agency $agency, Booking $booking): string

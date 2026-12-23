@@ -77,16 +77,25 @@ class AppServiceProvider extends ServiceProvider
     {
         Queue::createPayloadUsing(fn () => ['agency_id' => app(TenantContext::class)->id()]);
 
-        Event::listen(JobProcessing::class, function (JobProcessing $event) {
+        // A worker starts each job from no context. A job run in-process (the sync
+        // queue, or dispatchSync) must hand the caller's context back afterwards,
+        // so the hooks restore what was there before instead of clearing it.
+        $saved = [];
+        Event::listen(JobProcessing::class, function (JobProcessing $event) use (&$saved) {
             $context = app(TenantContext::class);
+            $saved[] = $context->snapshot();
             $context->clear();
             $agencyId = $event->job->payload()['agency_id'] ?? null;
             if ($agencyId && ($agency = Agency::query()->find($agencyId))) {
                 $context->set($agency, 'queue');
             }
         });
-        $clear = fn () => app(TenantContext::class)->clear();
-        Event::listen(JobProcessed::class, $clear);
-        Event::listen(JobFailed::class, $clear);
+        $restore = function () use (&$saved) {
+            $context = app(TenantContext::class);
+            $previous = array_pop($saved);
+            $previous === null ? $context->clear() : $context->restore($previous);
+        };
+        Event::listen(JobProcessed::class, $restore);
+        Event::listen(JobFailed::class, $restore);
     }
 }

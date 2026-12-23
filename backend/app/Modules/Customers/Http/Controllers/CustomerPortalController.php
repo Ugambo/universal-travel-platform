@@ -3,6 +3,7 @@
 namespace App\Modules\Customers\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Customers\Http\Resources\CustomerResource;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Services\CustomerService;
@@ -32,8 +33,14 @@ class CustomerPortalController extends Controller
             'passport_number' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9]+$/'],
             'passport_expiry' => ['nullable', 'date'],
             'marketing_opt_in' => ['sometimes', 'boolean'],
+            'text_updates' => ['sometimes', 'boolean'],
         ]);
-        $customer = $this->customers->update($this->own($request), $data);
+        $own = $this->own($request);
+        $consentBefore = (bool) $own->text_updates;
+        $customer = $this->customers->update($own, $data);
+        if (array_key_exists('text_updates', $data) && (bool) $data['text_updates'] !== $consentBefore) {
+            app(AuditLogger::class)->log('customer.text_updates_'.($data['text_updates'] ? 'enabled' : 'disabled'), $customer, ['text_updates' => $consentBefore], ['text_updates' => (bool) $data['text_updates']]);
+        }
         if (isset($data['first_name']) || isset($data['last_name'])) {
             $request->user()->forceFill(['name' => $customer->full_name])->save();
         }

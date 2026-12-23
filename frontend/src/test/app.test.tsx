@@ -97,6 +97,17 @@ describe('authentication flow', () => {
     expect(login.body).toMatchObject({ email: 'ada@example.test', portal: 'customer' })
   })
 
+  it('lets a customer turn on booking updates by text', async () => {
+    const profile = { first_name: 'Ada', last_name: 'Customer', email: 'ada@example.test', phone: '0803 123 4567', reference: 'CUS-1', country_code: null, city: null, date_of_birth: null, nationality: null, passport_number: null, passport_expiry: null, marketing_opt_in: false, text_updates: false }
+    const server = fakeServer().on('GET /site', [200, { data: agencySite }]).on('GET /auth/me', [200, { data: customerSession() }])
+      .on('GET /customer/profile', [200, { data: profile }])
+      .on('PUT /customer/profile', (req) => [200, { data: { ...profile, ...(req.body as object) } }])
+    renderApp('/account/profile')
+    await userEvent.click(await screen.findByRole('checkbox', { name: /booking updates by SMS or WhatsApp/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    await waitFor(() => expect(server.calls.find((c) => c.method === 'PUT')?.body).toMatchObject({ text_updates: true, marketing_opt_in: false }))
+  })
+
   it('ignores off-site redirect targets after login', async () => {
     fakeServer().on('GET /site', [200, { data: agencySite }]).on('GET /auth/me', [401, {}])
       .on('POST /auth/login', [200, { data: customerSession() }]).on('GET /customer/profile', [200, { data: {} }]).on('GET /customer/bookings', [200, { data: [], meta: { current_page: 1, last_page: 1, per_page: 20, total: 0 } }])

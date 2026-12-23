@@ -33,7 +33,8 @@ Code is grouped by business module under `backend/app/Modules`:
 | `Website` | Site bootstrap payload for the SPA |
 | `Catalogue` | Destinations, package categories, packages, itineraries, pricing options, public catalogue |
 | `Bookings` | Bookings, travellers, status history, quotations, notifications, dashboard metrics |
-| `Integrations` | Per-agency provider connections (`IntegrationConnection`, encrypted credentials), `IntegrationRegistry` of provider adapters by category, connection checks; providers in `Providers/` (Duffel for flights) |
+| `Integrations` | Per-agency provider connections (`IntegrationConnection`, encrypted credentials), `IntegrationRegistry` of provider adapters by category, connection checks; providers in `Providers/` (Duffel for flights, Termii for SMS / WhatsApp) |
+| `Messaging` | `TextNotifier` (a short SMS / WhatsApp copy of customer e-mails, only for customers who opted in; sandbox mode logs and never sends), `SendTextMessage` job (claimed once, never retried), `text_messages` log |
 | `Flights` | Airport reference data, flight search and offer re-pricing through the connected provider, flight request details (`FlightRequestDetails`) |
 | `Hotels` | Agency-managed hotels and room types, public hotel search (capacity-aware), hotel stay request details (`HotelRequestDetails`). No external hotel provider adapter yet: `Integrations\\Contracts\\HotelProvider` defines the contract |
 | `Visa` | Visa services (`VisaServiceManager`), applications with their own `VA-` references, workflow (`VisaStatus`), private documents and status history (`VisaApplicationService`), e-mails (`VisaNotifier`). Applications are not bookings: they carry applicant identity data and documents that bookings never hold |

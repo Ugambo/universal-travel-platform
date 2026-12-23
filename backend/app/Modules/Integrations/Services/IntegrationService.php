@@ -135,6 +135,7 @@ class IntegrationService
             $value = $credentials[$name] ?? null;
             $fields[] = [
                 'name' => $name, 'label' => $f['label'], 'secret' => $f['secret'], 'required' => $f['required'], 'hint' => $f['hint'] ?? null,
+                'options' => isset($f['options']) ? array_map(fn ($v, $l) => ['value' => $v, 'label' => $l], array_keys($f['options']), $f['options']) : null,
                 'value' => $f['secret'] ? null : $value,
                 'saved_hint' => $f['secret'] && filled($value) ? '…'.substr((string) $value, -4) : null,
             ];

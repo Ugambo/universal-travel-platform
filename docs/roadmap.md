@@ -20,6 +20,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Contact enquiries | ✅ | Website form → admin inbox |
 | Customer portal | ✅ | Profile, password, e-mail confirmation, bookings (travellers, accept/decline quotations), online payment, payment history, receipts, invoice and quotation PDFs, refund requests |
 | Audit log | ✅ | Agency and platform views |
+| SMS / WhatsApp updates (Termii) | 🟡 | Opt-in short copies of customer e-mails through the agency's own Termii account; sandbox mode only logs; message log for staff. **Not exercised against a real Termii account**: the adapter follows Termii's documented send and balance endpoints and is tested with HTTP fakes, because this build environment cannot reach Termii and has no key. Check one real message in production mode before relying on it. |
 | Online visa fee payment | ✅ | Staff request the fees from the application; the customer accepts the quotation and pays online through the linked booking (same verified checkout, receipts, refunds). |
 | Saved travellers | ✅ | Customers keep up to 20 travellers (passport encrypted, shown masked) and fill booking travellers from them; the passport is copied on the server. Optional "save to my profile" from a booking. Staff see them read-only. |
 | Booking confirmation PDF | ✅ | Once confirmed: trip, traveller names, itinerary, supplier references recorded by staff (airline, hotel; shown to the customer only after confirmation), payment summary. Staff and customer download; the confirmation e-mail points to it. |

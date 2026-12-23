@@ -4,16 +4,18 @@ namespace App\Modules\Integrations;
 
 use App\Modules\Integrations\Contracts\IntegrationProvider;
 use App\Modules\Integrations\Providers\DuffelFlightProvider;
+use App\Modules\Integrations\Providers\TermiiMessagingProvider;
 use App\Support\Http\ApiException;
 
 /** Every provider adapter the platform ships. Agencies connect their own accounts. */
 class IntegrationRegistry
 {
-    public const CATEGORIES = ['flights' => 'Flights', 'hotels' => 'Hotels', 'insurance' => 'Travel insurance'];
+    public const CATEGORIES = ['flights' => 'Flights', 'hotels' => 'Hotels', 'insurance' => 'Travel insurance', 'messaging' => 'SMS & WhatsApp'];
 
     /** @var array<string, class-string<IntegrationProvider>> */
     private const PROVIDERS = [
         'duffel' => DuffelFlightProvider::class,
+        'termii' => TermiiMessagingProvider::class,
     ];
 
     /** @return list<IntegrationProvider> */

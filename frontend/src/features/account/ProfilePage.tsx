@@ -21,6 +21,7 @@ const schema = z.object({
   passport_number: z.string().regex(/^[A-Za-z0-9]*$/, 'Letters and numbers only').max(30).optional(),
   passport_expiry: optional,
   marketing_opt_in: z.boolean().optional(),
+  text_updates: z.boolean().optional(),
 })
 type Values = z.infer<typeof schema>
 
@@ -33,7 +34,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (query.data) {
       const c = query.data
-      reset({ first_name: c.first_name, last_name: c.last_name, phone: c.phone ?? '', city: c.city ?? '', country_code: c.country_code ?? '', nationality: c.nationality ?? '', date_of_birth: c.date_of_birth ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '', marketing_opt_in: c.marketing_opt_in })
+      reset({ first_name: c.first_name, last_name: c.last_name, phone: c.phone ?? '', city: c.city ?? '', country_code: c.country_code ?? '', nationality: c.nationality ?? '', date_of_birth: c.date_of_birth ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '', marketing_opt_in: c.marketing_opt_in, text_updates: c.text_updates ?? false })
     }
   }, [query.data, reset])
 
@@ -71,7 +72,12 @@ export default function ProfilePage() {
           <Field label="Passport expiry" error={errors.passport_expiry?.message}>{(p) => <Input {...p} type="date" {...register('passport_expiry')} />}</Field>
         </div>
       </Card>
-      <Card><Checkbox label="Send me travel offers and news" {...register('marketing_opt_in')} /></Card>
+      <Card>
+        <div className="space-y-4">
+          <Checkbox label="Send me booking updates by SMS or WhatsApp" description="Short messages about your bookings, payments and visa applications, to the phone number above, if the agency offers text updates. E-mails are always sent." {...register('text_updates')} />
+          <Checkbox label="Send me travel offers and news" {...register('marketing_opt_in')} />
+        </div>
+      </Card>
       <Button type="submit" loading={isSubmitting} disabled={!isDirty}>Save changes</Button>
     </form>
   )

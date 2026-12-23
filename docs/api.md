@@ -177,6 +177,23 @@ the nginx access log and every Laravel log line for the request.
   already uses it (deleted accounts included). Staff and other agencies' logins do not conflict.
 - Customers cannot change their own sign-in e-mail from the portal.
 
+## SMS and WhatsApp updates
+
+Optional. An agency connects its own Termii account under Integrations (category `messaging`:
+credentials `api_key` (secret), `sender_id`, `channel` `sms`|`whatsapp`, `base_url` (an
+`https://…termii.com` address)). Customers who turn on `text_updates` in their profile
+(`PUT /api/v1/customer/profile { "text_updates": true }`, audit-logged) then get a short copy of each
+booking, payment and visa e-mail: "Agency: subject. link", at most 306 characters, to the booking's
+(or application's) phone number, or else their profile phone, normalised to international form
+(a leading 0 is read as local to the agency's country).
+
+- **Sandbox mode never sends.** Messages are written to the log with status `sandbox`. Termii has no
+  sandbox API, so the platform does not call it in this mode (the connection check reads the balance
+  and sends nothing).
+- In production, messages are queued and sent once by the worker (claimed, never retried, so nobody is
+  texted twice); failures are recorded and never affect the change or e-mail that caused them.
+- `GET /api/v1/agency/text-messages` (`integrations.manage`): the latest 100, numbers partly hidden.
+
 ## Visa fee payment
 
 Visa fees are paid through a booking linked to the application (`fee_booking` on the application), so

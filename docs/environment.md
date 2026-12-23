@@ -85,9 +85,11 @@ Payment gateway keys (Paystack, Flutterwave, Stripe) are entered by each agency 
 They are not environment variables. The server needs outbound HTTPS to `api.paystack.co`,
 `api.flutterwave.com` and `api.stripe.com`, and the scheduler must run for `payments:reconcile` (and for `subscriptions:process`, which ends trials and periods).
 
-Inventory provider credentials (currently Duffel for flights) are entered per agency under
-**Admin → Integrations**, encrypted the same way, and need outbound HTTPS to `api.duffel.com`.
-Hotel and insurance providers and SMS/WhatsApp providers are not implemented yet.
+Inventory provider credentials (currently Duffel for flights) and the SMS / WhatsApp provider
+(currently Termii) are entered per agency under **Admin → Integrations**, encrypted the same way.
+They need outbound HTTPS to `api.duffel.com` and to the agency's Termii API host (default
+`api.ng.termii.com`; only `*.termii.com` addresses are accepted). Text messages are sent by the queue
+worker. Hotel and insurance providers are not implemented yet.
 
 ## Platform settings (stored in the database)
 

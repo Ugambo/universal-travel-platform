@@ -30,6 +30,7 @@ use App\Modules\Identity\Http\Controllers\TwoFactorController;
 use App\Modules\Insurance\Http\Controllers\InsurancePlanController;
 use App\Modules\Insurance\Http\Controllers\PublicInsuranceController;
 use App\Modules\Integrations\Http\Controllers\IntegrationController;
+use App\Modules\Messaging\Http\Controllers\TextMessageController;
 use App\Modules\Operations\Http\Controllers\ClientErrorController;
 use App\Modules\Operations\Http\Controllers\SystemStatusController;
 use App\Modules\Payments\Http\Controllers\CustomerPaymentController;
@@ -304,6 +305,7 @@ Route::prefix('v1')->group(function () {
             Route::put('integrations/{provider}', [IntegrationController::class, 'update']);
             Route::post('integrations/{provider}/check', [IntegrationController::class, 'check'])->middleware('throttle:10,1');
             Route::delete('integrations/{provider}', [IntegrationController::class, 'destroy']);
+            Route::get('text-messages', TextMessageController::class);
         });
         Route::get('airports', [FlightController::class, 'airports'])->middleware('throttle:60,1');
         Route::get('hotel-options', [HotelController::class, 'options'])->middleware('agency.can:services.manage,bookings.view');

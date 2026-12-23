@@ -156,6 +156,31 @@ describe('agency flight administration', () => {
     await waitFor(() => expect(server.calls.filter((c) => c.method === 'PUT')[1]?.body).toEqual({ mode: 'sandbox', is_enabled: true, credentials: { access_token: 'duffel_test_new' } }))
   })
 
+  it('sets up SMS / WhatsApp with a channel choice and shows sandbox messages as not sent', async () => {
+    const termii: Integration = {
+      provider: 'termii', label: 'Termii', category: 'messaging', category_label: 'SMS & WhatsApp', description: 'Booking updates by SMS or WhatsApp.',
+      configured: true, is_enabled: true, mode: 'sandbox', last_checked_at: null, last_check_ok: null, last_check_message: null,
+      fields: [
+        { name: 'api_key', label: 'API key', secret: true, required: true, hint: null, value: null, saved_hint: '…1234' },
+        { name: 'sender_id', label: 'Sender ID', secret: false, required: true, hint: null, value: 'ALPHA', saved_hint: null },
+        { name: 'channel', label: 'Send by', secret: false, required: false, hint: null, value: null, saved_hint: null, options: [{ value: 'sms', label: 'SMS' }, { value: 'whatsapp', label: 'WhatsApp' }] },
+      ],
+    }
+    const server = staff().on('GET /agency/integrations', [200, { data: [duffel(), termii] }])
+      .on('PUT /agency/integrations/termii', [200, { data: termii }])
+      .on('GET /agency/text-messages', [200, { data: [{ id: 1, provider: 'termii', channel: 'sms', mode: 'sandbox', to: '2348••••••567', event: 'booking.cancelled', body: 'Alpha Travel: Booking BK-1: Cancelled.', status: 'sandbox', error: null, sent_at: null, created_at: '2026-12-23T09:00:00Z' }] }])
+    renderApp('/admin/integrations')
+
+    const card = await screen.findByRole('form', { name: 'Termii settings' })
+    expect(within(card).getByText(/Nothing is sent/)).toBeInTheDocument()
+    await userEvent.selectOptions(within(card).getByLabelText('Send by'), 'WhatsApp')
+    await userEvent.click(within(card).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(server.calls.find((c) => c.url === '/agency/integrations/termii')?.body).toEqual({ mode: 'sandbox', is_enabled: true, credentials: { sender_id: 'ALPHA', channel: 'whatsapp' } }))
+
+    expect(await screen.findByText('Sandbox: not sent')).toBeInTheDocument()
+    expect(screen.getByText(/SMS to 2348••••••567/)).toBeInTheDocument()
+  })
+
   it('labels sandbox fares as test data in staff fare search', async () => {
     staff().on('GET /agency/flights/availability', [200, { data: availability('sandbox', 'Duffel') }])
       .on('GET /agency/bookings', [200, { data: [], meta: { current_page: 1, last_page: 1, per_page: 20, total: 0, statuses: {} } }])

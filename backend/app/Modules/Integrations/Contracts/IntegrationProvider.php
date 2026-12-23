@@ -12,7 +12,7 @@ interface IntegrationProvider
 
     public function label(): string;
 
-    /** flights | hotels | insurance */
+    /** flights | hotels | insurance | messaging */
     public function category(): string;
 
     /** One line shown to agencies: what the provider does and what account they need. */
@@ -21,7 +21,7 @@ interface IntegrationProvider
     /**
      * Credential fields the agency fills in.
      *
-     * @return array<string, array{label: string, secret: bool, required: bool, hint?: string}>
+     * @return array<string, array{label: string, secret: bool, required: bool, hint?: string, options?: array<string, string>}>
      */
     public function credentialFields(): array;
 

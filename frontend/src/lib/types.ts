@@ -186,6 +186,7 @@ export interface Customer {
   status: 'active' | 'inactive'
   notes: string | null
   marketing_opt_in: boolean
+  text_updates?: boolean
   created_at: string
   updated_at: string
 }
@@ -579,7 +580,14 @@ export interface FlightDetails {
   offer?: FlightOffer
 }
 
-export interface IntegrationField { name: string; label: string; secret: boolean; required: boolean; hint: string | null; value: string | null; saved_hint: string | null }
+export interface IntegrationField {
+  name: string; label: string; secret: boolean; required: boolean; hint: string | null; value: string | null; saved_hint: string | null
+  options?: { value: string; label: string }[] | null
+}
+export interface TextMessage {
+  id: number; provider: string; channel: 'sms' | 'whatsapp'; mode: 'sandbox' | 'production'; to: string; event: string; body: string
+  status: 'sandbox' | 'queued' | 'sending' | 'sent' | 'failed'; error: string | null; sent_at: string | null; created_at: string
+}
 export interface Integration {
   provider: string; label: string; category: string; category_label: string; description: string
   configured: boolean; is_enabled: boolean; mode: 'sandbox' | 'production'

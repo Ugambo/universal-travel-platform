@@ -5,6 +5,7 @@ namespace App\Modules\Visa\Services;
 use App\Modules\Agencies\Models\Agency;
 use App\Modules\Agencies\Services\AgencyUrlService;
 use App\Modules\Bookings\Notifications\BookingMessage;
+use App\Modules\Messaging\Services\TextNotifier;
 use App\Modules\Visa\Models\VisaApplication;
 use App\Modules\Visa\Support\VisaCatalog;
 use App\Modules\Visa\Support\VisaStatus;
@@ -83,6 +84,7 @@ class VisaNotifier
     private function toApplicant(VisaApplication $application, BookingMessage $message): void
     {
         Notification::route('mail', $application->email)->notify($message->forAgency($application->agency, replyToAgency: true));
+        app(TextNotifier::class)->forVisa($application, $message);
     }
 
     private function adminUrl(Agency $agency, VisaApplication $application): string
