@@ -102,6 +102,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Performance testing | ✅ | N+1 guard, query budget test over every list endpoint, bundle budget, synthetic-volume load test with index fixes. See [performance.md](performance.md). |
 | Accessibility testing | ✅ | axe-core WCAG 2.1 A/AA scan of 68 page states (0 violations after contrast fixes), skip links, per-page titles and focus on navigation, contrast warnings for agency colours. No manual screen-reader audit yet. See [testing.md](testing.md). |
 | Continuous integration | ✅ | GitHub Actions: backend tests on MySQL 8.4, Pint, `composer audit`; frontend type check, lint, tests, build, bundle budget, `npm audit`. |
+| Dependency updates | ✅ | Dependabot: weekly grouped minor/patch pull requests for Composer and npm, majors one by one; monthly for Actions and Docker images. |
 
 ## Milestone 7: deployment and operations (Phase 12)
 

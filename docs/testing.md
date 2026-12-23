@@ -33,6 +33,16 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request and ever
 `main`: the backend against a MySQL 8.4 service with the production image's PHP
 extensions, the frontend on Node 22.
 
+## Dependency updates
+
+Dependabot (`.github/dependabot.yml`) opens pull requests every Monday for PHP and npm
+packages: one grouped pull request for minor and patch updates, and one per major update,
+since a major version can need code changes. GitHub Actions and the Docker base images are
+checked monthly; major MySQL versions are never proposed, because they need a backup and a
+tested restore first (see backup-restore.md). Merge an update only when CI passes. Security
+fixes come straight away once "Dependabot alerts" and "Dependabot security updates" are on
+(repository Settings → Code security).
+
 ## What the automated tests cover
 
 The backend has 169 feature tests against MySQL. The database is migrated once per run,

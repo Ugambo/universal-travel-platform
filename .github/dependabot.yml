@@ -1,0 +1,53 @@
+# Weekly dependency updates. Minor and patch updates arrive as one grouped pull
+# request per ecosystem; major updates arrive one by one, because they can need
+# code changes. Security fixes are raised straight away (enable "Dependabot
+# security updates" in the repository settings). CI must pass before merging.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /backend
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Lagos }
+    open-pull-requests-limit: 5
+    labels: [dependencies, backend]
+    commit-message: { prefix: "deps(backend)" }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Africa/Lagos }
+    open-pull-requests-limit: 5
+    labels: [dependencies, frontend]
+    commit-message: { prefix: "deps(frontend)" }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    labels: [dependencies, ci]
+    commit-message: { prefix: "deps(ci)" }
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Base images of the production containers (backend/Dockerfile, frontend/Dockerfile).
+  - package-ecosystem: docker
+    directories: [/backend, /frontend]
+    schedule: { interval: monthly }
+    labels: [dependencies, docker]
+    commit-message: { prefix: "deps(docker)" }
+
+  # MySQL and Caddy images in docker-compose.yml. Major MySQL upgrades need a
+  # backup and a tested restore first (docs/backup-restore.md), so only minor
+  # and patch versions are proposed.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: monthly }
+    labels: [dependencies, docker]
+    commit-message: { prefix: "deps(docker)" }
+    ignore:
+      - dependency-name: mysql
+        update-types: [version-update:semver-major]
