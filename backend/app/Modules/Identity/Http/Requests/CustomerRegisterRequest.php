@@ -16,6 +16,7 @@ class CustomerRegisterRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:50'],
             'password' => ['required', 'confirmed', Password::min(10)->letters()->numbers()],
             'marketing_opt_in' => ['sometimes', 'boolean'],
+            'locale' => ['sometimes', 'nullable', 'string', 'in:en,ha'],
         ];
     }
 }

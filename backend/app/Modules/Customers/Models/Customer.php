@@ -18,7 +18,7 @@ class Customer extends Model
 
     protected $fillable = [
         'user_id', 'first_name', 'last_name', 'email', 'phone', 'country_code', 'city', 'date_of_birth',
-        'nationality', 'passport_number', 'passport_expiry', 'source', 'status', 'notes', 'marketing_opt_in', 'text_updates',
+        'nationality', 'passport_number', 'passport_expiry', 'source', 'status', 'notes', 'marketing_opt_in', 'text_updates', 'locale',
     ];
 
     protected $hidden = ['passport_number'];

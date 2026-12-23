@@ -59,7 +59,8 @@ final class AgencySettingsSchema
                 'supported_currencies' => ['rules' => ['array', 'max:20'], 'default' => []],
                 'supported_currencies.*' => ['rules' => ['string', 'size:3', 'alpha'], 'default' => null],
                 'supported_languages' => ['rules' => ['array', 'max:20'], 'default' => ['en']],
-                'supported_languages.*' => ['rules' => ['string', 'max:10'], 'default' => null],
+                // Only languages the platform has translations for (App\Support\Locales).
+                'supported_languages.*' => ['rules' => ['string', 'in:en,ha'], 'default' => null],
             ]],
             // Shown to the agency's own customers in the portal and on documents, not on the public site.
             'payments' => ['public' => false, 'fields' => [

@@ -43,6 +43,7 @@ class CustomerResource extends JsonResource
             'marketing_opt_in' => $this->marketing_opt_in,
             // Consent to booking updates by SMS / WhatsApp: set by the customer only.
             'text_updates' => (bool) $this->text_updates,
+            'locale' => $this->locale,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];

@@ -3,9 +3,13 @@
 namespace App\Models;
 
 use App\Modules\Agencies\Models\Agency;
+use App\Modules\Customers\Models\Customer;
 use App\Modules\Identity\Models\AgencyMembership;
 use App\Modules\Identity\Models\Role;
+use App\Modules\Tenancy\TenantContext;
+use App\Support\Locales;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -22,7 +26,7 @@ use Laravel\Sanctum\HasApiTokens;
  *  - staff:    works for one or more agencies through agency_user memberships.
  *  - customer: belongs to exactly one agency (agency_id) and uses its portal.
  */
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
@@ -116,5 +120,17 @@ class User extends Authenticatable
         $agencyId = $agency instanceof Agency ? $agency->getKey() : $agency;
 
         return $this->memberships()->where('agency_id', $agencyId)->with('role.permissions')->first();
+    }
+
+    /** Customers get account e-mails (confirm address, reset password) in the language they chose. */
+    public function preferredLocale(): ?string
+    {
+        $agency = $this->isCustomer() && $this->agency_id !== null ? Agency::query()->find($this->agency_id) : null;
+        if (! $agency) {
+            return null;
+        }
+        $customer = app(TenantContext::class)->runAs($agency, fn () => Customer::query()->where('user_id', $this->getKey())->first());
+
+        return $customer ? Locales::forCustomer($customer, $agency) : null;
     }
 }

@@ -23,6 +23,7 @@ class PublicBookingRequest extends FormRequest
             'last_name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email:rfc', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
+            'locale' => ['sometimes', 'nullable', 'string', 'in:en,ha'],
             'website' => ['nullable', 'max:0'], // honeypot
         ];
     }

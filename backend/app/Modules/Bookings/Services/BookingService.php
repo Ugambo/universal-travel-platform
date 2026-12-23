@@ -17,6 +17,7 @@ use App\Modules\Customers\Services\SavedTravellerService;
 use App\Modules\Platform\Services\SubscriptionService;
 use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
+use App\Support\Locales;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -308,6 +309,8 @@ class BookingService
             'last_name' => $data['last_name'],
             'email' => $email,
             'phone' => $data['phone'] ?? null,
+            // A guest's choice only sets the language of a new record, never an existing one.
+            'locale' => Locales::validFor($this->context->require(), $data['locale'] ?? null),
             'source' => 'website',
         ]);
     }

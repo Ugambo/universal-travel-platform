@@ -7,8 +7,11 @@ use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Customers\Http\Resources\CustomerResource;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Services\CustomerService;
+use App\Modules\Tenancy\TenantContext;
 use App\Support\Http\ApiException;
+use App\Support\Locales;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /** The signed-in customer's own CRM record. Only ever their own row. */
 class CustomerPortalController extends Controller
@@ -34,6 +37,7 @@ class CustomerPortalController extends Controller
             'passport_expiry' => ['nullable', 'date'],
             'marketing_opt_in' => ['sometimes', 'boolean'],
             'text_updates' => ['sometimes', 'boolean'],
+            'locale' => ['sometimes', 'nullable', Rule::in(Locales::offered(app(TenantContext::class)->require()))],
         ]);
         $own = $this->own($request);
         $consentBefore = (bool) $own->text_updates;

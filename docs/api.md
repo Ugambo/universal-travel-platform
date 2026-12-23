@@ -177,6 +177,17 @@ the nginx access log and every Laravel log line for the request.
   already uses it (deleted accounts included). Staff and other agencies' logins do not conflict.
 - Customers cannot change their own sign-in e-mail from the portal.
 
+## Languages (English, Hausa)
+
+An agency chooses the languages its website offers in `settings.localization.supported_languages`
+(`en`, `ha`; English is always offered). A customer's language (`locale` on their record) is taken
+from `locale` on `POST /auth/register` and on a guest `POST /bookings` that creates a new customer
+record (never changing an existing one), and from `PUT /customer/profile { "locale": "ha" }`; values
+the agency does not offer are ignored or rejected. Customer e-mails (bookings, quotations, payments,
+refunds, visa applications, confirming an address, resetting a password) and their SMS copies are
+written in that language, falling back to English when the agency stops offering it. Messages to
+the agency stay in English. Hausa text: `backend/lang/ha.json` (to be reviewed by a native speaker).
+
 ## SMS and WhatsApp updates
 
 Optional. An agency connects its own Termii account under Integrations (category `messaging`:

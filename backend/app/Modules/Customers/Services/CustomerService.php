@@ -7,6 +7,7 @@ use App\Modules\Agencies\Models\Agency;
 use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Tenancy\TenantContext;
+use App\Support\Locales;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -47,6 +48,7 @@ class CustomerService
                     'email' => $email,
                     'phone' => $data['phone'] ?? null,
                     'marketing_opt_in' => (bool) ($data['marketing_opt_in'] ?? false),
+                    'locale' => Locales::validFor($agency, $data['locale'] ?? null),
                     'source' => 'website',
                 ], $user);
             }

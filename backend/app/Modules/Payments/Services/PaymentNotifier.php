@@ -18,31 +18,33 @@ class PaymentNotifier
     public function paymentRequested(Agency $agency, Booking $booking): void
     {
         $deposit = $booking->deposit_amount && Money::toMinor($booking->deposit_amount) > 0;
-        $this->mail->toContact($booking, new BookingMessage('payment.requested',
-            "Payment for booking {$booking->reference}",
-            array_filter([
-                "{$agency->name} is ready to take payment for booking {$booking->reference}.",
-                'Amount outstanding: '.$this->money($booking->currency, $booking->outstanding()),
-                $deposit ? 'A deposit of '.$this->money($booking->currency, $booking->deposit_amount).' is enough to secure the booking.' : null,
-                'Sign in to your account to pay online, or follow the payment instructions shown there.',
-            ]),
-            'Pay now', $this->mail->portalUrl($agency, $booking),
+        $this->mail->toContact($booking, fn () => new BookingMessage('payment.requested',
+            __('Payment for booking :reference', ['reference' => $booking->reference]),
+            array_values(array_filter([
+                __(':agency is ready to take payment for booking :reference.', ['agency' => $agency->name, 'reference' => $booking->reference]),
+                __('Amount outstanding: :amount', ['amount' => $this->money($booking->currency, $booking->outstanding())]),
+                $deposit ? __('A deposit of :amount is enough to secure the booking.', ['amount' => $this->money($booking->currency, $booking->deposit_amount)]) : null,
+                __('Sign in to your account to pay online, or follow the payment instructions shown there.'),
+            ])),
+            __('Pay now'), $this->mail->portalUrl($agency, $booking),
         ));
     }
 
     public function paymentReceived(Agency $agency, Booking $booking, Payment $payment): void
     {
         $how = $payment->isManual() ? 'recorded by the agency' : 'verified with '.ucfirst($payment->gateway);
-        $this->mail->toContact($booking, new BookingMessage('payment.succeeded',
-            "Payment received for booking {$booking->reference}",
+        $this->mail->toContact($booking, fn () => new BookingMessage('payment.succeeded',
+            __('Payment received for booking :reference', ['reference' => $booking->reference]),
             [
-                'We received your payment of '.$this->money($payment->currency, $payment->amount)." ({$how}).",
-                "Receipt number: {$payment->receipt_number}.",
+                $payment->isManual()
+                    ? __('We received your payment of :amount (recorded by the agency).', ['amount' => $this->money($payment->currency, $payment->amount)])
+                    : __('We received your payment of :amount (verified with :gateway).', ['amount' => $this->money($payment->currency, $payment->amount), 'gateway' => ucfirst($payment->gateway)]),
+                __('Receipt number: :number.', ['number' => $payment->receipt_number]),
                 Money::toMinor($booking->outstanding()) > 0
-                    ? 'Amount still outstanding: '.$this->money($booking->currency, $booking->outstanding()).'.'
-                    : 'Your booking is fully paid. The agency will confirm it once all arrangements are in place.',
+                    ? __('Amount still outstanding: :amount.', ['amount' => $this->money($booking->currency, $booking->outstanding())])
+                    : __('Your booking is fully paid. The agency will confirm it once all arrangements are in place.'),
             ],
-            'View booking', $this->mail->portalUrl($agency, $booking),
+            __('View booking'), $this->mail->portalUrl($agency, $booking),
         ));
         $this->mail->toAgency($agency, new BookingMessage('payment.succeeded',
             "Payment {$payment->reference} received for {$booking->reference}",
@@ -56,13 +58,13 @@ class PaymentNotifier
 
     public function paymentFailed(Agency $agency, Booking $booking, Payment $payment): void
     {
-        $this->mail->toContact($booking, new BookingMessage('payment.failed',
-            "Payment not completed for booking {$booking->reference}",
+        $this->mail->toContact($booking, fn () => new BookingMessage('payment.failed',
+            __('Payment not completed for booking :reference', ['reference' => $booking->reference]),
             [
-                'Your payment of '.$this->money($payment->currency, $payment->amount).' was not completed, and you have not been charged for it.',
-                'You can try again from your account, or contact the agency.',
+                __('Your payment of :amount was not completed, and you have not been charged for it.', ['amount' => $this->money($payment->currency, $payment->amount)]),
+                __('You can try again from your account, or contact the agency.'),
             ],
-            'View booking', $this->mail->portalUrl($agency, $booking),
+            __('View booking'), $this->mail->portalUrl($agency, $booking),
         ));
     }
 
@@ -94,26 +96,26 @@ class PaymentNotifier
 
     public function refundCompleted(Agency $agency, Booking $booking, Refund $refund): void
     {
-        $this->mail->toContact($booking, new BookingMessage('refund.succeeded',
-            "Refund {$refund->reference} completed",
+        $this->mail->toContact($booking, fn () => new BookingMessage('refund.succeeded',
+            __('Refund :reference completed', ['reference' => $refund->reference]),
             [
-                'A refund of '.$this->money($refund->currency, $refund->amount)." for booking {$booking->reference} has been completed.",
-                'Depending on your bank or payment method, it can take several working days to appear.',
+                __('A refund of :amount for booking :reference has been completed.', ['amount' => $this->money($refund->currency, $refund->amount), 'reference' => $booking->reference]),
+                __('Depending on your bank or payment method, it can take several working days to appear.'),
             ],
-            'View booking', $this->mail->portalUrl($agency, $booking),
+            __('View booking'), $this->mail->portalUrl($agency, $booking),
         ));
     }
 
     public function refundRejected(Agency $agency, Booking $booking, Refund $refund): void
     {
-        $this->mail->toContact($booking, new BookingMessage('refund.rejected',
-            "Refund request {$refund->reference}",
-            array_filter([
-                "{$agency->name} has declined your refund request for booking {$booking->reference}.",
-                $refund->decision_note ? "Reason: {$refund->decision_note}" : null,
-                'Contact the agency if you have questions.',
-            ]),
-            'View booking', $this->mail->portalUrl($agency, $booking),
+        $this->mail->toContact($booking, fn () => new BookingMessage('refund.rejected',
+            __('Refund request :reference', ['reference' => $refund->reference]),
+            array_values(array_filter([
+                __(':agency has declined your refund request for booking :reference.', ['agency' => $agency->name, 'reference' => $booking->reference]),
+                $refund->decision_note ? __('Reason: :reason', ['reason' => $refund->decision_note]) : null,
+                __('Contact the agency if you have questions.'),
+            ])),
+            __('View booking'), $this->mail->portalUrl($agency, $booking),
         ));
     }
 

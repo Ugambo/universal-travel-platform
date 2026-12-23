@@ -22,10 +22,10 @@ class ResetPassword extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return MailBrand::messageFor($this->mailBrand)
-            ->subject("Reset your {$this->brand} password")
-            ->greeting("Hello {$notifiable->name},")
-            ->line('We received a request to reset your password.')
-            ->action('Reset password', $this->url)
-            ->line('This link expires in '.config('platform.password_reset_expire_minutes').' minutes. If you did not request a reset, you can ignore this e-mail.');
+            ->subject(__('Reset your :brand password', ['brand' => $this->brand]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line(__('We received a request to reset your password.'))
+            ->action(__('Reset password'), $this->url)
+            ->line(__('This link expires in :minutes minutes. If you did not request a reset, you can ignore this e-mail.', ['minutes' => config('platform.password_reset_expire_minutes')]));
     }
 }

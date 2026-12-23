@@ -9,11 +9,16 @@ use App\Modules\Bookings\Models\Quotation;
 use App\Modules\Bookings\Notifications\BookingMessage;
 use App\Modules\Bookings\Support\BookingStatus;
 use App\Modules\Messaging\Services\TextNotifier;
+use App\Support\Locales;
+use Closure;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Traits\Localizable;
 
 /** Booking e-mails to the agency inbox and to the booking contact. */
 class BookingNotifier
 {
+    use Localizable;
+
     public function __construct(private readonly AgencyUrlService $urls) {}
 
     public function newRequest(Agency $agency, Booking $booking): void
@@ -29,27 +34,27 @@ class BookingNotifier
             'Open booking', $this->adminUrl($agency, $booking), $booking->contact_email,
         ));
 
-        $this->toContact($booking, new BookingMessage('booking.received',
-            "We received your booking request {$booking->reference}",
+        $this->toContact($booking, fn () => new BookingMessage('booking.received',
+            __('We received your booking request :reference', ['reference' => $booking->reference]),
             [
-                "Thank you for your request to {$agency->name}. Your reference is {$booking->reference}.",
-                'This is not yet a confirmed booking. The agency will review your requirements and send you a quotation.',
+                __('Thank you for your request to :agency. Your reference is :reference.', ['agency' => $agency->name, 'reference' => $booking->reference]),
+                __('This is not yet a confirmed booking. The agency will review your requirements and send you a quotation.'),
             ],
-            'View your request', $this->portalUrl($agency, $booking),
+            __('View your request'), $this->portalUrl($agency, $booking),
         ));
     }
 
     public function quotationSent(Agency $agency, Booking $booking, Quotation $quotation): void
     {
-        $this->toContact($booking, new BookingMessage('quotation.sent',
-            "Your quotation {$quotation->reference} from {$agency->name}",
-            array_filter([
-                "A quotation for booking {$booking->reference} is ready.",
-                "Total: {$quotation->currency} ".number_format((float) $quotation->total, 2),
-                $quotation->valid_until ? 'Valid until: '.$quotation->valid_until->toDateString() : null,
-                'Sign in to your account with this e-mail address to review it and accept or decline.',
-            ]),
-            'Review quotation', $this->portalUrl($agency, $booking),
+        $this->toContact($booking, fn () => new BookingMessage('quotation.sent',
+            __('Your quotation :quotation from :agency', ['quotation' => $quotation->reference, 'agency' => $agency->name]),
+            array_values(array_filter([
+                __('A quotation for booking :reference is ready.', ['reference' => $booking->reference]),
+                __('Total: :amount', ['amount' => "{$quotation->currency} ".number_format((float) $quotation->total, 2)]),
+                $quotation->valid_until ? __('Valid until: :date', ['date' => $quotation->valid_until->toDateString()]) : null,
+                __('Sign in to your account with this e-mail address to review it and accept or decline.'),
+            ])),
+            __('Review quotation'), $this->portalUrl($agency, $booking),
         ));
     }
 
@@ -68,16 +73,15 @@ class BookingNotifier
         if (! in_array($to, [BookingStatus::CANCELLED, BookingStatus::CONFIRMED, BookingStatus::AWAITING_CUSTOMER], true)) {
             return;
         }
-        $label = BookingStatus::LABELS[$to];
-        $this->toContact($booking, new BookingMessage("booking.{$to}",
-            "Booking {$booking->reference}: {$label}",
-            array_filter([
-                "The status of your booking {$booking->reference} with {$agency->name} is now: {$label}.",
-                $to === BookingStatus::AWAITING_CUSTOMER ? 'The agency needs more information from you. Please check your account or reply to the agency.' : null,
-                $to === BookingStatus::CANCELLED && $booking->cancellation_reason ? "Reason: {$booking->cancellation_reason}" : null,
-                $to === BookingStatus::CONFIRMED ? 'Your booking confirmation (PDF) is ready to download from your booking page.' : null,
-            ]),
-            'View booking', $this->portalUrl($agency, $booking),
+        $this->toContact($booking, fn () => new BookingMessage("booking.{$to}",
+            __('Booking :reference: :status', ['reference' => $booking->reference, 'status' => __(BookingStatus::LABELS[$to])]),
+            array_values(array_filter([
+                __('The status of your booking :reference with :agency is now: :status.', ['reference' => $booking->reference, 'agency' => $agency->name, 'status' => __(BookingStatus::LABELS[$to])]),
+                $to === BookingStatus::AWAITING_CUSTOMER ? __('The agency needs more information from you. Please check your account or reply to the agency.') : null,
+                $to === BookingStatus::CANCELLED && $booking->cancellation_reason ? __('Reason: :reason', ['reason' => $booking->cancellation_reason]) : null,
+                $to === BookingStatus::CONFIRMED ? __('Your booking confirmation (PDF) is ready to download from your booking page.') : null,
+            ])),
+            __('View booking'), $this->portalUrl($agency, $booking),
         ));
     }
 
@@ -88,8 +92,17 @@ class BookingNotifier
         }
     }
 
-    public function toContact(Booking $booking, BookingMessage $message): void
+    /**
+     * Sends to the booking contact. A closure is built in the customer's language
+     * (its text goes through __()), and the e-mail layout follows that language too.
+     *
+     * @param  BookingMessage|Closure(): BookingMessage  $message
+     */
+    public function toContact(Booking $booking, BookingMessage|Closure $message): void
     {
+        $locale = Locales::forCustomer($booking->customer, $booking->agency);
+        $message = $message instanceof Closure ? $this->withLocale($locale, $message) : $message;
+        $message->locale($locale);
         Notification::route('mail', $booking->contact_email)->notify($message->forAgency($booking->agency, replyToAgency: true));
         app(TextNotifier::class)->forBooking($booking, $message);
     }

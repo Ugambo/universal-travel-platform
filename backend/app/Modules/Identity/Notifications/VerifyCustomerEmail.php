@@ -22,10 +22,10 @@ class VerifyCustomerEmail extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return MailBrand::messageFor($this->mailBrand)
-            ->subject("Confirm your e-mail address for {$this->brand}")
-            ->greeting("Hello {$notifiable->name},")
-            ->line('Please confirm that this e-mail address belongs to you. Your bookings and quotations become visible in your account once it is confirmed.')
-            ->action('Confirm e-mail address', $this->url)
-            ->line('This link expires in 48 hours. If you did not create an account, you can ignore this e-mail.');
+            ->subject(__('Confirm your e-mail address for :brand', ['brand' => $this->brand]))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line(__('Please confirm that this e-mail address belongs to you. Your bookings and quotations become visible in your account once it is confirmed.'))
+            ->action(__('Confirm e-mail address'), $this->url)
+            ->line(__('This link expires in 48 hours. If you did not create an account, you can ignore this e-mail.'));
     }
 }
