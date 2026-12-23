@@ -127,7 +127,7 @@ docker compose exec app php artisan system:status
 - [Multi-tenancy and isolation](docs/tenancy.md)
 - [Security](docs/security.md) · [Performance](docs/performance.md) · [Testing and accessibility](docs/testing.md)
 - [Running locally in VS Code](docs/local-development.md)
-- [HJS GLOBAL BRIDGE LTD agency user guide (PowerPoint)](docs/guides/HJS-Global-Bridge-Agency-User-Guide.pptx): for agency staff, covering every page of the public website, the customer account and the agency console
+- [HJS GLOBAL BRIDGE LTD agency user guide (PowerPoint)](docs/guides/HJS-Global-Bridge-Agency-User-Guide.pptx): for agency staff, covering every page of the public website, the customer account and the agency console, updated for two-step sign-in, Hausa, saved travellers, confirmations, visa fees, exports and SMS/WhatsApp
 - [Deployment](docs/deployment.md) · [Shared hosting / cPanel](docs/cpanel-deployment.md) · [Backup and restore](docs/backup-restore.md) · [Operations and monitoring](docs/operations.md)
 - [Environment variables](docs/environment.md) · [E-mail sender name and delivery (SPF, DKIM, DMARC)](docs/email.md)
 - [Link previews, robots.txt and sitemap.xml](docs/seo.md)
