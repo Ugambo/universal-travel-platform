@@ -32,7 +32,8 @@ Only published records of enabled services appear, exactly as in the public API.
 
 ## robots.txt and sitemap.xml
 
-nginx sends `/robots.txt` and `/sitemap.xml` to Laravel (`SeoController`), per host:
+`/robots.txt` and `/sitemap.xml` are Laravel routes at the site root (`routes/site.php`,
+`SeoController`), answered per host:
 
 - `robots.txt` blocks `/admin`, `/account` and `/api/` and names the sitemap; with indexing
   off it blocks everything. On the central domain it blocks `/platform`, `/setup` and `/api/`.
@@ -52,11 +53,14 @@ reached through both its subdomain and its own domain is indexed once.
 
 ## Without Docker / other web servers
 
-The include needs nginx SSI; copy the three Laravel locations and the `ssi` lines from
-`docker/nginx/default.conf` (see [deployment.md](deployment.md#12-without-docker)). On Apache
-(shared hosting), see [cpanel-deployment.md](cpanel-deployment.md): there the pages keep the
-fallback title unless the Apache setup described there is used.
+- **nginx elsewhere:** copy the three Laravel locations and the `ssi` lines from
+  `docker/nginx/default.conf` (see [deployment.md](deployment.md#12-without-docker)).
+- **Apache / cPanel:** no SSI is needed. Every URL that is not a file goes to Laravel
+  (`deploy/shared-hosting/.htaccess`), and `routes/site.php` serves the built `index.html`
+  from `backend/resources/spa/` with the tags already filled in (`SpaController`), plus the
+  same security headers nginx sends. See [cpanel-deployment.md](cpanel-deployment.md).
 
 The nginx + PHP-FPM chain was tested locally with the production config (tags inserted,
-fallback with PHP stopped, the internal location refused from outside). Real WhatsApp and
+fallback with PHP stopped, the internal location refused from outside), and so was Apache 2.4
+with that `.htaccess` and PHP-FPM. Real WhatsApp and
 Facebook previews need a public domain and were not tested.

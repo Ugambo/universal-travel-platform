@@ -119,8 +119,7 @@ the nginx access log and every Laravel log line for the request.
 
 - `GET /public/page-meta/{path}`: the page's `<head>` tags as HTML. nginx inserts it into
   `index.html` with SSI; the nginx location is internal-only.
-- `GET /public/robots.txt` and `GET /public/sitemap.xml`: served at `/robots.txt` and `/sitemap.xml`
-  by nginx. See [seo.md](seo.md).
+- `GET /robots.txt` and `GET /sitemap.xml` (site root, outside `/api`): per agency. See [seo.md](seo.md).
 
 ## Endpoint groups
 

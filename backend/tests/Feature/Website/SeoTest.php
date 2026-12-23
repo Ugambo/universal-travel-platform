@@ -4,6 +4,7 @@ namespace Tests\Feature\Website;
 
 use App\Modules\Agencies\Models\Agency;
 use App\Modules\Agencies\Services\AgencyUrlService;
+use App\Modules\Website\Support\SpaDocument;
 use Tests\TestCase;
 
 /** Server-side page tags for link previews and crawlers, robots.txt and sitemap.xml. */
@@ -21,6 +22,11 @@ class SeoTest extends TestCase
     {
         return $this->get($this->onAgency($agency ?? $this->agency, 'public/page-meta/'.ltrim($path, '/')))
             ->assertOk()->assertHeader('Content-Type', 'text/html; charset=UTF-8')->getContent();
+    }
+
+    private function onRoot(string $path, ?Agency $agency = null): string
+    {
+        return 'http://'.$this->hostOf($agency ?? $this->agency).'/'.$path;
     }
 
     private function staff()
@@ -114,11 +120,11 @@ class SeoTest extends TestCase
         $this->disableHotels();
         $base = rtrim(app(AgencyUrlService::class)->frontendBase($this->agency), '/');
 
-        $robots = $this->get($this->onAgency($this->agency, 'public/robots.txt'))->assertOk()->getContent();
+        $robots = $this->get($this->onRoot('robots.txt'))->assertOk()->getContent();
         $this->assertStringContainsString('Disallow: /admin', $robots);
         $this->assertStringContainsString("Sitemap: {$base}/sitemap.xml", $robots);
 
-        $sitemap = $this->get($this->onAgency($this->agency, 'public/sitemap.xml'))->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')->getContent();
+        $sitemap = $this->get($this->onRoot('sitemap.xml'))->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')->getContent();
         $this->assertStringContainsString("<loc>{$base}/</loc>", $sitemap);
         $this->assertStringContainsString("<loc>{$base}/packages/{$package['slug']}</loc>", $sitemap);
         $this->assertStringNotContainsString('/hotels</loc>', $sitemap);
@@ -128,8 +134,8 @@ class SeoTest extends TestCase
         $this->flushHeaders();
         $this->app['auth']->forgetGuards();
 
-        $this->assertSame("User-agent: *\nDisallow: /\n", $this->get($this->onAgency($this->agency, 'public/robots.txt'))->getContent());
-        $this->assertStringNotContainsString('<url>', $this->get($this->onAgency($this->agency, 'public/sitemap.xml'))->getContent());
+        $this->assertSame("User-agent: *\nDisallow: /\n", $this->get($this->onRoot('robots.txt'))->getContent());
+        $this->assertStringNotContainsString('<url>', $this->get($this->onRoot('sitemap.xml'))->getContent());
         $this->assertStringContainsString('noindex', $this->meta('packages/'.$package['slug']));
     }
 
@@ -137,6 +143,39 @@ class SeoTest extends TestCase
     {
         $this->assertStringNotContainsString('noindex', $this->get('/api/v1/public/page-meta')->assertOk()->getContent());
         $this->assertStringContainsString('noindex', $this->get('/api/v1/public/page-meta/platform/agencies')->getContent());
-        $this->assertStringContainsString('Disallow: /platform', $this->get('/api/v1/public/robots.txt')->getContent());
+        $this->assertStringContainsString('Disallow: /platform', $this->get('/robots.txt')->getContent());
+    }
+
+    public function test_on_shared_hosting_laravel_serves_the_website_with_the_page_tags_filled_in(): void
+    {
+        $package = $this->publishPackage();
+        $index = tempnam(sys_get_temp_dir(), 'spa');
+        file_put_contents($index, file_get_contents(base_path('../frontend/index.html')));
+        config(['platform.spa_index' => $index]);
+
+        $response = $this->get($this->onRoot('packages/'.$package['slug'].'?utm_source=whatsapp'))->assertOk()
+            ->assertHeader('Content-Type', 'text/html; charset=UTF-8')
+            ->assertHeader('X-Frame-Options', 'DENY');
+        $html = $response->getContent();
+        $this->assertStringContainsString('<title>Umrah Premium · Alpha Tours</title>', $html);
+        $this->assertStringNotContainsString('Loading…', $html);
+        $this->assertStringNotContainsString('<!--#', $html);
+        $this->assertStringContainsString('<div id="root"></div>', $html);
+        $this->assertStringContainsString("script-src 'self'", $response->headers->get('Content-Security-Policy'));
+
+        $this->assertStringContainsString('<title>Alpha Tours</title>', $this->get($this->onRoot(''))->getContent() ?: '');
+        // API URLs are never answered with the website, even unknown ones.
+        $this->getJson($this->onRoot('api/v1/nope'))->assertNotFound()->assertHeader('Content-Type', 'application/json');
+
+        unlink($index);
+    }
+
+    public function test_the_fallback_title_is_used_when_there_are_no_tags_and_nothing_is_served_without_a_build(): void
+    {
+        $html = "<head>\n<!--# block name=\"page_meta_fallback\" --><title>Loading…</title><!--# endblock -->\n<!--# include virtual=\"/api/v1/public/page-meta\$request_uri\" stub=\"page_meta_fallback\" -->\n</head>";
+        $this->assertSame("<head>\n\n<title>Loading…</title>\n</head>", SpaDocument::withHead($html, null));
+
+        config(['platform.spa_index' => '/nonexistent/index.html']);
+        $this->get($this->onRoot('packages'))->assertNotFound();
     }
 }

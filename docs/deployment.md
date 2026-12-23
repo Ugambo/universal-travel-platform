@@ -8,6 +8,10 @@ encrypted backups and monitoring. Related guides:
 - [operations.md](operations.md): monitoring, logs, queue, scheduler and incident runbook
 - [security.md](security.md): security model and headers
 
+
+On cPanel or other shared hosting (no Docker, no root access), follow
+[cpanel-deployment.md](cpanel-deployment.md) instead.
+
 ## 1. What you need
 
 | Item | Notes |

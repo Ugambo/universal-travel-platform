@@ -193,52 +193,6 @@
         ]
       }
     },
-    "/public/robots.txt": {
-      "get": {
-        "operationId": "getRobots",
-        "tags": [
-          "Website"
-        ],
-        "summary": "robots.txt for the requesting host (served by nginx at /robots.txt).",
-        "description": "No authentication. The agency is resolved from the Host.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        },
-        "security": []
-      }
-    },
-    "/public/sitemap.xml": {
-      "get": {
-        "operationId": "getSitemap",
-        "tags": [
-          "Website"
-        ],
-        "summary": "sitemap.xml of the agency's published pages (served by nginx at /sitemap.xml).",
-        "description": "No authentication. The agency is resolved from the Host.",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/xml": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        },
-        "security": []
-      }
-    },
     "/plans": {
       "get": {
         "operationId": "getPlans",

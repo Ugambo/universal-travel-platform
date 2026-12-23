@@ -125,7 +125,9 @@ class QueryBudgetTest extends TestCase
             $this->app['auth']->forgetGuards();
             $query = self::QUERY[$uri] ?? '';
             $path = '/'.$uri.$query;
-            $site = $this->onAgency($agency, substr($uri, 7).$query);
+            $site = str_starts_with($uri, 'api/v1/')
+                ? $this->onAgency($agency, substr($uri, 7).$query)
+                : 'http://'.$this->hostOf($agency).'/'.$uri.$query; // robots.txt, sitemap.xml
             $request = match (true) {
                 str_starts_with($uri, 'api/v1/agency/') => fn () => $this->asStaffOf($this->owner, $agency)->getJson($path),
                 str_starts_with($uri, 'api/v1/admin/') => fn () => $this->actingAs($this->admin)->getJson($path),

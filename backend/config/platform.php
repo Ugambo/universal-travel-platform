@@ -6,6 +6,10 @@ return [
     // Public URL of the central SPA (used for links in e-mails sent outside an agency context).
     'frontend_url' => rtrim((string) env('FRONTEND_URL', 'http://localhost:5173'), '/'),
 
+    // The built website's index.html when Laravel serves the pages (shared hosting,
+    // docs/cpanel-deployment.md). Kept outside public/ so Apache never serves it directly.
+    'spa_index' => env('SPA_INDEX_PATH', resource_path('spa/index.html')),
+
     // Public base URL of the API, used for webhook URLs given to payment gateways.
     'api_url' => rtrim((string) (env('API_URL') ?: env('APP_URL', 'http://localhost:8000')), '/'),
 
