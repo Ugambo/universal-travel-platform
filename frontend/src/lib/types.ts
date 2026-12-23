@@ -684,7 +684,12 @@ export interface HotelStayDetails {
 export type VisaStatus = 'submitted' | 'under_review' | 'documents_required' | 'processing' | 'approved' | 'rejected' | 'completed' | 'cancelled'
 export type VisaDocumentStatus = 'pending_review' | 'accepted' | 'rejected'
 
-export interface VisaRequirement { label: string; description: string | null; required: boolean }
+export type VisaRequirementKind = 'passport_data_page' | 'passport_photo' | 'other'
+export interface VisaRequirement { label: string; description: string | null; required: boolean; kind?: VisaRequirementKind }
+export type VisaChecklistStatus = 'missing' | 'pending_review' | 'accepted' | 'rejected'
+export interface VisaChecklistItem { label: string; description: string | null; required: boolean; kind: VisaRequirementKind; status: VisaChecklistStatus; documents_count: number }
+export type VisaGender = 'female' | 'male' | 'unspecified'
+export type VisaFundingSource = 'self' | 'sponsor' | 'employer' | 'other'
 
 export interface VisaService {
   id: number
@@ -701,6 +706,8 @@ export interface VisaService {
   entry_type: string | null
   entry_type_label: string | null
   max_stay: string | null
+  /** Months the passport must stay valid after the return date; null = only "not expired". */
+  passport_validity_months: number | null
   service_fee: string | null
   government_fee: string | null
   currency: string
@@ -724,11 +731,14 @@ export interface VisaOptions {
   document_max_kb: number
   max_documents: number
   disclaimer: string
+  requirement_kinds: Record<VisaRequirementKind, string>
+  common_requirements: Required<VisaRequirement>[]
 }
 
 export interface VisaDocument {
   id: number
   requirement: string | null
+  source: 'upload' | 'profile'
   original_name: string
   mime_type: string
   size: number
@@ -773,21 +783,43 @@ export interface VisaApplication {
     government_fee: string | null
     currency: string
     requirements: VisaRequirement[]
+    passport_validity_months?: number | null
     current_slug: string | null
   }
   applicant: {
     first_name: string
     last_name: string
+    gender: VisaGender | null
+    gender_label: string | null
     email: string
     phone: string | null
+    home_address: string | null
+    occupation: string | null
+    employer: string | null
     date_of_birth: string | null
+    place_of_birth: string | null
+    marital_status: string | null
+    marital_status_label: string | null
     nationality: string
     passport_number: string | null
+    passport_issuing_country: string | null
+    passport_issue_date: string | null
     passport_expiry: string | null
+    emergency_contact_name: string | null
+    emergency_contact_phone: string | null
   }
   travel_date: string | null
   return_date: string | null
   purpose: string | null
+  accommodation: string | null
+  funding_source: VisaFundingSource | null
+  funding_source_label: string | null
+  sponsor_details: string | null
+  previous_refusal: boolean | null
+  refusal_details: string | null
+  checklist?: VisaChecklistItem[]
+  /** Whether the customer's profile holds each passport file (customer, or staff with sensitive access). */
+  profile_documents?: Record<CustomerDocumentType, boolean>
   submitted_at: string | null
   decided_at: string | null
   completed_at: string | null

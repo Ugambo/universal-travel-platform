@@ -4,6 +4,7 @@ namespace App\Modules\Visa\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Customers\Models\CustomerDocument;
 use App\Modules\Identity\Services\AccessControl;
 use App\Modules\Tenancy\TenantContext;
 use App\Modules\Visa\Http\Requests\VisaApplicantRules;
@@ -111,6 +112,15 @@ class VisaApplicationController extends Controller
     {
         $data = $request->validate(self::documentRules());
         $this->applications->addDocument($application, $data['file'], $data['requirement'] ?? null, $request->user(), 'staff');
+
+        return $this->present($request, $this->applications->load($application));
+    }
+
+    /** Copies the customer's passport photo or data page from their profile. Needs customers.view_sensitive (route). */
+    public function documentFromProfile(Request $request, VisaApplication $application): VisaApplicationResource
+    {
+        $data = $request->validate(['type' => ['required', Rule::in(CustomerDocument::TYPES)]]);
+        $this->applications->addFromProfile($application, $data['type'], $request->user(), 'staff');
 
         return $this->present($request, $this->applications->load($application));
     }

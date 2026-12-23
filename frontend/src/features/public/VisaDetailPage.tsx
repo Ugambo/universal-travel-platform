@@ -46,7 +46,7 @@ export default function VisaDetailPage() {
           {v.description && <section><h2 className="text-lg font-semibold text-slate-900">{t('About this service')}</h2><p className="mt-2 whitespace-pre-line text-slate-700">{v.description}</p></section>}
           <section>
             <h2 className="text-lg font-semibold text-slate-900">{t('Documents you will need')}</h2>
-            <div className="mt-3"><RequirementList requirements={v.requirements} /></div>
+            <div className="mt-3"><RequirementList requirements={v.requirements} validityMonths={v.passport_validity_months} /></div>
           </section>
           {v.important_notes && <section><h2 className="text-lg font-semibold text-slate-900">{t('Important information')}</h2><p className="mt-2 whitespace-pre-line text-slate-700">{v.important_notes}</p></section>}
           <VisaDisclaimer text={v.disclaimer} />

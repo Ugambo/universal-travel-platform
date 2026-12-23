@@ -11040,26 +11040,65 @@
                     "type": "string",
                     "maxLength": 100
                   },
+                  "gender": {
+                    "type": "string",
+                    "enum": [
+                      "female",
+                      "male",
+                      "unspecified"
+                    ]
+                  },
                   "email": {
                     "type": "string",
                     "format": "email",
                     "maxLength": 255
                   },
                   "phone": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
+                    "minLength": 7,
                     "maxLength": 50
+                  },
+                  "home_address": {
+                    "type": "string",
+                    "maxLength": 500
                   },
                   "date_of_birth": {
                     "type": "string",
                     "format": "date-time"
                   },
+                  "place_of_birth": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "marital_status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "single",
+                      "married",
+                      "divorced",
+                      "widowed",
+                      "separated",
+                      null
+                    ]
+                  },
                   "nationality": {
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 2
+                  },
+                  "occupation": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "employer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300
                   },
                   "passport_number": {
                     "type": "string",
@@ -11067,15 +11106,21 @@
                     "minLength": 5,
                     "maxLength": 30
                   },
+                  "passport_issuing_country": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 2
+                  },
+                  "passport_issue_date": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
                   "passport_expiry": {
                     "type": "string",
                     "format": "date-time"
                   },
                   "travel_date": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
                     "format": "date-time"
                   },
                   "return_date": {
@@ -11086,11 +11131,55 @@
                     "format": "date-time"
                   },
                   "purpose": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "accommodation": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "maxLength": 2000
+                    "maxLength": 500
+                  },
+                  "funding_source": {
+                    "type": "string",
+                    "enum": [
+                      "self",
+                      "sponsor",
+                      "employer",
+                      "other"
+                    ]
+                  },
+                  "sponsor_details": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "previous_refusal": {
+                    "type": "boolean"
+                  },
+                  "refusal_details": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000
+                  },
+                  "emergency_contact_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 150
+                  },
+                  "emergency_contact_phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 50
                   },
                   "visa_service": {
                     "type": "string",
@@ -11100,11 +11189,22 @@
                 "required": [
                   "first_name",
                   "last_name",
+                  "gender",
                   "email",
+                  "phone",
+                  "home_address",
                   "date_of_birth",
+                  "place_of_birth",
                   "nationality",
+                  "occupation",
                   "passport_number",
+                  "passport_issuing_country",
+                  "passport_issue_date",
                   "passport_expiry",
+                  "travel_date",
+                  "purpose",
+                  "funding_source",
+                  "previous_refusal",
                   "visa_service"
                 ]
               }
@@ -11129,6 +11229,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -11209,6 +11310,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -11311,6 +11413,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -11339,6 +11442,102 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/customer/visa-applications/{reference}/documents/from-profile": {
+      "post": {
+        "operationId": "postCustomerVisaApplicationsByReferenceDocumentsFromProfile",
+        "tags": [
+          "CustomerVisa"
+        ],
+        "summary": "Use a passport file from the profile",
+        "description": "Copies the signed-in customer's passport photo or passport data page from their profile (`type`: `passport_photo` or `passport_data_page`) into the application, for the requirement that asks for it. The copy is a separate file, so later profile changes do not alter what was sent, and it awaits staff review like any applicant upload. Refused with 404 when the profile has no such file, and with `requirement_provided` when the requirement already has a document awaiting review or accepted.",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "passport_photo",
+                      "passport_data_page"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`VisaApplicationResource`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/VisaApplicationResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "fee_booking",
+                            "documents",
+                            "checklist",
+                            "history",
+                            "id",
+                            "next_statuses",
+                            "customer",
+                            "assigned_to",
+                            "assignee",
+                            "internal_notes",
+                            "passport_visible"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
           },
           "422": {
             "$ref": "#/components/responses/ValidationError"
@@ -11469,6 +11668,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -11561,6 +11761,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -11656,6 +11857,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -27913,26 +28115,65 @@
                     "type": "string",
                     "maxLength": 100
                   },
+                  "gender": {
+                    "type": "string",
+                    "enum": [
+                      "female",
+                      "male",
+                      "unspecified"
+                    ]
+                  },
                   "email": {
                     "type": "string",
                     "format": "email",
                     "maxLength": 255
                   },
                   "phone": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
+                    "minLength": 7,
                     "maxLength": 50
+                  },
+                  "home_address": {
+                    "type": "string",
+                    "maxLength": 500
                   },
                   "date_of_birth": {
                     "type": "string",
                     "format": "date-time"
                   },
+                  "place_of_birth": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "marital_status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "single",
+                      "married",
+                      "divorced",
+                      "widowed",
+                      "separated",
+                      null
+                    ]
+                  },
                   "nationality": {
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 2
+                  },
+                  "occupation": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "employer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300
                   },
                   "passport_number": {
                     "type": "string",
@@ -27940,15 +28181,21 @@
                     "minLength": 5,
                     "maxLength": 30
                   },
+                  "passport_issuing_country": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 2
+                  },
+                  "passport_issue_date": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
                   "passport_expiry": {
                     "type": "string",
                     "format": "date-time"
                   },
                   "travel_date": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
                     "format": "date-time"
                   },
                   "return_date": {
@@ -27959,11 +28206,55 @@
                     "format": "date-time"
                   },
                   "purpose": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "accommodation": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "maxLength": 2000
+                    "maxLength": 500
+                  },
+                  "funding_source": {
+                    "type": "string",
+                    "enum": [
+                      "self",
+                      "sponsor",
+                      "employer",
+                      "other"
+                    ]
+                  },
+                  "sponsor_details": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "previous_refusal": {
+                    "type": "boolean"
+                  },
+                  "refusal_details": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000
+                  },
+                  "emergency_contact_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 150
+                  },
+                  "emergency_contact_phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 50
                   },
                   "visa_service_id": {
                     "type": "integer"
@@ -27988,11 +28279,22 @@
                 "required": [
                   "first_name",
                   "last_name",
+                  "gender",
                   "email",
+                  "phone",
+                  "home_address",
                   "date_of_birth",
+                  "place_of_birth",
                   "nationality",
+                  "occupation",
                   "passport_number",
+                  "passport_issuing_country",
+                  "passport_issue_date",
                   "passport_expiry",
+                  "travel_date",
+                  "purpose",
+                  "funding_source",
+                  "previous_refusal",
                   "visa_service_id",
                   "customer_id"
                 ]
@@ -28018,6 +28320,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -28095,6 +28398,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -28166,26 +28470,65 @@
                     "type": "string",
                     "maxLength": 100
                   },
+                  "gender": {
+                    "type": "string",
+                    "enum": [
+                      "female",
+                      "male",
+                      "unspecified"
+                    ]
+                  },
                   "email": {
                     "type": "string",
                     "format": "email",
                     "maxLength": 255
                   },
                   "phone": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
+                    "minLength": 7,
                     "maxLength": 50
+                  },
+                  "home_address": {
+                    "type": "string",
+                    "maxLength": 500
                   },
                   "date_of_birth": {
                     "type": "string",
                     "format": "date-time"
                   },
+                  "place_of_birth": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "marital_status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "enum": [
+                      "single",
+                      "married",
+                      "divorced",
+                      "widowed",
+                      "separated",
+                      null
+                    ]
+                  },
                   "nationality": {
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 2
+                  },
+                  "occupation": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "employer": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300
                   },
                   "passport_number": {
                     "type": "string",
@@ -28193,15 +28536,21 @@
                     "minLength": 5,
                     "maxLength": 30
                   },
+                  "passport_issuing_country": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 2
+                  },
+                  "passport_issue_date": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
                   "passport_expiry": {
                     "type": "string",
                     "format": "date-time"
                   },
                   "travel_date": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
                     "format": "date-time"
                   },
                   "return_date": {
@@ -28212,11 +28561,55 @@
                     "format": "date-time"
                   },
                   "purpose": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "accommodation": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "maxLength": 2000
+                    "maxLength": 500
+                  },
+                  "funding_source": {
+                    "type": "string",
+                    "enum": [
+                      "self",
+                      "sponsor",
+                      "employer",
+                      "other"
+                    ]
+                  },
+                  "sponsor_details": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 500
+                  },
+                  "previous_refusal": {
+                    "type": "boolean"
+                  },
+                  "refusal_details": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 1000
+                  },
+                  "emergency_contact_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 150
+                  },
+                  "emergency_contact_phone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 50
                   },
                   "assigned_to": {
                     "type": [
@@ -28254,6 +28647,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -28369,6 +28763,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -28487,6 +28882,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -28597,6 +28993,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -28622,6 +29019,106 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/agency/visa-applications/{application}/documents/from-profile": {
+      "post": {
+        "operationId": "postAgencyVisaApplicationsByApplicationDocumentsFromProfile",
+        "tags": [
+          "VisaApplication"
+        ],
+        "summary": "Add the customer's profile passport file",
+        "description": "Copies the customer's passport photo or passport data page from their profile into the application, for the requirement that asks for it. Needs `visa.manage` and `customers.view_sensitive`. The copy awaits review like the customer's own uploads.",
+        "parameters": [
+          {
+            "name": "application",
+            "in": "path",
+            "required": true,
+            "description": "The application reference",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "passport_photo",
+                      "passport_data_page"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`VisaApplicationResource`",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/VisaApplicationResource"
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "fee_booking",
+                            "documents",
+                            "checklist",
+                            "history",
+                            "id",
+                            "next_statuses",
+                            "customer",
+                            "assigned_to",
+                            "assignee",
+                            "internal_notes",
+                            "passport_visible"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -28791,6 +29288,7 @@
                           "required": [
                             "fee_booking",
                             "documents",
+                            "checklist",
                             "history",
                             "id",
                             "next_statuses",
@@ -29171,6 +29669,269 @@
                         "disclaimer": {
                           "type": "string",
                           "const": "Visa decisions are made solely by the relevant government authority, embassy or consulate, not by the travel agency. The agency helps prepare and submit your application; it cannot guarantee approval, processing times or fees set by the authority."
+                        },
+                        "requirement_kinds": {
+                          "type": "object",
+                          "properties": {
+                            "passport_data_page": {
+                              "type": "string",
+                              "const": "Passport data page"
+                            },
+                            "passport_photo": {
+                              "type": "string",
+                              "const": "Passport photo"
+                            },
+                            "other": {
+                              "type": "string",
+                              "const": "Other document"
+                            }
+                          },
+                          "required": [
+                            "passport_data_page",
+                            "passport_photo",
+                            "other"
+                          ]
+                        },
+                        "common_requirements": {
+                          "type": "array",
+                          "prefixItems": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "const": "Passport data page"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "const": "A clear scan of the page with your photo and personal details."
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "passport_data_page"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "description",
+                                "required",
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "const": "Passport photo"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "const": "A recent colour photo on a plain light background, to the size the embassy asks for."
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "passport_photo"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "description",
+                                "required",
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "const": "Bank statements"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "const": "Recent statements showing you can pay for the trip. Check how many months the embassy asks for."
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "other"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "description",
+                                "required",
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "const": "Proof of employment, study or business"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "const": "An employer letter, school letter or business registration."
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "other"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "description",
+                                "required",
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "const": "Flight reservation or itinerary"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "const": "Planned dates in and out of the country. Do not buy tickets before the visa is issued unless the embassy asks."
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "other"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "description",
+                                "required",
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "const": "Proof of accommodation"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "const": "A hotel reservation, or the host's address and invitation."
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "other"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "description",
+                                "required",
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "const": "Invitation letter"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "const": "If you are visiting family, friends or a business."
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "other"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "description",
+                                "required",
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "const": "Travel insurance"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "const": "If the destination requires it."
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "other"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "description",
+                                "required",
+                                "kind"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "const": "Previous visas"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "const": "Copies of visas from earlier trips, if you have any."
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "const": "other"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "description",
+                                "required",
+                                "kind"
+                              ]
+                            }
+                          ],
+                          "minItems": 9,
+                          "maxItems": 9
                         }
                       },
                       "required": [
@@ -29182,7 +29943,9 @@
                         "document_types",
                         "document_max_kb",
                         "max_documents",
-                        "disclaimer"
+                        "disclaimer",
+                        "requirement_kinds",
+                        "common_requirements"
                       ]
                     }
                   },
@@ -34071,6 +34834,18 @@
               "last_name": {
                 "type": "string"
               },
+              "gender": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "gender_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "email": {
                 "type": "string"
               },
@@ -34080,8 +34855,44 @@
                   "null"
                 ]
               },
+              "home_address": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "occupation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "employer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "date_of_birth": {
                 "type": "string"
+              },
+              "place_of_birth": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "marital_status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "marital_status_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "nationality": {
                 "type": "string"
@@ -34093,19 +34904,55 @@
                 ],
                 "description": "Masked to the last 3 characters unless the caller is the customer or holds customers.view_sensitive."
               },
+              "passport_issuing_country": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "passport_issue_date": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "passport_expiry": {
                 "type": "string"
+              },
+              "emergency_contact_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "emergency_contact_phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
               "first_name",
               "last_name",
+              "gender",
+              "gender_label",
               "email",
               "phone",
+              "home_address",
+              "occupation",
+              "employer",
               "date_of_birth",
+              "place_of_birth",
+              "marital_status",
+              "marital_status_label",
               "nationality",
               "passport_number",
-              "passport_expiry"
+              "passport_issuing_country",
+              "passport_issue_date",
+              "passport_expiry",
+              "emergency_contact_name",
+              "emergency_contact_phone"
             ]
           },
           "travel_date": {
@@ -34121,6 +34968,42 @@
             ]
           },
           "purpose": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accommodation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "funding_source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "funding_source_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sponsor_details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous_refusal": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "refusal_details": {
             "type": [
               "string",
               "null"
@@ -34237,6 +35120,9 @@
                     "null"
                   ]
                 },
+                "source": {
+                  "type": "string"
+                },
                 "original_name": {
                   "type": "string"
                 },
@@ -34289,6 +35175,7 @@
               "required": [
                 "id",
                 "requirement",
+                "source",
                 "original_name",
                 "mime_type",
                 "size",
@@ -34301,6 +35188,62 @@
                 "created_at",
                 "can_remove"
               ]
+            }
+          },
+          "checklist": {
+            "type": "array",
+            "description": "Each requirement of the service (as applied for) and how far it is.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "accepted",
+                    "pending_review",
+                    "rejected",
+                    "missing"
+                  ]
+                },
+                "documents_count": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "description",
+                "required",
+                "kind",
+                "status",
+                "documents_count"
+              ]
+            }
+          },
+          "profile_documents": {
+            "type": "object",
+            "description": "Whether the customer's profile holds a passport photo / data page that can be copied in.",
+            "additionalProperties": {
+              "type": "string"
             }
           },
           "history": {
@@ -34449,6 +35392,12 @@
           "travel_date",
           "return_date",
           "purpose",
+          "accommodation",
+          "funding_source",
+          "funding_source_label",
+          "sponsor_details",
+          "previous_refusal",
+          "refusal_details",
           "submitted_at",
           "decided_at",
           "completed_at",
@@ -34531,6 +35480,14 @@
                 },
                 "required": {
                   "type": "boolean"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "passport_data_page",
+                    "passport_photo",
+                    "other"
+                  ]
                 }
               },
               "required": [
@@ -34538,6 +35495,14 @@
               ]
             },
             "maxItems": 30
+          },
+          "passport_validity_months": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 24
           },
           "processing_time": {
             "type": [
@@ -34660,6 +35625,7 @@
           },
           "requirements": {
             "type": "array",
+            "description": "Each with its kind; older requirements without one are recognised by their wording.",
             "items": {}
           },
           "processing_time": {
@@ -34689,6 +35655,12 @@
           "max_stay": {
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "passport_validity_months": {
+            "type": [
+              "integer",
               "null"
             ]
           },
@@ -34760,6 +35732,7 @@
           "entry_type",
           "entry_type_label",
           "max_stay",
+          "passport_validity_months",
           "service_fee",
           "government_fee",
           "currency",

@@ -1,5 +1,5 @@
 import { countryName } from '../../lib/countries'
-import type { VisaDocumentStatus, VisaService, VisaStatus } from '../../lib/types'
+import type { VisaChecklistStatus, VisaDocumentStatus, VisaService, VisaStatus } from '../../lib/types'
 
 type Tone = 'green' | 'yellow' | 'red' | 'gray' | 'blue'
 
@@ -13,6 +13,13 @@ export const visaTone: Record<VisaStatus, Tone> = {
   completed: 'gray',
   cancelled: 'gray',
 }
+
+export const GENDER_LABELS: Record<string, string> = { female: 'Female', male: 'Male', unspecified: 'X / unspecified' }
+export const MARITAL_LABELS: Record<string, string> = { single: 'Single', married: 'Married', divorced: 'Divorced', widowed: 'Widowed', separated: 'Separated' }
+export const FUNDING_LABELS: Record<string, string> = { self: 'I am paying', sponsor: 'A sponsor (family member, friend or host)', employer: 'My employer or school', other: 'Other' }
+
+export const checklistTone: Record<VisaChecklistStatus, Tone> = { missing: 'gray', pending_review: 'yellow', accepted: 'green', rejected: 'red' }
+export const checklistLabels: Record<VisaChecklistStatus, string> = { missing: 'Not provided', pending_review: 'Awaiting review', accepted: 'Accepted', rejected: 'Needs a new file' }
 
 export const documentTone: Record<VisaDocumentStatus, Tone> = { pending_review: 'yellow', accepted: 'green', rejected: 'red' }
 export const documentLabels: Record<VisaDocumentStatus, string> = { pending_review: 'Awaiting review', accepted: 'Accepted', rejected: 'Not accepted' }

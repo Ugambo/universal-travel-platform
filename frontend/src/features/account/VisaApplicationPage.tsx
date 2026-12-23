@@ -8,7 +8,7 @@ import { countryName } from '../../lib/countries'
 import { formatDate } from '../../lib/format'
 import type { VisaApplication, VisaDocument } from '../../lib/types'
 import { visaStatusHelp } from '../visa/labels'
-import { DocumentList, DocumentUpload, RequirementList, VisaDisclaimer, VisaFees, VisaHistory, VisaStatusBadge } from '../visa/shared'
+import { ApplicantDetails, DocumentList, DocumentUpload, RequirementChecklist, VisaDisclaimer, VisaFees, VisaHistory, VisaStatusBadge } from '../visa/shared'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
 import { CustomerVisaFeesCard } from '../visa/VisaFeePayment'
 import { useT } from '../../i18n/core'
@@ -70,29 +70,35 @@ export default function VisaApplicationPage() {
         </Card>
       )}
 
-      <Card title={t('Documents')}>
+      {(a.checklist?.length ?? 0) > 0 && (
+        <Card title={t('Documents requested for this visa')}>
+          <RequirementChecklist a={a} base={base} audience="customer" onUpdated={(next, message) => { update(next); toast.success(message) }} />
+          {a.profile_documents && !a.profile_documents.passport_data_page && a.checklist?.some((i) => i.kind === 'passport_data_page' && i.status === 'missing') && (
+            <p className="mt-3 text-xs text-slate-500">{t('Tip: keep your passport data page on your profile and you can reuse it for every application.')} <Link to="/account/profile" className="font-medium text-brand-ink underline">{t('Go to your profile')}</Link></p>
+          )}
+        </Card>
+      )}
+
+      <Card title={t('Uploaded documents')}>
         <div className="space-y-4">
           <DocumentList documents={a.documents ?? []} base={base} onRemove={setRemoving} />
-          {a.can_upload ? <DocumentUpload base={base} requirements={a.service.requirements} onUploaded={(next) => { update(next); toast.success(t('Document uploaded')) }} />
-            : <p className="text-sm text-slate-500">{t('This application is closed; documents can no longer be added.')}</p>}
-          <details>
-            <summary className="cursor-pointer text-sm font-medium text-brand-ink">{t('Documents requested for this visa')}</summary>
-            <div className="mt-3"><RequirementList requirements={a.service.requirements} /></div>
-          </details>
+          {a.can_upload ? (
+            <details open={!a.checklist?.length}>
+              <summary className="cursor-pointer text-sm font-medium text-brand-ink">{t('Upload another document')}</summary>
+              <div className="mt-3"><DocumentUpload base={base} requirements={a.service.requirements} onUploaded={(next) => { update(next); toast.success(t('Document uploaded')) }} /></div>
+            </details>
+          ) : <p className="text-sm text-slate-500">{t('This application is closed; documents can no longer be added.')}</p>}
         </div>
       </Card>
 
+      <Card title={t('Application details')}>
+        <ApplicantDetails a={a} />
+        <p className="mt-4 text-xs text-slate-500">{t('Submitted on {date}. To correct a detail, contact the agency.', { date: formatDate(a.submitted_at) })}</p>
+      </Card>
+
       <div className="grid gap-6 md:grid-cols-2">
-        <Card title={t('Application details')}>
-          <dl className="grid grid-cols-2 gap-3 text-sm">
-            <div><dt className="text-slate-500">{t('Nationality')}</dt><dd className="text-slate-900">{countryName(a.applicant.nationality)}</dd></div>
-            <div><dt className="text-slate-500">{t('Date of birth')}</dt><dd className="text-slate-900">{formatDate(a.applicant.date_of_birth)}</dd></div>
-            <div><dt className="text-slate-500">{t('Passport')}</dt><dd className="font-mono text-slate-900">{a.applicant.passport_number}</dd></div>
-            <div><dt className="text-slate-500">{t('Passport expiry')}</dt><dd className="text-slate-900">{formatDate(a.applicant.passport_expiry)}</dd></div>
-            <div><dt className="text-slate-500">{t('Travel')}</dt><dd className="text-slate-900">{a.travel_date ? formatDate(a.travel_date) : '—'}{a.return_date && ` – ${formatDate(a.return_date)}`}</dd></div>
-            <div><dt className="text-slate-500">{t('Submitted')}</dt><dd className="text-slate-900">{formatDate(a.submitted_at)}</dd></div>
-          </dl>
-          <div className="mt-4 border-t border-slate-100 pt-4"><VisaFees service={a.service} /></div>
+        <Card title={t('Fees')}>
+          <VisaFees service={a.service} />
           <p className="mt-2 text-xs text-slate-500">{t('Fees as shown when you applied. The agency confirms what is payable.')}</p>
         </Card>
         <Card title={t('Progress')}><VisaHistory history={a.history ?? []} /></Card>

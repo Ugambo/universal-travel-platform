@@ -3,6 +3,7 @@
 namespace App\Modules\Visa\Http\Resources;
 
 use App\Modules\Bookings\Support\BookingStatus;
+use App\Modules\Customers\Models\CustomerDocument;
 use App\Modules\Visa\Models\VisaApplication;
 use App\Modules\Visa\Models\VisaApplicationDocument;
 use App\Modules\Visa\Models\VisaApplicationStatusHistory;
@@ -52,17 +53,35 @@ class VisaApplicationResource extends JsonResource
             'applicant' => [
                 'first_name' => $this->first_name,
                 'last_name' => $this->last_name,
+                'gender' => $this->gender,
+                'gender_label' => $this->gender ? (VisaCatalog::GENDERS[$this->gender] ?? $this->gender) : null,
                 'email' => $this->email,
                 'phone' => $this->phone,
+                'home_address' => $this->home_address,
+                'occupation' => $this->occupation,
+                'employer' => $this->employer,
                 'date_of_birth' => $this->date_of_birth?->toDateString(),
+                'place_of_birth' => $this->place_of_birth,
+                'marital_status' => $this->marital_status,
+                'marital_status_label' => $this->marital_status ? (VisaCatalog::MARITAL_STATUSES[$this->marital_status] ?? $this->marital_status) : null,
                 'nationality' => $this->nationality,
                 /** Masked to the last 3 characters unless the caller is the customer or holds customers.view_sensitive. */
                 'passport_number' => $this->sensitive ? $this->passport_number : $this->maskedPassport(),
+                'passport_issuing_country' => $this->passport_issuing_country,
+                'passport_issue_date' => $this->passport_issue_date?->toDateString(),
                 'passport_expiry' => $this->passport_expiry?->toDateString(),
+                'emergency_contact_name' => $this->emergency_contact_name,
+                'emergency_contact_phone' => $this->emergency_contact_phone,
             ],
             'travel_date' => $this->travel_date?->toDateString(),
             'return_date' => $this->return_date?->toDateString(),
             'purpose' => $this->purpose,
+            'accommodation' => $this->accommodation,
+            'funding_source' => $this->funding_source,
+            'funding_source_label' => $this->funding_source ? (VisaCatalog::FUNDING_SOURCES[$this->funding_source] ?? $this->funding_source) : null,
+            'sponsor_details' => $this->sponsor_details,
+            'previous_refusal' => $this->previous_refusal,
+            'refusal_details' => $this->refusal_details,
             'submitted_at' => $this->submitted_at?->toIso8601String(),
             'decided_at' => $this->decided_at?->toIso8601String(),
             'completed_at' => $this->completed_at?->toIso8601String(),
@@ -83,6 +102,13 @@ class VisaApplicationResource extends JsonResource
             ] : null),
             'documents_count' => $this->documents_count ?? ($this->relationLoaded('documents') ? $this->documents->count() : null),
             'documents' => $this->whenLoaded('documents', fn () => $this->documents->map(fn (VisaApplicationDocument $d) => $this->document($d, $staff, $open))->all()),
+            // Each requirement of the service (as applied for) and how far it is.
+            'checklist' => $this->whenLoaded('documents', fn () => $this->checklist()),
+            // Whether the customer's profile holds a passport photo / data page that can be copied in.
+            'profile_documents' => $this->when(
+                $this->relationLoaded('customer') && $this->customer?->relationLoaded('documents') && (! $staff || $this->sensitive),
+                fn () => collect(CustomerDocument::TYPES)->mapWithKeys(fn (string $type) => [$type => $this->customer->documents->contains('type', $type)])->all(),
+            ),
             'history' => $this->whenLoaded('history', fn () => $this->history->map(fn (VisaApplicationStatusHistory $h) => [
                 'id' => $h->id,
                 'from_status' => $h->from_status,
@@ -112,11 +138,37 @@ class VisaApplicationResource extends JsonResource
         ];
     }
 
+    /** @return list<array<string, mixed>> */
+    private function checklist(): array
+    {
+        $documents = $this->documents->groupBy('requirement');
+
+        return collect($this->service_snapshot['requirements'] ?? [])->map(function (array $r) use ($documents) {
+            $statuses = ($documents->get($r['label']) ?? collect())->pluck('status');
+            $status = match (true) {
+                $statuses->contains(VisaApplicationDocument::ACCEPTED) => 'accepted',
+                $statuses->contains(VisaApplicationDocument::PENDING) => 'pending_review',
+                $statuses->contains(VisaApplicationDocument::REJECTED) => 'rejected',
+                default => 'missing',
+            };
+
+            return [
+                'label' => $r['label'],
+                'description' => $r['description'] ?? null,
+                'required' => (bool) ($r['required'] ?? true),
+                'kind' => VisaCatalog::requirementKind($r),
+                'status' => $status,
+                'documents_count' => $statuses->count(),
+            ];
+        })->values()->all();
+    }
+
     private function document(VisaApplicationDocument $d, bool $staff, bool $open): array
     {
         return [
             'id' => $d->id,
             'requirement' => $d->requirement,
+            'source' => $d->source,
             'original_name' => $d->original_name,
             'mime_type' => $d->mime_type,
             'size' => $d->size,

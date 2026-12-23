@@ -342,9 +342,25 @@ run them as formulas. Passport details are never exported. Each export is audit-
   `GET /customer/visa-applications/{reference}`, `POST …/documents` (multipart `file`, optional
   `requirement`), `DELETE|GET …/documents/{id}`, `POST …/resubmit` (Documents required → Under review),
   `POST …/withdraw` (until the application is lodged). Applying takes `visa_service` (a published
-  service's slug) and the applicant: `first_name`, `last_name`, `email`, `phone`, `date_of_birth`,
-  `nationality` (ISO alpha-2), `passport_number`, `passport_expiry` (must be in the future),
-  optional `travel_date`, `return_date`, `purpose`.
+  service's slug) and the applicant. Required: `first_name`, `last_name`, `gender` (`female` | `male` |
+  `unspecified`, as on the passport), `email`, `phone`, `home_address`, `date_of_birth`, `place_of_birth`,
+  `nationality` and `passport_issuing_country` (ISO alpha-2), `occupation`, `passport_number`,
+  `passport_issue_date`, `passport_expiry` (future, after the issue date), `travel_date`, `purpose`,
+  `funding_source` (`self` | `sponsor` | `employer` | `other`), `previous_refusal` (boolean). Conditional:
+  `sponsor_details` when sponsored, `refusal_details` when previously refused. Optional: `marital_status`,
+  `employer`, `return_date`, `accommodation`, `emergency_contact_name`, `emergency_contact_phone`.
+  If the service sets `passport_validity_months`, the passport must stay valid that many months after
+  the return (else travel) date; the 422 names the date needed. `home_address` and `refusal_details`
+  are encrypted at rest.
+- Each application carries a `checklist` (one entry per requirement of the service as applied for:
+  `label`, `required`, `kind`, `status` `missing` | `pending_review` | `accepted` | `rejected`) and, for
+  the customer and staff with `customers.view_sensitive`, `profile_documents` (whether the customer's
+  profile holds a passport photo / data page). `POST …/documents/from-profile` (`type`:
+  `passport_photo` | `passport_data_page`) copies that profile file into the application for the
+  requirement of that kind; staff also need `customers.view_sensitive`.
+- Visa service requirements carry a `kind` (`passport_data_page` | `passport_photo` | `other`);
+  requirements saved without one are given the kind their wording suggests. `visa-options` returns
+  `requirement_kinds` and `common_requirements` (an editable starting list, not any country's rules).
 - Staff: `visa-options`, `visa-services` CRUD (`services.manage`; read also with `visa.manage`), and
   with `visa.manage`: `GET|POST /agency/visa-applications` (staff create for an existing customer,
   draft services allowed), `GET|PUT /agency/visa-applications/{reference}` (applicant details while

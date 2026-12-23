@@ -27,15 +27,16 @@ export default function VisaApplyPage() {
   const profile = useQuery({ queryKey: ['customer-profile'], queryFn: () => get<Customer>('/customer/profile') })
   const [formError, setFormError] = useState<string | null>(null)
   const [confirmed, setConfirmed] = useState(false)
-  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<ApplicantValues>({ resolver: zodResolver(applicantSchema), defaultValues: emptyApplicant })
+  const { register, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting } } = useForm<ApplicantValues>({ resolver: zodResolver(applicantSchema), defaultValues: emptyApplicant })
 
   useEffect(() => {
     const c = profile.data
     if (!c) return
     reset({
       ...emptyApplicant, first_name: c.first_name, last_name: c.last_name, email: c.email ?? session?.user.email ?? '', phone: c.phone ?? '',
-      date_of_birth: c.date_of_birth ?? '', nationality: c.nationality ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '',
-    })
+      date_of_birth: c.date_of_birth ?? '', nationality: c.nationality ?? '', passport_issuing_country: c.nationality ?? '',
+      passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '',
+    }, { keepDirtyValues: true })
   }, [profile.data, reset, session?.user.email])
 
   if (!slug) return <Alert tone="info">{t('Choose a visa service first.')} <Link to="/visa" className="font-medium underline">{t('See visa services')}</Link></Alert>
@@ -66,12 +67,13 @@ export default function VisaApplyPage() {
       </div>
       <VisaDisclaimer text={v.disclaimer} />
       <Card title={t('What you will need')}>
-        <RequirementList requirements={v.requirements} />
+        <RequirementList requirements={v.requirements} validityMonths={v.passport_validity_months}
+          onProfile={{ passport_photo: Boolean(profile.data?.documents?.passport_photo), passport_data_page: Boolean(profile.data?.documents?.passport_data_page) }} />
         <div className="mt-4 border-t border-slate-100 pt-4"><VisaFees service={v} /></div>
       </Card>
       <form onSubmit={onSubmit} noValidate aria-label={t('Visa application')} className="space-y-6">
         {formError && <Alert>{formError}</Alert>}
-        <Card><ApplicantFields register={register} errors={errors} /></Card>
+        <Card><ApplicantFields register={register} errors={errors} watch={watch} validityMonths={v.passport_validity_months} /></Card>
         <label className="flex items-start gap-2 text-sm text-slate-700">
           <input type="checkbox" className="mt-1" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
           <span>{t('I confirm the details are correct, and I understand that the decision on this visa is made by the authority, not by the agency.')}</span>

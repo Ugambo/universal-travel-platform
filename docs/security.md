@@ -66,6 +66,12 @@
   `Cache-Control: private, no-store` and a sandboxing Content-Security-Policy, only to the customer
   and to staff with `customers.view_sensitive` (others see only whether a document is on file).
   Uploads, replacements and removals are audited; deleting the customer deletes the files.
+  A visa application can take a copy of either file ("use the one from my profile"): the copy is a
+  separate private file under the application, reviewed like any upload, so later profile changes do
+  not alter what was submitted. Staff need `customers.view_sensitive` to make the copy.
+- **Visa applicant details**: the home address and any previous-refusal details are encrypted at
+  rest like the passport number; the passport number stays masked for staff without
+  `customers.view_sensitive`.
 - **Profile pictures**: decoded and redrawn as a 256 × 256 JPEG (no camera or location metadata
   survives, nor anything disguised as an image), kept on the private disk under `avatars/`, and
   served only to their owner and, for a customer's, to staff of that agency with `customers.view`.

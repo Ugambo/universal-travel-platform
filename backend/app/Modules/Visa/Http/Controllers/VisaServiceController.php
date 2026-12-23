@@ -70,6 +70,8 @@ class VisaServiceController extends Controller
             'document_max_kb' => (int) config('platform.uploads.document_max_kb'),
             'max_documents' => VisaCatalog::MAX_DOCUMENTS,
             'disclaimer' => VisaCatalog::DISCLAIMER,
+            'requirement_kinds' => VisaCatalog::REQUIREMENT_KINDS,
+            'common_requirements' => VisaCatalog::COMMON_REQUIREMENTS,
         ]]);
     }
 }

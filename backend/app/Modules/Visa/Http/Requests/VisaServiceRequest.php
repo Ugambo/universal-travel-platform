@@ -24,6 +24,8 @@ class VisaServiceRequest extends FormRequest
             'requirements.*.label' => ['required', 'string', 'max:200'],
             'requirements.*.description' => ['nullable', 'string', 'max:1000'],
             'requirements.*.required' => ['sometimes', 'boolean'],
+            'requirements.*.kind' => ['sometimes', Rule::in(array_keys(VisaCatalog::REQUIREMENT_KINDS))],
+            'passport_validity_months' => ['nullable', 'integer', 'min:0', 'max:24'],
             'processing_time' => ['nullable', 'string', 'max:150'],
             'validity' => ['nullable', 'string', 'max:150'],
             'entry_type' => ['nullable', Rule::in(array_keys(VisaCatalog::ENTRY_TYPES))],

@@ -4,12 +4,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from '../../lib/zod'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
-import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, ListPlus, Plus, Trash2 } from 'lucide-react'
 import { Alert, Button, Card, Checkbox, ConfirmDialog, Field, FullPageMessage, Input, PageHeader, Select, Spinner, Textarea, useToast } from '../../components/ui'
 import { get, send, toApiError } from '../../lib/api'
 import { countryOptions } from '../../lib/countries'
 import { applyServerErrors } from '../../lib/forms'
-import type { VisaOptions, VisaService } from '../../lib/types'
+import type { VisaOptions, VisaRequirement, VisaService } from '../../lib/types'
 import { VisaDisclaimer } from '../visa/shared'
 import { useAdmin } from './context'
 
@@ -21,7 +21,8 @@ const schema = z.object({
   visa_category: z.string().min(1, 'Required'),
   short_description: z.string().max(500),
   description: z.string().max(20000),
-  requirements: z.array(z.object({ label: z.string().trim().min(1, 'Required').max(200), description: z.string().max(1000), required: z.boolean() })).max(30),
+  requirements: z.array(z.object({ label: z.string().trim().min(1, 'Required').max(200), description: z.string().max(1000), required: z.boolean(), kind: z.enum(['passport_data_page', 'passport_photo', 'other']) })).max(30),
+  passport_validity_months: z.union([z.literal(''), z.string().regex(/^(\d|1\d|2[0-4])$/, 'A number of months from 0 to 24')]),
   processing_time: z.string().max(150),
   validity: z.string().max(150),
   entry_type: z.string(),
@@ -36,11 +37,17 @@ const schema = z.object({
 type Values = z.infer<typeof schema>
 const orNull = (v: string) => (v.trim() === '' ? null : v.trim())
 
+const NEW_SERVICE_REQUIREMENTS: VisaRequirement[] = [
+  { label: 'Passport data page', description: 'A clear scan of the page with your photo and personal details.', required: true, kind: 'passport_data_page' },
+  { label: 'Passport photo', description: 'A recent colour photo on a plain light background, to the size the embassy asks for.', required: true, kind: 'passport_photo' },
+]
+
 function toValues(v: VisaService | null, currency: string): Values {
   return {
     name: v?.name ?? '', slug: v?.slug ?? '', country_code: v?.country_code ?? '', visa_category: v?.visa_category ?? 'tourist',
     short_description: v?.short_description ?? '', description: v?.description ?? '',
-    requirements: (v?.requirements ?? [{ label: 'Passport bio page', description: 'Valid for at least 6 months after your return.', required: true }]).map((r) => ({ label: r.label, description: r.description ?? '', required: r.required })),
+    requirements: (v?.requirements ?? NEW_SERVICE_REQUIREMENTS).map((r) => ({ label: r.label, description: r.description ?? '', required: r.required, kind: r.kind ?? 'other' })),
+    passport_validity_months: v?.passport_validity_months != null ? String(v.passport_validity_months) : '',
     processing_time: v?.processing_time ?? '', validity: v?.validity ?? '', entry_type: v?.entry_type ?? '', max_stay: v?.max_stay ?? '',
     service_fee: v?.service_fee ?? '', government_fee: v?.government_fee ?? '', currency: v?.currency ?? currency, important_notes: v?.important_notes ?? '',
     is_featured: v?.is_featured ?? false, status: v?.status ?? 'draft',
@@ -58,6 +65,8 @@ function Editor({ service, options }: { service: VisaService | null; options: Vi
   const { register, control, handleSubmit, setError, watch, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: toValues(service, agency.default_currency) })
   const reqs = useFieldArray({ control, name: 'requirements', keyName: 'key' })
   const serviceEnabled = services.find((s) => s.key === 'visa_assistance')?.enabled
+  const labels = (watch('requirements') ?? []).map((r) => r.label.trim().toLowerCase())
+  const commonMissing = options.common_requirements.filter((r) => !labels.includes(r.label.toLowerCase()))
 
   const onSubmit = handleSubmit(async (v) => {
     setFormError(null)
@@ -65,7 +74,8 @@ function Editor({ service, options }: { service: VisaService | null; options: Vi
       ...v, slug: v.slug || undefined, short_description: orNull(v.short_description), description: orNull(v.description), processing_time: orNull(v.processing_time),
       validity: orNull(v.validity), entry_type: orNull(v.entry_type), max_stay: orNull(v.max_stay), service_fee: orNull(v.service_fee), government_fee: orNull(v.government_fee),
       important_notes: orNull(v.important_notes), currency: v.currency.toUpperCase(),
-      requirements: v.requirements.map((r) => ({ label: r.label.trim(), description: orNull(r.description), required: r.required })),
+      requirements: v.requirements.map((r) => ({ label: r.label.trim(), description: orNull(r.description), required: r.required, kind: r.kind })),
+      passport_validity_months: v.passport_validity_months === '' ? null : Number(v.passport_validity_months),
     }
     try {
       const saved = await send<VisaService>(service ? 'put' : 'post', service ? `/agency/visa-services/${service.id}` : '/agency/visa-services', body)
@@ -114,6 +124,8 @@ function Editor({ service, options }: { service: VisaService | null; options: Vi
           <Field label="Visa validity" error={errors.validity?.message}>{(p) => <Input {...p} placeholder="e.g. Up to 6 months" {...register('validity')} />}</Field>
           <Field label="Entries">{(p) => <Select {...p} {...register('entry_type')}><option value="">Not stated</option>{Object.entries(options.entry_types).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>}</Field>
           <Field label="Maximum stay" error={errors.max_stay?.message}>{(p) => <Input {...p} placeholder="e.g. 30 days per visit" {...register('max_stay')} />}</Field>
+          <Field label="Passport validity needed (months after return)" error={errors.passport_validity_months?.message}
+            hint="Applications are refused if the passport expires sooner. Many countries ask for 6; check the authority's rule. Empty = only “not expired”.">{(p) => <Input {...p} inputMode="numeric" maxLength={2} {...register('passport_validity_months')} />}</Field>
           <Field label="Important information" error={errors.important_notes?.message} className="sm:col-span-2" hint="E.g. biometrics appointments, interview, passport submission">{(p) => <Textarea {...p} rows={3} {...register('important_notes')} />}</Field>
         </div>
       </Card>
@@ -126,13 +138,23 @@ function Editor({ service, options }: { service: VisaService | null; options: Vi
         </div>
       </Card>
 
-      <Card title="Document requirements" actions={<Button size="sm" variant="secondary" icon={<Plus className="size-4" />} disabled={reqs.fields.length >= 30} onClick={() => reqs.append({ label: '', description: '', required: true })}>Add requirement</Button>}>
+      <Card title="Document requirements" actions={
+        <div className="flex flex-wrap gap-2">
+          {commonMissing.length > 0 && <Button size="sm" variant="secondary" icon={<ListPlus className="size-4" />} disabled={reqs.fields.length + commonMissing.length > 30}
+            onClick={() => reqs.append(commonMissing.map((r) => ({ ...r, description: r.description ?? '' })))}>Add common documents</Button>}
+          <Button size="sm" variant="secondary" icon={<Plus className="size-4" />} disabled={reqs.fields.length >= 30} onClick={() => reqs.append({ label: '', description: '', required: true, kind: 'other' })}>Add requirement</Button>
+        </div>
+      }>
+        <p className="mb-3 text-sm text-slate-500">Applicants see this list with an upload button for each. Mark the passport data page and passport photo with their type: customers who keep them on their profile can then add them in one click. “Add common documents” adds a starting list; edit it to the authority's current requirements.</p>
         {reqs.fields.length === 0 ? <p className="text-sm text-slate-500">List the documents applicants must upload.</p> : (
           <ol className="space-y-3">
             {reqs.fields.map((f, i) => (
-              <li key={f.key} className="grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1fr_1.5fr_auto_auto]" aria-label={`Requirement ${i + 1}`}>
+              <li key={f.key} className="grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1fr_1.5fr_10rem_auto_auto]" aria-label={`Requirement ${i + 1}`}>
                 <Field label="Document" error={errors.requirements?.[i]?.label?.message} required>{(p) => <Input {...p} {...register(`requirements.${i}.label`)} />}</Field>
                 <Field label="Details" error={errors.requirements?.[i]?.description?.message}>{(p) => <Input {...p} {...register(`requirements.${i}.description`)} />}</Field>
+                <Field label="Type">{(p) => (
+                  <Select {...p} {...register(`requirements.${i}.kind`)}>{Object.entries(options.requirement_kinds).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
+                )}</Field>
                 <div className="self-end pb-2"><Checkbox label="Required" {...register(`requirements.${i}.required`)} /></div>
                 <div className="flex items-end gap-1">
                   <Button variant="ghost" aria-label={`Move requirement ${i + 1} up`} disabled={i === 0} onClick={() => reqs.move(i, i - 1)} icon={<ArrowUp className="size-4" />} />

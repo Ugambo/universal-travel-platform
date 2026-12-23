@@ -23,6 +23,9 @@ class VisaFeePaymentTest extends PaymentsTestCase
             'visa_service' => 'uk-standard-visitor-visa', 'first_name' => 'Amina', 'last_name' => 'Bello', 'email' => 'amina@example.com',
             'date_of_birth' => '1990-04-12', 'nationality' => 'ng', 'passport_number' => 'A12345678', 'passport_expiry' => now()->addYears(3)->toDateString(),
             'travel_date' => now()->addMonths(2)->toDateString(), 'purpose' => 'Holiday in London.',
+            'gender' => 'female', 'phone' => '+234 803 000 0000', 'home_address' => '12 Kofar Soro Road, Katsina', 'place_of_birth' => 'Katsina, Nigeria',
+            'occupation' => 'Teacher', 'passport_issuing_country' => 'ng', 'passport_issue_date' => now()->subYears(2)->toDateString(),
+            'funding_source' => 'self', 'previous_refusal' => false,
         ])->assertCreated()->json('data.reference');
 
         return [$reference, $customer];

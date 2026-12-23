@@ -4,6 +4,7 @@ namespace App\Modules\Visa\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Customers\Models\CustomerDocument;
 use App\Modules\Visa\Http\Requests\VisaApplicantRules;
 use App\Modules\Visa\Http\Resources\VisaApplicationResource;
 use App\Modules\Visa\Models\VisaApplication;
@@ -14,6 +15,7 @@ use App\Support\Http\ApiException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -57,6 +59,15 @@ class CustomerVisaController extends Controller
         $application = $this->find($request, $reference);
         $data = $request->validate(VisaApplicationController::documentRules());
         $this->applications->addDocument($application, $data['file'], $data['requirement'] ?? null, $request->user(), 'customer');
+
+        return $this->present($this->applications->load($application));
+    }
+
+    public function documentFromProfile(Request $request, string $reference): VisaApplicationResource
+    {
+        $application = $this->find($request, $reference);
+        $data = $request->validate(['type' => ['required', Rule::in(CustomerDocument::TYPES)]]);
+        $this->applications->addFromProfile($application, $data['type'], $request->user(), 'customer');
 
         return $this->present($this->applications->load($application));
     }

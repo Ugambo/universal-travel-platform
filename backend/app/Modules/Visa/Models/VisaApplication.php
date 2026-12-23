@@ -15,17 +15,23 @@ class VisaApplication extends Model
     use BelongsToAgency;
 
     protected $fillable = [
-        'first_name', 'last_name', 'email', 'phone', 'date_of_birth', 'nationality', 'passport_number', 'passport_expiry',
-        'travel_date', 'return_date', 'purpose', 'assigned_to', 'internal_notes',
+        'first_name', 'last_name', 'gender', 'email', 'phone', 'home_address', 'occupation', 'employer', 'date_of_birth', 'place_of_birth',
+        'marital_status', 'nationality', 'passport_number', 'passport_issuing_country', 'passport_issue_date', 'passport_expiry',
+        'travel_date', 'return_date', 'purpose', 'accommodation', 'funding_source', 'sponsor_details', 'previous_refusal', 'refusal_details',
+        'emergency_contact_name', 'emergency_contact_phone', 'assigned_to', 'internal_notes',
     ];
 
-    protected $hidden = ['passport_number', 'internal_notes'];
+    protected $hidden = ['passport_number', 'home_address', 'refusal_details', 'internal_notes'];
 
     protected function casts(): array
     {
         return [
             'service_snapshot' => 'array',
             'passport_number' => 'encrypted',
+            'home_address' => 'encrypted',
+            'refusal_details' => 'encrypted',
+            'previous_refusal' => 'boolean',
+            'passport_issue_date' => 'date',
             'date_of_birth' => 'date',
             'passport_expiry' => 'date',
             'travel_date' => 'date',

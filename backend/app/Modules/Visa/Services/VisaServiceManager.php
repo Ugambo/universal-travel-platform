@@ -38,6 +38,7 @@ class VisaServiceManager
                 'label' => trim($r['label']),
                 'description' => isset($r['description']) && trim((string) $r['description']) !== '' ? trim($r['description']) : null,
                 'required' => (bool) ($r['required'] ?? true),
+                'kind' => $r['kind'] ?? 'other',
             ], $data['requirements'] ?? []));
         }
         $data = $this->slug($data, $service);

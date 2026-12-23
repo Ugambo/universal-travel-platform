@@ -95,6 +95,9 @@ class VisaTest extends TestCase
             'passport_number' => 'a1234 5678', 'passport_expiry' => now()->addYears(3)->toDateString(),
             'travel_date' => now()->addMonths(2)->toDateString(), 'return_date' => now()->addMonths(2)->addDays(10)->toDateString(),
             'purpose' => 'Holiday in London.',
+            'gender' => 'female', 'phone' => '+234 803 000 0000', 'home_address' => '12 Kofar Soro Road, Katsina', 'place_of_birth' => 'Katsina, Nigeria',
+            'occupation' => 'Teacher', 'passport_issuing_country' => 'ng', 'passport_issue_date' => now()->subYears(2)->toDateString(),
+            'funding_source' => 'self', 'previous_refusal' => false,
         ], $overrides);
     }
 

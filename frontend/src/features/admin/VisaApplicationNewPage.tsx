@@ -40,7 +40,8 @@ export default function VisaApplicationNewPage() {
     const masked = (full.passport_number ?? '').includes('•')
     form.reset({
       ...emptyApplicant, first_name: full.first_name, last_name: full.last_name, email: full.email ?? '', phone: full.phone ?? '',
-      date_of_birth: full.date_of_birth ?? '', nationality: full.nationality ?? '', passport_number: masked ? '' : full.passport_number ?? '', passport_expiry: full.passport_expiry ?? '',
+      date_of_birth: full.date_of_birth ?? '', nationality: full.nationality ?? '', passport_issuing_country: full.nationality ?? '', passport_number: masked ? '' : full.passport_number ?? '', passport_expiry: full.passport_expiry ?? '',
+      home_address: full.city ? `${full.city}${full.country_code ? `, ${full.country_code}` : ''}` : '',
     })
   }
 
@@ -102,7 +103,7 @@ export default function VisaApplicationNewPage() {
           </div>
         </Card>
         <form onSubmit={submit} noValidate aria-label="Applicant" className="space-y-6">
-          <Card><ApplicantFields register={form.register} errors={form.formState.errors} /></Card>
+          <Card><ApplicantFields register={form.register} errors={form.formState.errors} watch={form.watch} validityMonths={available.find((s) => String(s.id) === serviceId)?.passport_validity_months} /></Card>
           <VisaDisclaimer text="The applicant receives a confirmation e-mail stating that visa decisions are made by the authority, not by the agency." compact />
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => navigate('/admin/visa/applications')}>Cancel</Button>

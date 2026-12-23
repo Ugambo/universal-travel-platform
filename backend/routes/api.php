@@ -169,6 +169,7 @@ Route::prefix('v1')->group(function () {
         Route::post('visa-applications', [CustomerVisaController::class, 'store'])->middleware('throttle:public-forms');
         Route::get('visa-applications/{reference}', [CustomerVisaController::class, 'show']);
         Route::post('visa-applications/{reference}/documents', [CustomerVisaController::class, 'uploadDocument'])->middleware('throttle:uploads');
+        Route::post('visa-applications/{reference}/documents/from-profile', [CustomerVisaController::class, 'documentFromProfile'])->middleware('throttle:uploads');
         Route::delete('visa-applications/{reference}/documents/{document}', [CustomerVisaController::class, 'removeDocument'])->whereNumber('document');
         Route::get('visa-applications/{reference}/documents/{document}', [CustomerVisaController::class, 'downloadDocument'])->whereNumber('document')->middleware('throttle:documents');
         Route::post('visa-applications/{reference}/resubmit', [CustomerVisaController::class, 'resubmit']);
@@ -355,6 +356,7 @@ Route::prefix('v1')->group(function () {
             Route::post('visa-applications/{application}/status', [VisaApplicationController::class, 'status']);
             Route::post('visa-applications/{application}/fee-request', [VisaApplicationController::class, 'requestFees']);
             Route::post('visa-applications/{application}/documents', [VisaApplicationController::class, 'uploadDocument'])->middleware('throttle:uploads');
+            Route::post('visa-applications/{application}/documents/from-profile', [VisaApplicationController::class, 'documentFromProfile'])->middleware(['agency.can:customers.view_sensitive', 'throttle:uploads']);
             Route::put('visa-applications/{application}/documents/{document}', [VisaApplicationController::class, 'reviewDocument'])->whereNumber('document');
             Route::get('visa-applications/{application}/documents/{document}', [VisaApplicationController::class, 'downloadDocument'])->whereNumber('document')->middleware('throttle:documents');
         });

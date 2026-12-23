@@ -7,13 +7,13 @@ import { ArrowLeft, Pencil } from 'lucide-react'
 import { Alert, Button, Card, Field, FullPageMessage, Modal, PageHeader, Select, Spinner, Textarea, useToast } from '../../components/ui'
 import { get, send, toApiError } from '../../lib/api'
 import { countryName } from '../../lib/countries'
-import { formatDate, formatDateTime } from '../../lib/format'
+import { formatDateTime } from '../../lib/format'
 import { applyServerErrors } from '../../lib/forms'
 import type { StaffMember, VisaApplication, VisaDocument, VisaOptions, VisaStatus } from '../../lib/types'
 import { ApplicantFields } from '../visa/ApplicantFields'
-import { applicantPayload, applicantSchema, type ApplicantValues } from '../visa/applicant'
+import { applicantPayload, applicantSchema, applicantValues, type ApplicantValues } from '../visa/applicant'
 import { documentLabels } from '../visa/labels'
-import { DocumentList, DocumentUpload, VisaDisclaimer, VisaFees, VisaHistory, VisaStatusBadge } from '../visa/shared'
+import { ApplicantDetails, DocumentList, DocumentUpload, RequirementChecklist, VisaDisclaimer, VisaFees, VisaHistory, VisaStatusBadge } from '../visa/shared'
 import { useAdmin } from './context'
 import { StaffVisaFeesCard } from '../visa/VisaFeePayment'
 
@@ -24,6 +24,7 @@ function StatusCard({ a, options, onChange }: { a: VisaApplication; options: Vis
   const [note, setNote] = useState('')
   const needsNote = to !== '' && options.note_required.includes(to)
   const decision = to === 'approved' || to === 'rejected'
+  const missing = (a.checklist ?? []).filter((i) => i.required && (i.status === 'missing' || i.status === 'rejected'))
   const mutation = useMutation({
     mutationFn: () => send<VisaApplication>('post', `/agency/visa-applications/${a.reference}/status`, { status: to, note: note.trim() || null }),
     onSuccess: (updated) => { onChange(updated); setTo(''); setNote(''); toast.success(`Status changed to ${updated.status_label}. The applicant was e-mailed.`) },
@@ -40,6 +41,11 @@ function StatusCard({ a, options, onChange }: { a: VisaApplication; options: Vis
           </Select>
         )}</Field>
         {decision && <Alert tone="warning">Record a decision only once the authority has issued it. The applicant is told the decision was made by the authority.</Alert>}
+        {to === 'documents_required' && missing.length > 0 && (
+          <Button size="sm" variant="secondary" onClick={() => setNote(`Please upload:\n${missing.map((i) => `- ${i.label}${i.status === 'rejected' ? ' (a new file: the last one was not accepted)' : ''}`).join('\n')}`)}>
+            List the {missing.length} missing document{missing.length === 1 ? '' : 's'} in the note
+          </Button>
+        )}
         <Field label={needsNote ? 'Note to the applicant' : 'Note to the applicant (optional)'} required={needsNote} hint="Shown to the applicant and included in the e-mail">{(p) => <Textarea {...p} rows={3} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
         <Button disabled={!to || (needsNote && !note.trim())} loading={mutation.isPending} onClick={() => mutation.mutate()}>Update status</Button>
       </div>
@@ -72,14 +78,7 @@ function ReviewModal({ doc, reference, onClose, onDone }: { doc: VisaDocument | 
 
 function EditApplicant({ a, open, onClose, onSaved }: { a: VisaApplication; open: boolean; onClose: () => void; onSaved: (a: VisaApplication) => void }) {
   const [error, setError] = useState<string | null>(null)
-  const x = a.applicant
-  const form = useForm<ApplicantValues>({
-    resolver: zodResolver(applicantSchema),
-    defaultValues: {
-      first_name: x.first_name, last_name: x.last_name, email: x.email, phone: x.phone ?? '', date_of_birth: x.date_of_birth ?? '', nationality: x.nationality,
-      passport_number: x.passport_number ?? '', passport_expiry: x.passport_expiry ?? '', travel_date: a.travel_date ?? '', return_date: a.return_date ?? '', purpose: a.purpose ?? '',
-    },
-  })
+  const form = useForm<ApplicantValues>({ resolver: zodResolver(applicantSchema), defaultValues: applicantValues(a) })
   const save = form.handleSubmit(async (v) => {
     setError(null)
     try {
@@ -94,7 +93,7 @@ function EditApplicant({ a, open, onClose, onSaved }: { a: VisaApplication; open
       footer={<><Button variant="secondary" onClick={onClose}>Cancel</Button><Button loading={form.formState.isSubmitting} onClick={save}>Save details</Button></>}>
       <form onSubmit={save} noValidate aria-label="Applicant details">
         {error && <div className="mb-3"><Alert>{error}</Alert></div>}
-        <ApplicantFields register={form.register} errors={form.formState.errors} passportHint="Correct it only against the passport itself." />
+        <ApplicantFields register={form.register} errors={form.formState.errors} watch={form.watch} validityMonths={a.service.passport_validity_months} passportHint="Correct it only against the passport itself." />
       </form>
     </Modal>
   )
@@ -136,20 +135,19 @@ export default function VisaApplicationDetailPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card title="Applicant" actions={a.can_upload && sensitive && <Button size="sm" variant="secondary" icon={<Pencil className="size-4" />} onClick={() => setEditing(true)}>Edit</Button>}>
-            <dl className="grid gap-3 text-sm sm:grid-cols-3">
-              <div><dt className="text-slate-500">E-mail</dt><dd className="break-all text-slate-900">{a.applicant.email}</dd></div>
-              <div><dt className="text-slate-500">Phone</dt><dd className="text-slate-900">{a.applicant.phone ?? '—'}</dd></div>
-              <div><dt className="text-slate-500">Customer</dt><dd>{a.customer ? <Link className="text-brand-ink hover:underline" to={`/admin/customers?search=${encodeURIComponent(a.customer.reference)}`}>{a.customer.full_name}</Link> : '—'}</dd></div>
-              <div><dt className="text-slate-500">Date of birth</dt><dd className="text-slate-900">{formatDate(a.applicant.date_of_birth)}</dd></div>
-              <div><dt className="text-slate-500">Nationality</dt><dd className="text-slate-900">{countryName(a.applicant.nationality)}</dd></div>
-              <div><dt className="text-slate-500">Passport</dt><dd className="font-mono text-slate-900">{a.applicant.passport_number}</dd></div>
-              <div><dt className="text-slate-500">Passport expiry</dt><dd className="text-slate-900">{formatDate(a.applicant.passport_expiry)}</dd></div>
-              <div><dt className="text-slate-500">Travel</dt><dd className="text-slate-900">{a.travel_date ? formatDate(a.travel_date) : '—'}{a.return_date && ` – ${formatDate(a.return_date)}`}</dd></div>
-              <div><dt className="text-slate-500">Submitted</dt><dd className="text-slate-900">{formatDateTime(a.submitted_at)}</dd></div>
-            </dl>
-            {a.purpose && <p className="mt-4 whitespace-pre-line text-sm text-slate-700"><span className="text-slate-500">Purpose: </span>{a.purpose}</p>}
+            <p className="mb-4 text-sm text-slate-600">
+              Customer: {a.customer ? <Link className="text-brand-ink hover:underline" to={`/admin/customers?search=${encodeURIComponent(a.customer.reference)}`}>{a.customer.full_name}</Link> : '—'} · Submitted {formatDateTime(a.submitted_at)}
+            </p>
+            <ApplicantDetails a={a} />
+            {a.applicant.gender === null && a.can_upload && <p className="mt-3 text-xs text-amber-700">This application was made before the fuller form. Use Edit to add the missing details.</p>}
             {!sensitive && <p className="mt-3 text-xs text-slate-500">The passport number is masked and documents cannot be opened: your role lacks “View passport and identity documents”.</p>}
           </Card>
+
+          {(a.checklist?.length ?? 0) > 0 && (
+            <Card title="Document checklist">
+              <RequirementChecklist a={a} base={base} audience="staff" onUpdated={(next, message) => { set(next); toast.success(message) }} />
+            </Card>
+          )}
 
           <Card title="Documents">
             <div className="space-y-4">

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Agencies\Services\AgencyServiceManager;
 use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Customers\Models\CustomerDocument;
 use App\Modules\Platform\Services\SubscriptionService;
 use App\Modules\Tenancy\TenantContext;
 use App\Modules\Visa\Models\VisaApplication;
@@ -16,9 +17,11 @@ use App\Modules\Visa\Support\VisaStatus;
 use App\Support\Http\ApiException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
@@ -29,7 +32,12 @@ use Throwable;
  */
 class VisaApplicationService
 {
-    public const APPLICANT_FIELDS = ['first_name', 'last_name', 'email', 'phone', 'date_of_birth', 'nationality', 'passport_number', 'passport_expiry', 'travel_date', 'return_date', 'purpose'];
+    public const APPLICANT_FIELDS = [
+        'first_name', 'last_name', 'gender', 'email', 'phone', 'home_address', 'occupation', 'employer', 'date_of_birth', 'place_of_birth',
+        'marital_status', 'nationality', 'passport_number', 'passport_issuing_country', 'passport_issue_date', 'passport_expiry',
+        'travel_date', 'return_date', 'purpose', 'accommodation', 'funding_source', 'sponsor_details', 'previous_refusal', 'refusal_details',
+        'emergency_contact_name', 'emergency_contact_phone',
+    ];
 
     public function __construct(
         private readonly TenantContext $context,
@@ -52,6 +60,8 @@ class VisaApplicationService
         if ($service->status === VisaService::STATUS_ARCHIVED) {
             throw new ApiException('This visa service is archived and no longer accepts applications.', 'visa_service_archived', 422);
         }
+        $data = $this->normalise($data);
+        $this->assertPassportValidity($service->passport_validity_months, $data['passport_expiry'], $data['travel_date'] ?? null, $data['return_date'] ?? null);
 
         $application = DB::transaction(function () use ($service, $customer, $data, $actor, $actorType) {
             $application = new VisaApplication(Arr::only($data, [...self::APPLICANT_FIELDS, ...($actorType === 'staff' ? ['assigned_to', 'internal_notes'] : [])]));
@@ -63,8 +73,6 @@ class VisaApplicationService
                 'service_snapshot' => $service->snapshot(),
                 'destination_country' => $service->country_code,
                 'visa_category' => $service->visa_category,
-                'nationality' => strtoupper($data['nationality']),
-                'passport_number' => strtoupper(preg_replace('/\s+/', '', $data['passport_number'])),
                 'email' => Str::lower($data['email']),
                 'status' => VisaStatus::SUBMITTED,
                 'submitted_at' => now(),
@@ -89,11 +97,15 @@ class VisaApplicationService
         if ($applicant !== [] && ! VisaStatus::isOpen($application->status)) {
             throw new ApiException('Applicant details can only change while the application is open.', 'visa_application_closed', 422);
         }
-        if (isset($applicant['passport_number'])) {
-            $applicant['passport_number'] = strtoupper(preg_replace('/\s+/', '', $applicant['passport_number']));
-        }
-        if (isset($applicant['nationality'])) {
-            $applicant['nationality'] = strtoupper($applicant['nationality']);
+        $applicant = $this->normalise($applicant);
+        if (array_intersect(['passport_expiry', 'travel_date', 'return_date'], array_keys($applicant)) !== []) {
+            $merged = $applicant + [
+                'passport_expiry' => $application->passport_expiry?->toDateString(),
+                'travel_date' => $application->travel_date?->toDateString(),
+                'return_date' => $application->return_date?->toDateString(),
+            ];
+            $months = $application->service_snapshot['passport_validity_months'] ?? null;
+            $this->assertPassportValidity(is_numeric($months) ? (int) $months : null, $merged['passport_expiry'], $merged['travel_date'], $merged['return_date']);
         }
 
         return DB::transaction(function () use ($application, $applicant, $data) {
@@ -156,49 +168,85 @@ class VisaApplicationService
             throw new ApiException('This application already has the maximum number of documents. Remove one first.', 'document_limit', 422);
         }
 
-        try {
-            $this->subscriptions->assertStorageAvailable($this->context->require(), (int) $file->getSize());
-        } catch (ApiException $e) {
-            // Customers are told what to do, not the agency's plan details.
-            throw $actorType === 'customer' ? ApiException::forbidden('The agency cannot accept more files at the moment. Please contact them.', $e->errorCode) : $e;
-        }
+        $this->assertStorage((int) $file->getSize(), $actorType);
         $disk = (string) config('platform.uploads.document_disk', 'local');
         $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
-        $path = $file->storeAs(
-            sprintf('agencies/%d/visa/%d', $application->agency_id, $application->getKey()),
-            Str::uuid().'.'.$extension,
-            ['disk' => $disk],
-        );
+        $path = $file->storeAs($this->folder($application), Str::uuid().'.'.$extension, ['disk' => $disk]);
         if ($path === false) {
             throw new ApiException('The document could not be stored. Try again.', 'upload_failed', 500);
         }
 
-        try {
-            return DB::transaction(function () use ($application, $file, $requirement, $actor, $actorType, $disk, $path) {
-                $document = new VisaApplicationDocument;
-                $document->forceFill([
-                    'visa_application_id' => $application->getKey(),
-                    'requirement' => $requirement,
-                    'original_name' => Str::limit(basename($file->getClientOriginalName()), 250, ''),
-                    'disk' => $disk,
-                    'path' => $path,
-                    'mime_type' => $file->getMimeType() ?? 'application/octet-stream',
-                    'size' => $file->getSize(),
-                    'uploaded_by_type' => $actorType,
-                    'uploaded_by' => $actor->getKey(),
-                    // Staff uploads (e.g. the issued visa) need no review.
-                    'status' => $actorType === 'staff' ? VisaApplicationDocument::ACCEPTED : VisaApplicationDocument::PENDING,
-                ])->save();
-                $this->audit->log('visa_document.uploaded', $application, [], [
-                    'document_id' => $document->getKey(), 'requirement' => $requirement, 'actor' => $actorType,
-                ]);
+        return $this->record($application, [
+            'requirement' => $requirement,
+            'source' => 'upload',
+            'original_name' => Str::limit(basename($file->getClientOriginalName()), 250, ''),
+            'disk' => $disk,
+            'path' => $path,
+            'mime_type' => $file->getMimeType() ?? 'application/octet-stream',
+            'size' => $file->getSize(),
+            // Staff uploads (e.g. the issued visa) need no review.
+            'status' => $actorType === 'staff' ? VisaApplicationDocument::ACCEPTED : VisaApplicationDocument::PENDING,
+        ], $actor, $actorType);
+    }
 
-                return $document;
-            });
-        } catch (Throwable $e) {
-            Storage::disk($disk)->delete($path);
-            throw $e;
+    /**
+     * Copies the customer's passport photo or data page from their profile into
+     * the application, for the requirement that asks for it. The copy is a file
+     * of its own, so later changes to the profile do not alter what was sent,
+     * and it is reviewed like any applicant document.
+     *
+     * @param  'customer'|'staff'  $actorType
+     */
+    public function addFromProfile(VisaApplication $application, string $type, User $actor, string $actorType): VisaApplicationDocument
+    {
+        if (! VisaStatus::isOpen($application->status)) {
+            throw new ApiException('Documents can only be added while the application is open.', 'visa_application_closed', 422);
         }
+        $profile = CustomerDocument::query()->where('customer_id', $application->customer_id)->where('type', $type)->first()
+            ?? throw ApiException::notFound($actorType === 'customer'
+                ? sprintf('There is no %s on your profile. Upload one on your profile page first.', strtolower(CustomerDocument::LABELS[$type]))
+                : sprintf('The customer has no %s on file.', strtolower(CustomerDocument::LABELS[$type])));
+
+        $requirement = collect($application->service_snapshot['requirements'] ?? [])
+            ->first(fn (array $r) => VisaCatalog::requirementKind($r) === $type)['label'] ?? CustomerDocument::LABELS[$type];
+        $provided = $application->documents()->where('requirement', $requirement)
+            ->whereIn('status', [VisaApplicationDocument::PENDING, VisaApplicationDocument::ACCEPTED])->exists();
+        if ($provided) {
+            throw new ApiException(sprintf('"%s" already has a document. Remove it first to use the one from the profile.', $requirement), 'requirement_provided', 422);
+        }
+        if ($application->documents()->count() >= VisaCatalog::MAX_DOCUMENTS) {
+            throw new ApiException('This application already has the maximum number of documents. Remove one first.', 'document_limit', 422);
+        }
+        $this->assertStorage((int) $profile->size, $actorType);
+
+        $source = Storage::disk($profile->disk);
+        if (! $source->exists($profile->path)) {
+            throw ApiException::notFound('The profile file is missing. Upload it again on the profile page.');
+        }
+        $disk = (string) config('platform.uploads.document_disk', 'local');
+        $extension = pathinfo($profile->path, PATHINFO_EXTENSION) ?: 'jpg';
+        $path = $this->folder($application).'/'.Str::uuid().'.'.$extension;
+        $stream = $source->readStream($profile->path);
+        try {
+            if (! Storage::disk($disk)->writeStream($path, $stream)) {
+                throw new ApiException('The document could not be stored. Try again.', 'upload_failed', 500);
+            }
+        } finally {
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+
+        return $this->record($application, [
+            'requirement' => $requirement,
+            'source' => 'profile',
+            'original_name' => CustomerDocument::LABELS[$type].'.'.$extension,
+            'disk' => $disk,
+            'path' => $path,
+            'mime_type' => $profile->mime_type,
+            'size' => $profile->size,
+            'status' => VisaApplicationDocument::PENDING,
+        ], $actor, $actorType);
     }
 
     public function reviewDocument(VisaApplicationDocument $document, string $status, ?string $note, User $actor): VisaApplicationDocument
@@ -249,7 +297,7 @@ class VisaApplicationService
 
     public function load(VisaApplication $application): VisaApplication
     {
-        return $application->load(['service', 'customer', 'assignee', 'documents.uploader', 'documents.reviewer', 'history.actor', 'feeBooking']);
+        return $application->load(['service', 'customer.documents', 'assignee', 'documents.uploader', 'documents.reviewer', 'history.actor', 'feeBooking']);
     }
 
     private function customerMove(VisaApplication $application, User $actor, string $to, array $from, ?string $note, string $event, string $summary, string $refusal): VisaApplication
@@ -269,6 +317,89 @@ class VisaApplicationService
         $this->notifier->applicantAction($this->context->require(), $application, $event, $summary);
 
         return $this->load($application);
+    }
+
+    /** @param 'customer'|'staff' $actorType */
+    private function record(VisaApplication $application, array $attributes, User $actor, string $actorType): VisaApplicationDocument
+    {
+        try {
+            return DB::transaction(function () use ($application, $attributes, $actor, $actorType) {
+                $document = new VisaApplicationDocument;
+                $document->forceFill($attributes + [
+                    'visa_application_id' => $application->getKey(),
+                    'uploaded_by_type' => $actorType,
+                    'uploaded_by' => $actor->getKey(),
+                ])->save();
+                $this->audit->log('visa_document.uploaded', $application, [], [
+                    'document_id' => $document->getKey(), 'requirement' => $attributes['requirement'], 'source' => $attributes['source'], 'actor' => $actorType,
+                ]);
+
+                return $document;
+            });
+        } catch (Throwable $e) {
+            Storage::disk($attributes['disk'])->delete($attributes['path']);
+            throw $e;
+        }
+    }
+
+    /** @param 'customer'|'staff' $actorType */
+    private function assertStorage(int $bytes, string $actorType): void
+    {
+        try {
+            $this->subscriptions->assertStorageAvailable($this->context->require(), $bytes);
+        } catch (ApiException $e) {
+            // Customers are told what to do, not the agency's plan details.
+            throw $actorType === 'customer' ? ApiException::forbidden('The agency cannot accept more files at the moment. Please contact them.', $e->errorCode) : $e;
+        }
+    }
+
+    private function folder(VisaApplication $application): string
+    {
+        return sprintf('agencies/%d/visa/%d', $application->agency_id, $application->getKey());
+    }
+
+    /** Upper-cases codes, compacts the passport number, and drops details that no longer apply. */
+    private function normalise(array $data): array
+    {
+        foreach (['nationality', 'passport_issuing_country'] as $code) {
+            if (isset($data[$code])) {
+                $data[$code] = strtoupper($data[$code]);
+            }
+        }
+        if (isset($data['passport_number'])) {
+            $data['passport_number'] = strtoupper(preg_replace('/\s+/', '', $data['passport_number']));
+        }
+        if (array_key_exists('funding_source', $data) && $data['funding_source'] !== 'sponsor') {
+            $data['sponsor_details'] = null;
+        }
+        if (array_key_exists('previous_refusal', $data)) {
+            $data['previous_refusal'] = (bool) $data['previous_refusal'];
+            if (! $data['previous_refusal']) {
+                $data['refusal_details'] = null;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * Many authorities require the passport to stay valid for some months
+     * after the trip. The agency sets the number per service; null means
+     * only that the passport has not expired (checked by the validation rules).
+     */
+    private function assertPassportValidity(?int $months, mixed $expiry, mixed $travel, mixed $return): void
+    {
+        if (! $months || ! $expiry) {
+            return;
+        }
+        $from = Carbon::parse($return ?: ($travel ?: now()->toDateString()));
+        $needed = $from->copy()->addMonthsNoOverflow($months);
+        if (Carbon::parse($expiry)->lt($needed)) {
+            throw ValidationException::withMessages(['passport_expiry' => sprintf(
+                'For this visa the passport must be valid for at least %d %s after the %s, that is until %s or later. Renew the passport before applying.',
+                $months, $months === 1 ? 'month' : 'months', $return ? 'return date' : ($travel ? 'travel date' : 'application'), $needed->format('j M Y'),
+            )]);
+        }
     }
 
     private function applyStatus(VisaApplication $application, string $to): void

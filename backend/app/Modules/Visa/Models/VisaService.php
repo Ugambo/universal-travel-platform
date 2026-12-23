@@ -20,7 +20,7 @@ class VisaService extends Model
 
     protected $fillable = [
         'country_code', 'visa_category', 'name', 'slug', 'short_description', 'description', 'requirements', 'processing_time',
-        'validity', 'entry_type', 'max_stay', 'service_fee', 'government_fee', 'currency', 'important_notes', 'is_featured',
+        'validity', 'entry_type', 'max_stay', 'passport_validity_months', 'service_fee', 'government_fee', 'currency', 'important_notes', 'is_featured',
         'status', 'sort_order',
     ];
 
@@ -32,6 +32,7 @@ class VisaService extends Model
             'government_fee' => 'decimal:2',
             'is_featured' => 'boolean',
             'sort_order' => 'integer',
+            'passport_validity_months' => 'integer',
         ];
     }
 
@@ -60,6 +61,7 @@ class VisaService extends Model
             'service_fee' => $this->service_fee,
             'government_fee' => $this->government_fee,
             'currency' => $this->currency,
+            'passport_validity_months' => $this->passport_validity_months,
             'requirements' => array_values($this->requirements ?? []),
         ];
     }
