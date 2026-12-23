@@ -103,7 +103,8 @@ Customer-facing text is wrapped in `t('…')`, or `<Trans text="… {link} …">
 link inside it, so each whole sentence is translated. `src/test/i18n-coverage.test.ts` fails when
 customer-facing text has no Hausa entry, and checks that every `{placeholder}` is kept. The Hausa
 dictionary is downloaded only when a visitor chooses Hausa. The Hausa text, here and in
-`backend/lang/ha.json`, needs review by a native speaker.
+`backend/lang/ha.json`, needs review by a native speaker: `tools/hausa-review/` makes a review
+sheet for the reviewer and applies the corrections they send back.
 
 ## Data model (current)
 
