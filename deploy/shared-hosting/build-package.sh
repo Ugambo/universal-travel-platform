@@ -23,6 +23,7 @@ echo "2/5 Build the website (frontend)"
 echo "3/5 Copy the backend from the last commit and install production packages"
 git -C "$ROOT" archive HEAD backend | tar -x -C "$STAGE"
 (cd "$STAGE/backend" && composer install --no-dev --optimize-autoloader --no-interaction --no-progress)
+rm -rf "$STAGE/backend/tests" "$STAGE/backend/phpunit.xml"
 
 echo "4/5 Put the website into the backend"
 # Assets and icons are served by Apache from public/; index.html stays outside public/
