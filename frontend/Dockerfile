@@ -12,7 +12,7 @@ ARG APP_VERSION=
 ENV VITE_APP_VERSION=$APP_VERSION
 RUN npm run build
 
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY docker/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY docker/nginx/laravel-fastcgi.conf /etc/nginx/snippets/laravel-fastcgi.conf
