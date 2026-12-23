@@ -150,6 +150,7 @@ It sends e-mails (invitations, password resets, booking, support and subscriptio
 | `quotations:expire` | daily 00:20 | expires quotations past their validity |
 | `support:close-resolved` | daily 02:40 | closes support requests resolved 14+ days ago |
 | `queue:prune-failed --hours=720` | daily 03:50 | deletes failed jobs older than 30 days |
+| `media:prune` | daily 04:10 | deletes uploaded images that nothing uses any more (replaced logos, removed gallery pictures, uploads into a form that was never saved), so storage use matches what agencies show. Only images older than a day; every text and JSON column is searched for the image's unique file name, and old audit entries do not count as use. `php artisan media:prune --dry-run` lists what would go. |
 | `backup:run` | daily `BACKUP_TIME` (01:30) | encrypted backup (only when `BACKUP_AGE_RECIPIENTS` is set) |
 
 `php artisan schedule:list` shows the next run of each. Each run records its start, success or

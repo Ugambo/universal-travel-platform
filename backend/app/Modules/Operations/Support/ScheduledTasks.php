@@ -32,6 +32,8 @@ final class ScheduledTasks
                 'description' => 'Sent quotations past their validity date can no longer be accepted.'],
             'support:close-resolved' => ['command' => 'support:close-resolved', 'cron' => '40 2 * * *',
                 'description' => 'Support requests resolved two weeks ago without a reply are closed.'],
+            'media:prune' => ['command' => 'media:prune', 'cron' => '10 4 * * *',
+                'description' => 'Uploaded images that nothing uses any more (older than a day) are deleted.'],
             'queue:prune-failed' => ['command' => 'queue:prune-failed --hours=720', 'cron' => '50 3 * * *',
                 'description' => 'Failed jobs older than 30 days are deleted.'],
         ];
