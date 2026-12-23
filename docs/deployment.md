@@ -42,12 +42,12 @@ internet ──► caddy (:80, :443; certificates)          profile "tls"
              scheduler (schedule:work: payments, subscriptions, backups, heartbeat)
                │
                ▼
-             mysql (MySQL 8.4)
+             mysql (MySQL 8.4)          redis (cache, sessions, queue)   optional, profile "redis"
 ```
 
 Volumes: `mysql-data`, `media` (public uploads), `private-files` (customer documents such as visa
 applications: never public), `backups` (encrypted backup sets), `caddy-data` (certificates and
-ACME account; keep it, or certificates are requested again).
+ACME account; keep it, or certificates are requested again), and `redis-data` with Redis.
 
 Containers restart automatically (`restart: unless-stopped`), and their logs are rotated by Docker
 (20 MB × 5 files each).
@@ -230,6 +230,7 @@ upgrade and start the previous image tag (`APP_VERSION=<previous> docker compose
 - [ ] `MONITORING_TOKEN` set and an external monitor polling `/api/v1/health/details`
 - [ ] System status shows no warnings
 - [ ] Each payment gateway passed the test-mode checklist in [payments-go-live.md](payments-go-live.md)
+- [ ] With Redis: `REDIS_PASSWORD` set, and the Redis check in the system status is ok
 
 ## 12. Without Docker
 
@@ -269,6 +270,57 @@ upgrade and start the previous image tag (`APP_VERSION=<previous> docker compose
    (or cron: `* * * * * www-data php /srv/utp/backend/artisan schedule:run`).
 6. After each deployment: `php artisan migrate --force`, `php artisan config:cache route:cache
    view:cache` and `php artisan queue:restart`.
+
+## Redis (optional, for busier sites)
+
+By default the cache, sessions and queue live in MySQL, which is right for most agencies and the only
+choice on shared hosting. When traffic grows, Redis takes these frequent small reads and writes off
+the database. Nothing else changes: the same features, permissions and data.
+
+**With Docker**, in `.env`:
+
+```dotenv
+COMPOSE_PROFILES=tls,redis        # leave out tls if Caddy does not run
+REDIS_PASSWORD=<long random value: openssl rand -hex 32>
+CACHE_STORE=redis
+SESSION_DRIVER=redis
+QUEUE_CONNECTION=redis
+# REDIS_MAXMEMORY=256mb   (default)
+```
+
+```bash
+docker compose up -d                                                          # no --profile flag: see below
+docker compose exec queue php artisan queue:work database --stop-when-empty   # jobs still waiting in MySQL
+docker compose exec app php artisan system:status                             # Redis: ok
+```
+
+From then on, run `docker compose up -d` without `--profile`: a `--profile` flag replaces the
+`COMPOSE_PROFILES` list, so `--profile tls` alone would leave Redis stopped (the system status then
+reports it as unreachable). This also applies to the upgrade steps in section 10.
+
+You can move one part at a time, for example only `CACHE_STORE=redis`. The `redis` service is only
+on the internal Docker network, needs the password, writes queued jobs to disk (`appendonly`), and
+when its memory is full evicts only entries with an expiry, such as cache entries and sessions,
+never queued jobs (`volatile-lru`).
+
+**Without Docker**: install Redis 7 and the PHP extension (`apt install redis-server php8.3-redis`),
+set `requirepass` and `maxmemory-policy volatile-lru` in `redis.conf`, keep it bound to 127.0.0.1,
+then set the variables above plus `REDIS_HOST=127.0.0.1`, and run `php artisan config:cache` and
+restart the queue worker.
+
+Good to know:
+
+- Switching `SESSION_DRIVER` signs everyone out once. Switching `CACHE_STORE` starts with an empty
+  cache. Nothing is lost: both are rebuilt as people use the site.
+- The cache uses Redis database 1 (`REDIS_CACHE_DB`), and sessions and the queue use database 0
+  (`REDIS_DB`). Keep them apart: `php artisan cache:clear` empties the whole cache database. The
+  system status warns if they share one.
+- Several installations on one Redis server need different `REDIS_PREFIX` values.
+- The system status checks each Redis connection in use. It is critical when Redis is unreachable,
+  and warns when an `allkeys-*` eviction policy could delete sessions or queued jobs, or when memory
+  is 90 % full. The queue check measures how long the oldest job has waited, as for MySQL.
+- Backups do not include Redis. It holds only rebuildable data and jobs waiting to run.
+- To go back, set the three variables to `database` again and restart (`up -d`).
 
 ## What was verified
 

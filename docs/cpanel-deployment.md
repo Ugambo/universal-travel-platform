@@ -146,6 +146,9 @@ MAIL_FROM_ADDRESS=no-reply@hjsglobalbridge.com
 SENTRY_LARAVEL_DSN=
 ```
 
+Keep the cache, sessions and queue on `database`: it needs nothing extra. Redis is optional, for busier
+sites on a VPS (see [deployment.md](deployment.md), "Redis").
+
 Put values with spaces in quotes and write nothing after a value on the same line. For mail
 deliverability (SPF, DKIM, DMARC) see [email.md](email.md); cPanel → **Email Deliverability**
 shows and repairs these records for your domain. All variables: [environment.md](environment.md).

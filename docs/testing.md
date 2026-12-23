@@ -33,6 +33,11 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request and ever
 `main`: the backend against a MySQL 8.4 service with the production image's PHP
 extensions, the frontend on Node 22.
 
+**Redis.** `tests/Feature/Operations/RedisTest.php` runs the cache, sessions, queue and the system
+status check on a real Redis server, using databases 14 and 15 of the server at `REDIS_HOST`
+(default 127.0.0.1) and emptying them afterwards. Without a server these tests are skipped; CI runs
+one and sets `REDIS_TESTS=required`, so there they must pass.
+
 ## Browser tests
 
 `frontend/e2e` drives whole journeys in Chromium against the real backend, database and

@@ -13,6 +13,7 @@ report is requested:
 | Database | unreachable | slower than 500 ms |
 | Database migrations | migrations have not run | |
 | Cache | values are not kept | |
+| Redis (only when used) | a connection the cache, sessions or queue use is unreachable | an `allkeys-*` eviction policy with sessions or jobs on it; memory 90 % full; cache sharing a database with sessions or jobs |
 | Media / private document storage | not writable | free space below `MONITOR_MIN_FREE_DISK_PERCENT` (10 %) |
 | Queue | oldest waiting job older than `MONITOR_QUEUE_MAX_WAIT_MINUTES` (10): the worker is down or overloaded | `sync` queue in production |
 | Failed jobs | | any job failed in the last 24 hours |
@@ -136,6 +137,11 @@ It sends e-mails (invitations, password resets, booking, support and subscriptio
   queue:retry all` once the cause (usually SMTP) is fixed. Failed jobs older than 30 days are
   pruned daily.
 - More throughput: `docker compose up -d --scale queue=3`.
+- A job that runs longer than `retry_after` (150 s by default, `DB_QUEUE_RETRY_AFTER` or
+  `REDIS_QUEUE_RETRY_AFTER`) is handed to another worker. Keep it above the worker's `--timeout`
+  (120 s), or a slow job can run twice.
+- On Redis (see deployment.md, "Redis") jobs wait in Redis instead of the `jobs` table. Failed jobs
+  are still stored in MySQL.
 
 ## Scheduler
 

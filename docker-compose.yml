@@ -1,6 +1,7 @@
 # Production stack: MySQL, Laravel (PHP-FPM), queue worker, scheduler (which
 # also runs the daily encrypted backup), nginx serving the SPA, and optionally
-# Caddy for HTTPS (docker compose --profile tls up -d).
+# Caddy for HTTPS (docker compose --profile tls up -d) and Redis for the cache,
+# sessions and queue of a busier site (COMPOSE_PROFILES; docs/deployment.md, "Redis").
 # Configure via .env next to this file (see .env.docker.example and
 # docs/deployment.md).
 name: utp
@@ -23,6 +24,9 @@ x-backend-env: &backend-env
   LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
   LOG_STDERR_FORMATTER: ${LOG_STDERR_FORMATTER:-Monolog\Formatter\JsonFormatter}
   BACKUP_PATH: /var/www/html/storage/app/backups
+  # Used only when CACHE_STORE, SESSION_DRIVER or QUEUE_CONNECTION is redis.
+  REDIS_HOST: ${REDIS_HOST:-redis}
+  REDIS_PORT: ${REDIS_PORT:-6379}
 
 x-backend: &backend
   build:
@@ -42,6 +46,9 @@ x-backend: &backend
   depends_on:
     mysql:
       condition: service_healthy
+    redis:
+      condition: service_healthy
+      required: false # only with --profile redis
   restart: unless-stopped
   logging: *logging
 
@@ -58,6 +65,32 @@ services:
       - mysql-data:/var/lib/mysql
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  # Optional: COMPOSE_PROFILES=tls,redis (or redis) in .env, then "docker compose up -d"
+  # without --profile, which would replace that list. Needs REDIS_PASSWORD.
+  # volatile-lru: when memory is full, only entries with an expiry (cache, sessions)
+  # are evicted, never queued jobs. Jobs are written to disk (appendonly).
+  redis:
+    image: redis:7.4-alpine
+    profiles: ["redis"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_MAXMEMORY: ${REDIS_MAXMEMORY:-256mb}
+    command:
+      - sh
+      - -c
+      - '[ -n "$$REDIS_PASSWORD" ] || { echo "Set REDIS_PASSWORD in .env" >&2; exit 1; };
+        exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes
+        --maxmemory "$$REDIS_MAXMEMORY" --maxmemory-policy volatile-lru'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
       interval: 5s
       timeout: 5s
       retries: 30
@@ -153,6 +186,7 @@ services:
 
 volumes:
   mysql-data:
+  redis-data:
   media:
   private-files:
   backups:

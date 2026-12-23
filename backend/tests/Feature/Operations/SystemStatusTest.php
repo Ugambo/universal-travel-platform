@@ -8,6 +8,7 @@ use App\Modules\Operations\Services\SystemStatus;
 use App\Modules\Operations\Support\ScheduledTasks;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redis;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -189,5 +190,22 @@ class SystemStatusTest extends TestCase
                 $this->assertStringNotContainsString($secret, $json);
             }
         }
+    }
+
+    public function test_an_unreachable_redis_is_critical(): void
+    {
+        config([
+            'queue.default' => 'redis',
+            'database.redis.default.host' => '127.0.0.1',
+            'database.redis.default.port' => 1, // nothing listens here
+            'database.redis.default.timeout' => 1,
+        ]);
+        $this->app->forgetInstance('redis');
+        Redis::clearResolvedInstances();
+
+        $redis = $this->check('redis');
+        $this->assertSame('critical', $redis['status']);
+        $this->assertSame('Redis is not reachable (used for queue).', $redis['message']);
+        $this->assertSame('critical', app(SystemStatus::class)->report()['status']);
     }
 }

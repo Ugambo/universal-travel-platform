@@ -105,6 +105,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Dependency updates | ✅ | Dependabot: weekly grouped minor/patch pull requests for Composer and npm, majors one by one; monthly for Actions and Docker images. |
 | Browser journey tests | ✅ | Playwright against the real backend: sign-up and e-mail confirmation, request, quotation, acceptance, card payment (Paystack stand-in, server-side verification, duplicate webhook counted once), staff confirmation and PDF; declined payment and forged webhook. Runs in CI. |
 | Fuller API documentation | ✅ | Request bodies, parameters and success responses for all 239 operations, generated from the code (Scramble) and merged with the hand-written descriptions by `php artisan api:docs`; a test fails while the spec is out of date. |
+| Optional Redis | ✅ | Cache, sessions and queue on Redis by setting three variables (the database stays the default); Docker profile `redis` with password, disk persistence and a safe eviction policy; Redis health and queue-age checks in the system status; tests on a real Redis server in CI. Queue `retry_after` raised above the worker timeout. |
 
 ## Milestone 7: deployment and operations (Phase 12)
 

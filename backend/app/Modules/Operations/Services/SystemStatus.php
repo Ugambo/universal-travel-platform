@@ -10,12 +10,13 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Str;
 use Throwable;
 
 /**
  * The deployment's health as one report: database, migrations, cache,
- * storage, queue, scheduler and each scheduled task, backups and
+ * Redis (when used), storage, queue, scheduler and each scheduled task, backups and
  * production configuration. Every figure is measured when asked.
  *
  * Each check is "ok", "warning" (needs attention) or "critical" (something
@@ -42,7 +43,7 @@ class SystemStatus
     public function report(): array
     {
         $checks = [];
-        foreach (['database', 'migrations', 'cache', 'storage', 'queue', 'scheduler', 'scheduledTasks', 'backups', 'configuration'] as $check) {
+        foreach (['database', 'migrations', 'cache', 'redis', 'storage', 'queue', 'scheduler', 'scheduledTasks', 'backups', 'configuration'] as $check) {
             try {
                 array_push($checks, ...$this->{$check}());
             } catch (Throwable $e) {
@@ -111,6 +112,108 @@ class SystemStatus
         return [$this->check('cache', 'Cache', $ok ? self::OK : self::CRITICAL, $ok ? 'Read and write work ('.config('cache.default').').' : 'The cache store does not keep values.', ['store' => config('cache.default')])];
     }
 
+    /**
+     * Each Redis connection the cache, sessions or queue use: reachable, memory, and settings
+     * that would lose sessions or queued jobs. Nothing is reported when Redis is not used.
+     */
+    private function redis(): array
+    {
+        $uses = $this->redisUses();
+        if ($uses === []) {
+            return [];
+        }
+
+        $byConnection = [];
+        foreach ($uses as $purpose => $connection) {
+            $byConnection[$connection][] = $purpose;
+        }
+
+        $checks = [];
+        $problems = [];
+        $status = self::OK;
+        $connections = [];
+        foreach ($byConnection as $connection => $purposes) {
+            $start = microtime(true);
+            try {
+                $redis = Redis::connection($connection);
+                $redis->ping();
+                $info = $redis->info('memory');
+            } catch (Throwable) {
+                $checks[] = $this->check('redis', 'Redis', self::CRITICAL, 'Redis is not reachable (used for '.implode(', ', $purposes).').', ['connection' => $connection]);
+
+                continue;
+            }
+            $info = is_array($info['Memory'] ?? null) ? $info['Memory'] : (array) $info;
+            $policy = (string) ($info['maxmemory_policy'] ?? 'unknown');
+            $used = (int) ($info['used_memory'] ?? 0);
+            $max = (int) ($info['maxmemory'] ?? 0);
+            $usedPercent = $max > 0 ? round($used / $max * 100, 1) : null;
+
+            $keeps = array_values(array_intersect($purposes, ['sessions', 'queue']));
+            if ($keeps !== [] && str_starts_with($policy, 'allkeys-')) {
+                $status = self::WARNING;
+                $problems[] = "maxmemory-policy {$policy} can delete ".implode(' and ', $keeps).' when memory is full: use volatile-lru or noeviction.';
+            }
+            if ($usedPercent !== null && $usedPercent >= 90) {
+                $status = self::WARNING;
+                $problems[] = "Memory {$usedPercent}% full: raise maxmemory.";
+            }
+            $connections[$connection] = array_filter([
+                'used_for' => $purposes,
+                'latency_ms' => (int) round((microtime(true) - $start) * 1000),
+                'used_memory' => $info['used_memory_human'] ?? null,
+                'maxmemory_policy' => $policy,
+                'memory_used_percent' => $usedPercent,
+            ], fn ($v) => $v !== null);
+        }
+
+        // `php artisan cache:clear` empties the cache's whole Redis database.
+        $cacheConnection = $uses['cache'] ?? null;
+        foreach (['sessions', 'queue'] as $purpose) {
+            if ($cacheConnection !== null && isset($uses[$purpose]) && $this->sameRedisDatabase($cacheConnection, $uses[$purpose])) {
+                $status = self::WARNING;
+                $problems[] = "The cache and {$purpose} share one Redis database, so clearing the cache also deletes {$purpose}: give the cache its own (REDIS_CACHE_DB).";
+            }
+        }
+
+        if ($connections !== []) {
+            $checks[] = $this->check('redis', 'Redis', $status,
+                $problems === [] ? 'Connected (used for '.implode(', ', array_keys($uses)).').' : implode(' ', array_unique($problems)),
+                ['connections' => $connections]);
+        }
+
+        return $checks;
+    }
+
+    /** @return array<string, string> purpose (cache, sessions, queue) => Redis connection name */
+    private function redisUses(): array
+    {
+        $uses = [];
+        $store = (string) config('cache.default');
+        if (config("cache.stores.{$store}.driver") === 'redis') {
+            $uses['cache'] = (string) (config("cache.stores.{$store}.connection") ?: 'default');
+        }
+        if (config('session.driver') === 'redis') {
+            $uses['sessions'] = (string) (config('session.connection') ?: 'default');
+        }
+        $queue = (string) config('queue.default');
+        if (config("queue.connections.{$queue}.driver") === 'redis') {
+            $uses['queue'] = (string) (config("queue.connections.{$queue}.connection") ?: 'default');
+        }
+
+        return $uses;
+    }
+
+    private function sameRedisDatabase(string $a, string $b): bool
+    {
+        $describe = fn (string $name) => [
+            config("database.redis.{$name}.url"), config("database.redis.{$name}.host"),
+            (string) config("database.redis.{$name}.port"), (string) config("database.redis.{$name}.database"),
+        ];
+
+        return $describe($a) === $describe($b);
+    }
+
     private function storage(): array
     {
         $checks = [];
@@ -143,14 +246,17 @@ class SystemStatus
         $checks = [];
 
         if ($driver === 'sync') {
-            $checks[] = $this->check('queue', 'Queue', app()->isProduction() ? self::WARNING : self::OK, 'Jobs run during the request (sync): e-mails slow down responses. Use the database queue with a worker in production.', $details);
+            $checks[] = $this->check('queue', 'Queue', app()->isProduction() ? self::WARNING : self::OK, 'Jobs run during the request (sync): e-mails slow down responses. Use the database (or Redis) queue with a worker in production.', $details);
         } else {
             $details['pending'] = Queue::connection($connection)->size();
             $status = self::OK;
             $message = $details['pending'].' job(s) waiting.';
 
-            if ($driver === 'database') {
-                $oldest = DB::table(config("queue.connections.{$connection}.table", 'jobs'))->whereNull('reserved_at')->min('available_at');
+            if (in_array($driver, ['database', 'redis'], true)) {
+                $oldest = $driver === 'database'
+                    ? DB::table(config("queue.connections.{$connection}.table", 'jobs'))->whereNull('reserved_at')->min('available_at')
+                    // Ready jobs only: delayed jobs wait in a separate list.
+                    : Queue::connection($connection)->creationTimeOfOldestPendingJob();
                 $wait = $oldest ? max(0, now()->getTimestamp() - (int) $oldest) : 0;
                 $details['oldest_wait_seconds'] = $wait;
                 $limit = (int) config('platform.monitoring.queue_max_wait_minutes') * 60;

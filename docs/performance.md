@@ -70,8 +70,9 @@ dashboard about 190 ms, platform overview 170 ms (30 days) and about 470 ms (12 
   searches. If an agency grows well beyond that, add a full-text index or a search service.
 - **Platform overview** aggregates across all agencies on every view. Around a million
   bookings, move it to pre-computed daily summaries.
-- **Database-backed cache and sessions** (the Docker default) add a few queries to every
-  request. Redis takes them off MySQL when traffic grows.
+- **Database-backed cache and sessions** (the default) add a few queries to every
+  request. Redis takes them, and the queue, off MySQL when traffic grows: see
+  [deployment.md](deployment.md), "Redis".
 
 ## Measuring again
 

@@ -6,7 +6,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl unzip \
       php8.3-fpm php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml php8.3-curl \
-      php8.3-intl php8.3-gd php8.3-zip php8.3-bcmath php8.3-opcache \
+      php8.3-intl php8.3-gd php8.3-zip php8.3-bcmath php8.3-opcache php8.3-redis \
       mysql-client age \
  && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /run/php
