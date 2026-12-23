@@ -8,7 +8,7 @@ import { can, useSession } from '../auth/session'
 import { formatMoney, useAdminPlans, type CatalogService } from './shared'
 
 type Draft = Omit<Plan, 'id'> & { id?: number }
-const blank: Draft = { key: '', name: '', description: '', price_monthly: '0', price_annual: '0', currency: 'USD', trial_days: 0, max_staff: null, max_bookings_per_month: null, storage_mb: null, custom_domain_allowed: false, services: null, features: {}, is_public: true, is_active: true }
+const blank: Draft = { key: '', name: '', description: '', price_monthly: '0', price_annual: '0', currency: '', trial_days: 0, max_staff: null, max_bookings_per_month: null, storage_mb: null, custom_domain_allowed: false, services: null, features: {}, is_public: true, is_active: true }
 
 function PlanEditor({ plan, catalogue, features, onDone }: { plan: Draft; catalogue: CatalogService[]; features: PlanFeature[]; onDone: () => void }) {
   const qc = useQueryClient()
@@ -20,7 +20,7 @@ function PlanEditor({ plan, catalogue, features, onDone }: { plan: Draft; catalo
   const save = useMutation({
     mutationFn: () => {
       const { id, ...body } = d
-      return send(id ? 'put' : 'post', id ? `/admin/plans/${id}` : '/admin/plans', { ...body, currency: body.currency.toUpperCase(), description: body.description || null })
+      return send(id ? 'put' : 'post', id ? `/admin/plans/${id}` : '/admin/plans', { ...body, currency: body.currency.trim() ? body.currency.trim().toUpperCase() : undefined, description: body.description || null })
     },
     onSuccess: () => { toast.success('Plan saved'); qc.invalidateQueries({ queryKey: ['plans'] }); onDone() },
     onError: (e) => { const err = toApiError(e); setErrors(err.fieldErrors); setFormError(err.message) },
@@ -35,7 +35,7 @@ function PlanEditor({ plan, catalogue, features, onDone }: { plan: Draft; catalo
       </div>
       <Field label="Description" error={err('description')}>{(p) => <Textarea {...p} rows={2} value={d.description ?? ''} onChange={(e) => setD({ ...d, description: e.target.value })} />}</Field>
       <div className="grid gap-4 sm:grid-cols-4">
-        <Field label="Currency" error={err('currency')}>{(p) => <Input {...p} maxLength={3} value={d.currency} onChange={(e) => setD({ ...d, currency: e.target.value })} />}</Field>
+        <Field label="Currency" error={err('currency')} hint={d.id ? undefined : 'Leave empty for the platform currency.'}>{(p) => <Input {...p} maxLength={3} placeholder="NGN" value={d.currency} onChange={(e) => setD({ ...d, currency: e.target.value })} />}</Field>
         <Field label="Monthly price" error={err('price_monthly')}>{(p) => <Input {...p} type="number" min={0} step="0.01" value={d.price_monthly} onChange={(e) => setD({ ...d, price_monthly: e.target.value })} />}</Field>
         <Field label="Annual price" error={err('price_annual')}>{(p) => <Input {...p} type="number" min={0} step="0.01" value={d.price_annual} onChange={(e) => setD({ ...d, price_annual: e.target.value })} />}</Field>
         <Field label="Trial days" error={err('trial_days')}>{(p) => <Input {...p} type="number" min={0} max={365} value={d.trial_days} onChange={(e) => setD({ ...d, trial_days: Number(e.target.value) })} />}</Field>

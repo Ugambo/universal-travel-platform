@@ -431,7 +431,7 @@ class SubscriptionLifecycle
         $from = $sub->ends_at->copy();
         $to = $cycle === 'annual' ? $from->copy()->addYear() : $from->copy()->addMonth();
         $this->context->withoutTenancy(fn () => $sub->forceFill([
-            'status' => AgencySubscription::STATUS_ACTIVE, 'billing_cycle' => $cycle, 'price' => $sub->plan->priceFor($cycle), 'ends_at' => $to,
+            'status' => AgencySubscription::STATUS_ACTIVE, 'billing_cycle' => $cycle, 'price' => $sub->plan->priceFor($cycle), 'currency' => $sub->plan->currency, 'ends_at' => $to,
             'grace_ends_at' => null, 'renewal_reminded_at' => null, 'cancel_requested_at' => null, 'auto_renew' => true,
         ])->save());
         $this->subscriptions->record($agency, $sub, 'renewed', $sub->plan, ['billing_cycle' => $cycle, 'price' => (string) $sub->price, 'currency' => $sub->currency, 'from' => $from->toIso8601String(), 'ends_at' => $to->toIso8601String()], $actor);

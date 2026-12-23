@@ -8,6 +8,10 @@ return [
 
     // The built website's index.html when Laravel serves the pages (shared hosting,
     // docs/cpanel-deployment.md). Kept outside public/ so Apache never serves it directly.
+    // Currency of the platform's own figures (subscription plans) and the starting currency
+    // offered to new agencies, until the super admin picks another in Platform settings.
+    'default_currency' => strtoupper((string) env('PLATFORM_DEFAULT_CURRENCY', 'NGN')),
+
     // Optional fixed password for demo accounts created by db:seed (development only). Empty: random.
     'seed_password' => env('SEED_PASSWORD'),
 

@@ -25307,17 +25307,7 @@
                                       "type": "string"
                                     },
                                     "currency": {
-                                      "anyOf": [
-                                        {
-                                          "type": "string"
-                                        },
-                                        {
-                                          "type": "string",
-                                          "enum": [
-                                            "USD"
-                                          ]
-                                        }
-                                      ]
+                                      "type": "string"
                                     }
                                   },
                                   "required": [

@@ -64,8 +64,8 @@ class SubscriptionLifecycleTest extends TestCase
         $options = collect($res->json('data.options'))->keyBy('plan.key');
         $this->assertFalse($options->has('free_trial'));
         $this->assertFalse($options->has('custom'));
-        $this->assertSame(['kind' => 'downgrade', 'mode' => 'period_end', 'price' => '29.00'], $options['starter']['cycles']['monthly']);
-        $this->assertSame(['kind' => 'upgrade', 'mode' => 'request', 'price' => '249.00'], $options['enterprise']['cycles']['monthly']);
+        $this->assertSame(['kind' => 'downgrade', 'mode' => 'period_end', 'price' => '25000.00'], $options['starter']['cycles']['monthly']);
+        $this->assertSame(['kind' => 'upgrade', 'mode' => 'request', 'price' => '200000.00'], $options['enterprise']['cycles']['monthly']);
         $this->assertNull($options['professional']['cycles']['monthly']);
         $this->assertSame('change', $options['professional']['cycles']['annual']['kind']);
         // Starter excludes flights and hotels, which the agency has switched on.
@@ -96,7 +96,7 @@ class SubscriptionLifecycleTest extends TestCase
         $this->owner($agency)->postJson('/api/v1/agency/subscription/change', ['plan_key' => 'enterprise', 'billing_cycle' => 'annual'])->assertOk();
         $list = $this->actingAs($admin)->getJson('/api/v1/admin/subscription-changes')->assertOk()
             ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.agency.name', 'Alpha Travel')
-            ->assertJsonPath('data.0.to_plan.price', '2490.00')->assertJsonPath('data.0.requested_by.email', 'owner@alpha-travel.test');
+            ->assertJsonPath('data.0.to_plan.price', '2000000.00')->assertJsonPath('data.0.requested_by.email', 'owner@alpha-travel.test');
         $id = $list->json('data.0.id');
 
         $this->actingAs($this->platformAdmin('platform_support'))->postJson("/api/v1/admin/subscription-changes/{$id}/approve")->assertForbidden();
@@ -105,7 +105,7 @@ class SubscriptionLifecycleTest extends TestCase
 
         $sub = $this->subscription($agency);
         $this->assertSame('annual', $sub->billing_cycle);
-        $this->assertSame('2490.00', $sub->price);
+        $this->assertSame('2000000.00', $sub->price);
         $this->owner($agency)->getJson('/api/v1/agency/subscription')->assertOk()
             ->assertJsonPath('data.subscription.plan.key', 'enterprise')
             ->assertJsonPath('data.history.0.event', 'plan_changed')
@@ -148,7 +148,7 @@ class SubscriptionLifecycleTest extends TestCase
         $this->assertSame(1, $this->process()['applied']);
         $sub = $this->subscription($agency);
         $this->assertSame('starter', $sub->plan->key);
-        $this->assertSame('29.00', $sub->price);
+        $this->assertSame('25000.00', $sub->price);
         $this->owner($agency)->getJson('/api/v1/agency/subscription')->assertJsonPath('data.subscription.status', 'active')->assertJsonPath('data.open_change', null);
     }
 
@@ -160,7 +160,7 @@ class SubscriptionLifecycleTest extends TestCase
         $this->owner($agency)->getJson('/api/v1/agency/subscription')->assertJsonPath('data.subscription.status', 'trialing');
         $this->owner($agency)->postJson('/api/v1/agency/subscription/change', ['plan_key' => 'professional', 'billing_cycle' => 'monthly'])
             ->assertOk()->assertJsonPath('message', 'Your plan is now Professional.')
-            ->assertJsonPath('data.subscription.status', 'active')->assertJsonPath('data.subscription.price', '79.00');
+            ->assertJsonPath('data.subscription.status', 'active')->assertJsonPath('data.subscription.price', '70000.00');
         $mail = collect(Notification::sentNotifications()[AnonymousNotifiable::class])->flatMap(fn ($c) => $c[SubscriptionMessage::class] ?? [])->last()['notification'];
         $this->assertStringContainsString('not collected through the platform', implode(' ', $mail->lines));
     }

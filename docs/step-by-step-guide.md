@@ -135,7 +135,9 @@ SEED_PASSWORD=<a password for the demo accounts>
 ```
 
 `SEED_PASSWORD` gives every demo account the same password, so you can sign in easily. It is
-only for your computer. Save the file (Ctrl+S), then run:
+only for your computer. Amounts are in Naira (₦) throughout: subscription plans use
+`PLATFORM_DEFAULT_CURRENCY`, which is `NGN` unless you change it, and HJS's own prices use the
+agency currency, also NGN. Save the file (Ctrl+S), then run:
 
 ```bash
 composer install
@@ -376,6 +378,7 @@ TENANCY_MODE=single
 TENANCY_STANDALONE_AGENCY=hjs-global-bridge
 PLATFORM_CENTRAL_DOMAINS=
 TENANCY_TRUST_TENANT_HEADER=false
+PLATFORM_DEFAULT_CURRENCY=NGN
 
 MAIL_MAILER=smtp
 MAIL_HOST=mail.hjsglobalbridge.com

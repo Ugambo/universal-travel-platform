@@ -30,7 +30,7 @@ class SiteController extends Controller
                     'installed' => PlatformSetting::get('installed_at') !== null,
                     'branding' => PlatformSettings::branding(),
                     'support' => ['email' => PlatformSettings::supportEmail(), 'phone' => PlatformSetting::get('support_phone')],
-                    'defaults' => ['timezone' => PlatformSetting::get('default_timezone', config('app.timezone')), 'currency' => PlatformSetting::get('default_currency', 'USD')],
+                    'defaults' => ['timezone' => PlatformSetting::get('default_timezone', config('app.timezone')), 'currency' => PlatformSettings::defaultCurrency()],
                 ],
             ]]);
         }

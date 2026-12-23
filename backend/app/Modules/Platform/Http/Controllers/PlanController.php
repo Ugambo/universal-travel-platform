@@ -8,6 +8,7 @@ use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Platform\Http\Presenters\SubscriptionPresenter;
 use App\Modules\Platform\Models\SubscriptionPlan;
 use App\Modules\Platform\Support\FeatureCatalog;
+use App\Modules\Platform\Support\PlatformSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -32,7 +33,7 @@ class PlanController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $plan = SubscriptionPlan::query()->create($this->validated($request, null));
+        $plan = SubscriptionPlan::query()->create($this->validated($request, null) + ['currency' => PlatformSettings::defaultCurrency()]);
         $this->audit->log('platform.plan.created', $plan, [], $plan->toArray());
 
         return response()->json(['data' => $this->present($plan)], 201);
@@ -54,7 +55,7 @@ class PlanController extends Controller
             'description' => ['nullable', 'string', 'max:500'],
             'price_monthly' => ['sometimes', 'numeric', 'min:0', 'max:9999999999'],
             'price_annual' => ['sometimes', 'numeric', 'min:0', 'max:9999999999'],
-            'currency' => ['sometimes', 'string', 'size:3', 'alpha'],
+            'currency' => ['sometimes', 'string', 'size:3', 'alpha:ascii'],
             'trial_days' => ['sometimes', 'integer', 'min:0', 'max:365'],
             'max_staff' => ['nullable', 'integer', 'min:1'],
             'max_bookings_per_month' => ['nullable', 'integer', 'min:1'],
@@ -68,6 +69,9 @@ class PlanController extends Controller
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
         ]);
+        if (isset($data['currency'])) {
+            $data['currency'] = strtoupper($data['currency']);
+        }
         if (array_key_exists('features', $data)) {
             $data['features'] = FeatureCatalog::normalize($data['features']);
         }

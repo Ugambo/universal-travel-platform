@@ -13,6 +13,12 @@ final class PlatformSettings
 {
     public const CURRENCIES = ['USD', 'NGN', 'GHS', 'KES', 'ZAR', 'EUR', 'GBP', 'SAR', 'AED', 'XOF', 'XAF'];
 
+    /** The currency chosen in Platform settings, else PLATFORM_DEFAULT_CURRENCY. */
+    public static function defaultCurrency(): string
+    {
+        return (string) PlatformSetting::get('default_currency', config('platform.default_currency'));
+    }
+
     /** @return array{general: array<string, mixed>, branding: array<string, ?string>, payment_gateways: array<string, bool>} */
     public static function all(array $gatewayKeys): array
     {
@@ -22,7 +28,7 @@ final class PlatformSettings
                 'support_email' => PlatformSetting::get('support_email'),
                 'support_phone' => PlatformSetting::get('support_phone'),
                 'default_timezone' => PlatformSetting::get('default_timezone', config('app.timezone')),
-                'default_currency' => PlatformSetting::get('default_currency', 'USD'),
+                'default_currency' => self::defaultCurrency(),
                 'allow_agency_self_registration' => (bool) PlatformSetting::get('allow_agency_self_registration', true),
                 'require_admin_two_factor' => self::requiresAdminTwoFactor(),
             ],

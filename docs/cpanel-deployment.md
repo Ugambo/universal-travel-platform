@@ -133,6 +133,7 @@ TENANCY_MODE=single
 TENANCY_STANDALONE_AGENCY=hjs-global-bridge
 PLATFORM_CENTRAL_DOMAINS=
 TENANCY_TRUST_TENANT_HEADER=false
+PLATFORM_DEFAULT_CURRENCY=NGN
 
 # Your host's SMTP (cPanel → Email Accounts → Connect Devices) or an e-mail service
 MAIL_MAILER=smtp
