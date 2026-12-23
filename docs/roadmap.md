@@ -103,6 +103,7 @@ Legend: ✅ done (backend, frontend, validation, authorisation and tests) · �
 | Accessibility testing | ✅ | axe-core WCAG 2.1 A/AA scan of 68 page states (0 violations after contrast fixes), skip links, per-page titles and focus on navigation, contrast warnings for agency colours. No manual screen-reader audit yet. See [testing.md](testing.md). |
 | Continuous integration | ✅ | GitHub Actions: backend tests on MySQL 8.4, Pint, `composer audit`; frontend type check, lint, tests, build, bundle budget, `npm audit`. |
 | Dependency updates | ✅ | Dependabot: weekly grouped minor/patch pull requests for Composer and npm, majors one by one; monthly for Actions and Docker images. |
+| Browser journey tests | ✅ | Playwright against the real backend: sign-up and e-mail confirmation, request, quotation, acceptance, card payment (Paystack stand-in, server-side verification, duplicate webhook counted once), staff confirmation and PDF; declined payment and forged webhook. Runs in CI. |
 
 ## Milestone 7: deployment and operations (Phase 12)
 

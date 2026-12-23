@@ -89,3 +89,59 @@ jobs:
       - run: npm run build
       - name: Bundle budget
         run: npm run check:bundle
+
+  # Whole customer and staff journeys in a real browser against the real backend
+  # (frontend/e2e, docs/testing.md). Paystack is replaced by a stand-in server that
+  # only this job runs; no real gateway is contacted.
+  browser:
+    name: Browser journeys (Playwright)
+    runs-on: ubuntu-24.04
+    needs: [backend, frontend]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: utp_e2e
+          MYSQL_USER: utp
+          MYSQL_PASSWORD: ci-only-password
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: utp
+      DB_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, xml, curl, intl, gd, zip, bcmath
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --no-progress && cp .env.example .env
+      - name: Frontend dependencies and browser
+        working-directory: frontend
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Browser journeys
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Report (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7

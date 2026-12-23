@@ -55,7 +55,7 @@ Requirements: PHP 8.3 with `pdo_mysql intl gd zip mbstring`, Composer, Node 22, 
 
 ```bash
 # 1. Database
-mysql -uroot -e "CREATE DATABASE utp; CREATE DATABASE utp_testing; CREATE USER 'utp'@'localhost' IDENTIFIED BY 'choose-a-password'; GRANT ALL ON utp.* TO 'utp'@'localhost'; GRANT ALL ON utp_testing.* TO 'utp'@'localhost';"
+mysql -uroot -e "CREATE DATABASE utp; CREATE DATABASE utp_testing; CREATE DATABASE utp_e2e; CREATE USER 'utp'@'localhost' IDENTIFIED BY 'choose-a-password'; GRANT ALL ON utp.* TO 'utp'@'localhost'; GRANT ALL ON utp_testing.* TO 'utp'@'localhost'; GRANT ALL ON utp_e2e.* TO 'utp'@'localhost';"
 
 # 2. Backend
 cd backend
@@ -89,8 +89,9 @@ and `php artisan platform:initial-agency --owner-name="…" --owner-email=…`.
 ## Tests
 
 ```bash
-cd backend && php artisan test        # 191 tests, MySQL database utp_testing (backup tests need mysqldump and age)
-cd frontend && npm test               # 84 tests (Vitest + Testing Library)
+cd backend && php artisan test        # 250 tests, MySQL database utp_testing (backup tests need mysqldump and age)
+cd frontend && npm test               # 116 tests (Vitest + Testing Library)
+cd frontend && npm run test:e2e       # browser journeys (Playwright), database utp_e2e, see docs/testing.md
 cd frontend && npm run typecheck && npm run lint && npm run build
 ```
 

@@ -11,6 +11,14 @@ return [
     // Optional fixed password for demo accounts created by db:seed (development only). Empty: random.
     'seed_password' => env('SEED_PASSWORD'),
 
+    // Browser tests only (frontend/e2e, database/seeders/EndToEndSeeder.php): generated
+    // for each test run by playwright.config.ts. Unset everywhere else.
+    'e2e' => [
+        'owner_email' => env('E2E_OWNER_EMAIL'),
+        'owner_password' => env('E2E_OWNER_PASSWORD'),
+        'paystack_secret' => env('E2E_PAYSTACK_SECRET'),
+    ],
+
     'spa_index' => env('SPA_INDEX_PATH', resource_path('spa/index.html')),
 
     // Public base URL of the API, used for webhook URLs given to payment gateways.

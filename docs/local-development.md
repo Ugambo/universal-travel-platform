@@ -161,6 +161,8 @@ E-mails go to `backend/storage/logs/laravel.log` (`MAIL_MAILER=log`).
 Tests: **Terminal → Run Task… → Test: backend** or **Test: frontend**. Backend tests use the
 `utp_testing` MySQL database (see `backend/phpunit.xml`). Create it once, and give the `utp`
 user access to it. The SQL is in the README's quick start, step 1.
+Browser tests (`npm run test:e2e` in `frontend`) use their own `utp_e2e` database the same way; see
+docs/testing.md, "Browser tests".
 
 To start over: `php artisan migrate:fresh --seed`.
 

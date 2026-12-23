@@ -33,6 +33,41 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request and ever
 `main`: the backend against a MySQL 8.4 service with the production image's PHP
 extensions, the frontend on Node 22.
 
+## Browser tests
+
+`frontend/e2e` drives whole journeys in Chromium against the real backend, database and
+website, the way a customer and a staff member use them:
+
+- a customer signs up, confirms their e-mail from the link in the actual e-mail, and requests
+  a package, which then appears in their account;
+- staff send a quotation; the customer accepts and pays by card; the payment counts only after
+  the server has checked it with Paystack; Paystack's signed webhook for it arrives twice and is
+  counted once; staff confirm the booking; the customer downloads the confirmation PDF;
+- a declined card payment is not counted, and a webhook with a forged signature is refused.
+
+```bash
+cd frontend
+npm run test:e2e
+```
+
+The run starts three servers of its own, so a development setup on the usual ports is not
+touched: a stand-in for Paystack's API (`e2e/support/paystack-stub.mjs`, port 4010), the
+backend on the `utp_e2e` database (port 8010) and the website (port 5174). Before the tests, it
+empties `utp_e2e` and seeds one test agency (`database/seeders/EndToEndSeeder.php`); it refuses
+to do this to a database whose name does not end in `_e2e` or `_testing`, and if
+`bootstrap/cache/config.php` exists. The backend's logs, sessions and mail go to a temporary
+folder that is removed afterwards.
+
+**Payments are never real.** Paystack's address points at the stand-in, which answers the calls
+the app makes and signs webhooks with a test key generated for the run. The browser test shows
+its own "Test checkout (not Paystack)" page in place of Paystack's. Passwords and keys are
+generated for each run; none is stored in the repository.
+
+Needs: the `utp_e2e` database (created in the README's quick start, step 1); PHP and MySQL as for the backend tests; and Chromium for
+Playwright (`npx playwright install chromium`). On failure, `npx playwright show-report`
+opens screenshots and a step-by-step trace. CI runs the journeys after the backend and frontend
+jobs pass.
+
 ## Dependency updates
 
 Dependabot (`.github/dependabot.yml`) opens pull requests every Monday for PHP and npm
