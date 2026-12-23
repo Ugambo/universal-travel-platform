@@ -74,9 +74,13 @@ extensions**, accept. Open a new terminal in this window (**Terminal → New Ter
 
 ### 3. Create the databases
 
+These lines are typed **inside MySQL**, not in the VS Code terminal: PowerShell and Git Bash
+answer `CREATE: The term 'CREATE' is not recognized` or a `ParserError`.
+
 From the Start menu, open **MySQL 8.4 Command Line Client** and enter your MySQL root password.
-Paste the lines below. Replace `<db-password>` with a password you choose for the app (letters and
-digits only keeps it simple) and write it down:
+The prompt changes to `mysql>`. Paste the lines below there. Replace `<db-password>` with a
+password you choose for the app, keeping the quotes and removing `<` and `>` (letters and digits
+only keeps it simple). Write it down:
 
 ```sql
 CREATE DATABASE utp;
@@ -89,6 +93,17 @@ GRANT ALL ON utp_e2e.* TO 'utp'@'localhost';
 ```
 
 **Check:** each line answers `Query OK`. Type `exit` to close the window.
+
+Prefer PowerShell? This does the same in one command (it asks for the root password). Put your
+password in place of `<db-password>`:
+
+```powershell
+& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p -e "CREATE DATABASE utp; CREATE DATABASE utp_testing; CREATE DATABASE utp_e2e; CREATE USER 'utp'@'localhost' IDENTIFIED BY '<db-password>'; GRANT ALL ON utp.* TO 'utp'@'localhost'; GRANT ALL ON utp_testing.* TO 'utp'@'localhost'; GRANT ALL ON utp_e2e.* TO 'utp'@'localhost';"
+```
+
+If PowerShell says the path doesn't exist, run `Get-Service *mysql*`. Nothing listed means MySQL
+isn't installed yet (step 1). A service such as `MySQL80` means version 8.0: change `8.4` to `8.0`
+in the path.
 
 ### 4. Set up the backend
 
