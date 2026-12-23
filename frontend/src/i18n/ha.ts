@@ -790,4 +790,15 @@ export const ha: Record<string, string> = {
   "Rejected": "An ƙi",
   "Use one of: {types}.": "Yi amfani da ɗaya daga cikin: {types}.",
   "The file is larger than {size}.": "Fayil ɗin ya fi {size} girma.",
+  // Profile picture and NIN
+  "Profile picture": "Hoton bayanai",
+  "Profile picture updated": "An sabunta hoton bayanai",
+  "Profile picture removed": "An cire hoton bayanai",
+  "Choose a profile picture": "Zaɓi hoton bayanai",
+  "Change picture": "Canza hoto",
+  "Add a picture": "Saka hoto",
+  "JPG, PNG or WebP. It is cropped to a square.": "JPG, PNG ko WebP. Za a yanke shi zuwa murabba'i.",
+  "NIN (optional)": "NIN (ba dole ba)",
+  "National Identification Number, 11 digits. Stored encrypted; only you and authorised agency staff can see it.": "Lambar Shaidar Ɗan Ƙasa, lambobi 11. Ana adana ta a ɓoye; kai kaɗai da ma'aikatan hukumar da aka ba izini za ku iya ganinta.",
+  "A NIN is 11 digits.": "NIN lambobi 11 ne.",
 }

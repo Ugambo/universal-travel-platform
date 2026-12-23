@@ -7075,8 +7075,8 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Update own name/phone",
-        "description": "Authenticated session (Sanctum SPA cookie).",
+        "summary": "Update own profile",
+        "description": "Authenticated session (Sanctum SPA cookie). Name and phone for everyone; date of birth and NIN (11 digits, encrypted at rest, never verified) for staff and administrators only. Leaving nin out keeps it, null removes it. Customers set these on PUT /customer/profile.",
         "requestBody": {
           "required": true,
           "content": {
@@ -7094,6 +7094,20 @@
                       "null"
                     ],
                     "maxLength": 50
+                  },
+                  "date_of_birth": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "nin": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{11}$"
                   }
                 },
                 "required": [
@@ -7383,6 +7397,457 @@
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/auth/avatar": {
+      "get": {
+        "operationId": "getAuthAvatar",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Own profile picture",
+        "description": "The signed-in user's picture as a 256 × 256 JPEG. 404 when none is set.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Transfer-Encoding": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "chunked"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "postAuthAvatar",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Upload own profile picture",
+        "description": "JPG, PNG or WebP, at least 64 × 64 px. The image is redrawn as a 256 × 256 JPEG, which drops camera and location metadata, and replaces any earlier picture. Returns the session payload.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "photo": {
+                    "type": "string",
+                    "format": "binary",
+                    "contentMediaType": "application/octet-stream",
+                    "description": "Maximum file size: 4096 kilobytes."
+                  }
+                },
+                "required": [
+                  "photo"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "array",
+                          "items": {}
+                        },
+                        "platform_permissions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "memberships": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "agency": {
+                                "type": "object",
+                                "properties": {
+                                  "uuid": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "slug": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "require_two_factor": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "uuid",
+                                  "name",
+                                  "slug",
+                                  "status",
+                                  "require_two_factor"
+                                ]
+                              },
+                              "role": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "name"
+                                ]
+                              },
+                              "permissions": {
+                                "type": "array",
+                                "items": {}
+                              }
+                            },
+                            "required": [
+                              "agency",
+                              "role",
+                              "permissions"
+                            ]
+                          }
+                        },
+                        "customer_agency": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "uuid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "slug": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "uuid",
+                            "name",
+                            "slug"
+                          ]
+                        },
+                        "locale": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The customer's chosen language, so the website can start in it on a new device."
+                        },
+                        "two_factor": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "description": "Staff and administrators only: drives the \"set up two-step sign-in\" gate in the consoles.",
+                          "properties": {
+                            "enabled": {
+                              "type": "boolean"
+                            },
+                            "required_by_platform": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "enabled",
+                            "required_by_platform"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "user",
+                        "platform_permissions",
+                        "memberships",
+                        "customer_agency",
+                        "locale",
+                        "two_factor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deleteAuthAvatar",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Remove own profile picture",
+        "description": "Deletes the stored picture. Returns the session payload.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user": {
+                          "type": "array",
+                          "items": {}
+                        },
+                        "platform_permissions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "memberships": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "agency": {
+                                "type": "object",
+                                "properties": {
+                                  "uuid": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "slug": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "require_two_factor": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "uuid",
+                                  "name",
+                                  "slug",
+                                  "status",
+                                  "require_two_factor"
+                                ]
+                              },
+                              "role": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "name"
+                                ]
+                              },
+                              "permissions": {
+                                "type": "array",
+                                "items": {}
+                              }
+                            },
+                            "required": [
+                              "agency",
+                              "role",
+                              "permissions"
+                            ]
+                          }
+                        },
+                        "customer_agency": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "uuid": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "slug": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "uuid",
+                            "name",
+                            "slug"
+                          ]
+                        },
+                        "locale": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The customer's chosen language, so the website can start in it on a new device."
+                        },
+                        "two_factor": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "description": "Staff and administrators only: drives the \"set up two-step sign-in\" gate in the consoles.",
+                          "properties": {
+                            "enabled": {
+                              "type": "boolean"
+                            },
+                            "required_by_platform": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "enabled",
+                            "required_by_platform"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "user",
+                        "platform_permissions",
+                        "memberships",
+                        "customer_agency",
+                        "locale",
+                        "two_factor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ]
+      }
+    },
+    "/agency/customers/{customer}/avatar": {
+      "get": {
+        "operationId": "getAgencyCustomersByCustomerAvatar",
+        "tags": [
+          "Customers"
+        ],
+        "summary": "A customer's profile picture",
+        "description": "Requires customers.view. Only customers of the selected agency; 404 for others or when the customer has no picture.",
+        "parameters": [
+          {
+            "name": "customer",
+            "in": "path",
+            "required": true,
+            "description": "The customer ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Transfer-Encoding": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "chunked"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           }
         },
         "security": [
@@ -9881,6 +10346,13 @@
                       "null"
                     ],
                     "format": "date-time"
+                  },
+                  "nin": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^\\d{11}$"
                   },
                   "marketing_opt_in": {
                     "type": "boolean"
@@ -29703,6 +30175,13 @@
             "pattern": "^[A-Za-z0-9]+$",
             "maxLength": 30
           },
+          "nin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{11}$"
+          },
           "passport_expiry": {
             "type": [
               "string",
@@ -29804,6 +30283,19 @@
               "null"
             ]
           },
+          "nin": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "National Identification Number, never verified with NIMC. Masked like the passport number."
+          },
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "source": {
             "type": "string"
           },
@@ -29857,6 +30349,8 @@
           "has_portal_account",
           "passport_number",
           "passport_expiry",
+          "nin",
+          "avatar_url",
           "source",
           "status",
           "notes",

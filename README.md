@@ -30,7 +30,7 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 | Website | Per-agency branding (logo, colours, font), content, SEO, services; public site with contact form |
 | Domains | Platform subdomains + custom domains verified via DNS TXT record; platform-wide domain list, DNS re-check and removal |
 | Platform console | Live analytics (agencies, subscriptions, customers, bookings, verified payments per currency, attention list), settings and branding, offered payment gateways, platform administrators (invite, roles, suspend), notices to agencies (banner and optional e-mail), support requests with internal notes |
-| CRM | Customer records; passport fields encrypted at rest and masked without permission |
+| CRM | Customer records; passport fields and NIN encrypted at rest and masked without permission |
 | Catalogue | Destinations, package categories, tour/holiday packages with itinerary builder, pricing options and galleries; public listing with filters |
 | Bookings | Website/staff booking requests with unique references, controlled status transitions and history, travellers, versioned quotations, customer accept/decline in the portal, e-mail notifications, live dashboard metrics |
 | Payments | Per-agency gateway keys (encrypted, write-only), hosted checkout, verification by API/webhook/reconcile job, manual payments, deposits, refunds, payment dashboard and history |

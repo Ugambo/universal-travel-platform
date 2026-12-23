@@ -35,10 +35,11 @@ class CustomerPortalController extends Controller
             'nationality' => ['nullable', 'string', 'size:2', 'alpha'],
             'passport_number' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9]+$/'],
             'passport_expiry' => ['nullable', 'date'],
+            'nin' => ['nullable', 'string', 'regex:/^\d{11}$/'],
             'marketing_opt_in' => ['sometimes', 'boolean'],
             'text_updates' => ['sometimes', 'boolean'],
             'locale' => ['sometimes', 'nullable', Rule::in(Locales::offered(app(TenantContext::class)->require()))],
-        ]);
+        ], ['nin.regex' => 'A NIN is 11 digits.']);
         $own = $this->own($request);
         $consentBefore = (bool) $own->text_updates;
         $customer = $this->customers->update($own, $data);

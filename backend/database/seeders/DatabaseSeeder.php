@@ -60,7 +60,7 @@ class DatabaseSeeder extends Seeder
         if (! Agency::query()->where('slug', 'demo-voyages')->exists()) {
             $demoPassword = $password();
             app(AgencyRegistrationService::class)->register(
-                ['slug' => 'demo-voyages', 'name' => 'Demo Voyages', 'country_code' => 'GB', 'default_currency' => 'GBP', 'timezone' => 'Europe/London', 'email' => 'hello@demo-voyages.test', 'phone' => '+44 20 0000 0000'],
+                ['slug' => 'demo-voyages', 'name' => 'Demo Voyages', 'country_code' => 'NG', 'default_currency' => 'NGN', 'timezone' => 'Africa/Lagos', 'email' => 'hello@demo-voyages.test', 'phone' => '+234 800 000 0000'],
                 ['name' => 'Demo Owner', 'email' => 'owner@demo-voyages.test', 'password' => $demoPassword],
                 ['status' => Agency::STATUS_ACTIVE, 'plan_key' => 'starter', 'billing_cycle' => 'monthly', 'services' => ['tour_packages', 'holiday_packages', 'visa_assistance'],
                     'settings' => ['branding' => ['primary_color' => '#7C3AED', 'secondary_color' => '#1E1B4B', 'accent_color' => '#F59E0B']]],

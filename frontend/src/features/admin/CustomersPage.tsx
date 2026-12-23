@@ -10,6 +10,7 @@ import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
 import { downloadCsv, useListParams } from '../../lib/useListParams'
 import type { Customer, SavedTraveller } from '../../lib/types'
 import { formatDate } from '../../lib/format'
+import { Avatar } from '../auth/ProfilePhoto'
 import { useAdmin } from './context'
 
 const iso2 = z.string().regex(/^([A-Za-z]{2})?$/, '2-letter code').optional()
@@ -24,6 +25,7 @@ const schema = z.object({
   date_of_birth: z.string().optional(),
   passport_number: z.string().regex(/^[A-Za-z0-9]*$/, 'Letters and numbers only').max(30).optional(),
   passport_expiry: z.string().optional(),
+  nin: z.string().trim().regex(/^(\d{11})?$/, 'A NIN is 11 digits.').optional(),
   status: z.enum(['active', 'inactive']),
   notes: z.string().max(5000).optional(),
   marketing_opt_in: z.boolean().optional(),
@@ -40,7 +42,7 @@ function CustomerForm({ customer, canSensitive, onDone }: { customer: Customer |
     defaultValues: {
       first_name: c?.first_name ?? '', last_name: c?.last_name ?? '', email: c?.email ?? '', phone: c?.phone ?? '', city: c?.city ?? '',
       country_code: c?.country_code ?? '', nationality: c?.nationality ?? '', date_of_birth: c?.date_of_birth ?? '',
-      passport_number: canSensitive ? c?.passport_number ?? '' : '', passport_expiry: c?.passport_expiry ?? '',
+      passport_number: canSensitive ? c?.passport_number ?? '' : '', passport_expiry: c?.passport_expiry ?? '', nin: canSensitive ? c?.nin ?? '' : '',
       status: c?.status ?? 'active', notes: c?.notes ?? '', marketing_opt_in: c?.marketing_opt_in ?? false,
     },
   })
@@ -48,7 +50,7 @@ function CustomerForm({ customer, canSensitive, onDone }: { customer: Customer |
   const onSubmit = handleSubmit(async (v) => {
     setFormError(null)
     const body: Record<string, unknown> = nullifyEmpty(v)
-    if (!canSensitive) delete body.passport_number // never overwrite a masked value
+    if (!canSensitive) { delete body.passport_number; delete body.nin } // never overwrite a masked value
     try {
       await send(c ? 'put' : 'post', c ? `/agency/customers/${c.id}` : '/agency/customers', body)
       await qc.invalidateQueries({ queryKey: ['customers'] })
@@ -76,6 +78,9 @@ function CustomerForm({ customer, canSensitive, onDone }: { customer: Customer |
       <Field label="Date of birth" error={errors.date_of_birth?.message}>{(p) => <Input {...p} type="date" {...register('date_of_birth')} />}</Field>
       <Field label="Nationality (ISO)" error={errors.nationality?.message}>{(p) => <Input {...p} maxLength={2} {...register('nationality')} />}</Field>
       {canSensitive && <Field label="Passport number" error={errors.passport_number?.message}>{(p) => <Input {...p} autoComplete="off" {...register('passport_number')} />}</Field>}
+      {canSensitive
+        ? <Field label="NIN" error={errors.nin?.message} hint="11 digits. Not checked with NIMC.">{(p) => <Input {...p} inputMode="numeric" maxLength={11} autoComplete="off" {...register('nin')} />}</Field>
+        : c?.nin && <Field label="NIN">{(p) => <Input {...p} value={c.nin ?? ''} disabled />}</Field>}
       <Field label="Passport expiry" error={errors.passport_expiry?.message}>{(p) => <Input {...p} type="date" {...register('passport_expiry')} />}</Field>
       <Field label="Status" error={errors.status?.message}>{(p) => <Select {...p} {...register('status')}><option value="active">Active</option><option value="inactive">Inactive</option></Select>}</Field>
       <Field label="Internal notes" error={errors.notes?.message} className="sm:col-span-2">{(p) => <Textarea {...p} {...register('notes')} />}</Field>
@@ -122,7 +127,7 @@ export default function CustomersPage() {
   const canManage = can('customers.manage')
 
   const columns: Column<Customer>[] = [
-    { key: 'last_name', header: 'Name', sortable: true, render: (c) => <div><p className="font-medium text-slate-900">{c.full_name}</p><p className="text-xs text-slate-500">{c.reference}</p></div> },
+    { key: 'last_name', header: 'Name', sortable: true, render: (c) => <div className="flex items-center gap-3"><Avatar name={c.full_name} url={c.avatar_url} /><div><p className="font-medium text-slate-900">{c.full_name}</p><p className="text-xs text-slate-500">{c.reference}</p></div></div> },
     { key: 'email', header: 'Contact', render: (c) => <div className="text-sm"><p>{c.email ?? '—'}</p><p className="text-slate-500">{c.phone}</p></div> },
     { key: 'source', header: 'Source', render: (c) => <span className="capitalize">{c.source}{c.has_portal_account && <Badge tone="blue">portal</Badge>}</span> },
     { key: 'status', header: 'Status', render: (c) => <Badge tone={c.status === 'active' ? 'green' : 'gray'}>{c.status}</Badge> },

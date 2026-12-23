@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { LogOut, Menu, UserCog, X, type LucideIcon } from 'lucide-react'
 import { cx } from '../ui'
 import { RouteAnnouncer } from './RouteAnnouncer'
+import { Avatar } from '../../features/auth/ProfilePhoto'
 import { useAuthActions, useSession } from '../../features/auth/session'
 
 export interface NavItem { to: string; label: string; icon: LucideIcon; end?: boolean }
@@ -61,7 +62,7 @@ export function ConsoleLayout({ brand, groups, topbar, children, accountTo }: { 
                 <p className="font-medium text-slate-900">{session.user.name}</p>
                 <p className="text-xs text-slate-500">{session.user.email}</p>
               </div>
-              <span className="flex size-9 items-center justify-center rounded-full bg-brand text-sm font-semibold text-on-brand" aria-hidden>{session.user.name.slice(0, 1).toUpperCase()}</span>
+              <Avatar name={session.user.name} url={session.user.avatar_url} />
               {accountTo && (
                 <Link to={accountTo} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="My account" title="My account">
                   <UserCog className="size-5" />

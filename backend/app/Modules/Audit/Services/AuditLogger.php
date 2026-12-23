@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class AuditLogger
 {
-    private const REDACT = ['password', 'remember_token', 'passport_number', 'secret', 'secret_key', 'api_key', 'token', 'verification_token'];
+    private const REDACT = ['password', 'remember_token', 'passport_number', 'nin', 'secret', 'secret_key', 'api_key', 'token', 'verification_token'];
 
     public function __construct(private readonly TenantContext $context, private readonly ?Request $request = null) {}
 

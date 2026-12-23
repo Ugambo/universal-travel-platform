@@ -82,6 +82,11 @@ export interface User {
   name: string
   email: string
   phone: string | null
+  /** Address of the profile picture, or null. Same-origin and cookie-authenticated. */
+  avatar_url?: string | null
+  /** Only on the signed-in user's own session; customers keep these on their customer record. */
+  date_of_birth?: string | null
+  nin?: string | null
   status: string
   email_verified: boolean
   last_login_at: string | null
@@ -184,6 +189,9 @@ export interface Customer {
   has_portal_account: boolean
   passport_number: string | null
   passport_expiry: string | null
+  /** National Identification Number: in full for the customer and staff with customers.view_sensitive, else masked. */
+  nin?: string | null
+  avatar_url?: string | null
   source: string
   status: 'active' | 'inactive'
   notes: string | null

@@ -163,12 +163,20 @@ class AuthController extends Controller
 
     public function updateProfile(Request $request): JsonResponse
     {
+        $user = $request->user();
+        // Customers keep their date of birth and NIN on their customer record (PUT /customer/profile).
+        $personal = $user->isCustomer() ? ['prohibited'] : [];
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:50'],
-        ]);
-        $user = $request->user();
+            'date_of_birth' => [...$personal, 'nullable', 'date', 'before:today', 'after:1900-01-01'],
+            'nin' => [...$personal, 'nullable', 'string', 'regex:/^\d{11}$/'],
+        ], ['nin.regex' => 'A NIN is 11 digits.']);
+        $ninChanged = array_key_exists('nin', $data) && $data['nin'] !== $user->nin;
         $user->fill($data)->save();
+        if ($ninChanged) {
+            $this->audit->log('profile.nin_'.($data['nin'] === null ? 'removed' : 'changed'), $user, agencyId: $user->agency_id, userId: $user->getKey());
+        }
 
         return response()->json(['data' => $this->payload->for($user)]);
     }

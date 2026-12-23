@@ -53,6 +53,14 @@
   their own encrypted passport number, masked for staff without `customers.view_sensitive`; such
   staff cannot change it or open applicant documents. Audit entries redact it. Internal settings
   (`compliance`) never leave the admin API.
+- **NIN** (National Identification Number, optional): encrypted at rest; a customer's is masked to
+  the last three digits unless `customers.view_sensitive`, a staff member's or administrator's is
+  shown only to them. It is never checked with NIMC, and audit entries redact it. **BVN is not
+  collected**: a travel agency has no use for it, and the CBN reserves it for banks and licensed
+  financial institutions.
+- **Profile pictures**: decoded and redrawn as a 256 × 256 JPEG (no camera or location metadata
+  survives, nor anything disguised as an image), kept on the private disk under `avatars/`, and
+  served only to their owner and, for a customer's, to staff of that agency with `customers.view`.
 - **Uploads**: MIME and extension allow-list, size limit, random filenames, per-agency directories,
   SVG sanitised (scripts, event handlers, external references removed). nginx serves `/storage` with
   `nosniff` and a sandboxing CSP.

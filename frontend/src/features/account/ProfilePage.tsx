@@ -8,6 +8,7 @@ import { get, send, toApiError } from '../../lib/api'
 import { applyServerErrors, nullifyEmpty } from '../../lib/forms'
 import type { Customer } from '../../lib/types'
 import { needsVerification, VerifyNotice } from './VerifyNotice'
+import { ProfilePhoto } from '../auth/ProfilePhoto'
 import { LANGUAGE_NAMES, useLanguage } from '../../i18n'
 import { useT } from '../../i18n/core'
 
@@ -22,6 +23,7 @@ const schema = z.object({
   date_of_birth: optional,
   passport_number: z.string().regex(/^[A-Za-z0-9]*$/, 'Letters and numbers only').max(30).optional(),
   passport_expiry: optional,
+  nin: z.string().trim().regex(/^(\d{11})?$/, 'A NIN is 11 digits.').optional(),
   marketing_opt_in: z.boolean().optional(),
   text_updates: z.boolean().optional(),
   locale: z.string().optional(),
@@ -40,7 +42,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (query.data) {
       const c = query.data
-      reset({ first_name: c.first_name, last_name: c.last_name, phone: c.phone ?? '', city: c.city ?? '', country_code: c.country_code ?? '', nationality: c.nationality ?? '', date_of_birth: c.date_of_birth ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '', marketing_opt_in: c.marketing_opt_in, text_updates: c.text_updates ?? false, locale: c.locale && offered.includes(c.locale as never) ? c.locale : 'en' })
+      reset({ first_name: c.first_name, last_name: c.last_name, phone: c.phone ?? '', city: c.city ?? '', country_code: c.country_code ?? '', nationality: c.nationality ?? '', date_of_birth: c.date_of_birth ?? '', passport_number: c.passport_number ?? '', passport_expiry: c.passport_expiry ?? '', nin: c.nin ?? '', marketing_opt_in: c.marketing_opt_in, text_updates: c.text_updates ?? false, locale: c.locale && offered.includes(c.locale as never) ? c.locale : 'en' })
     }
   }, [query.data, reset, offered])
 
@@ -60,6 +62,9 @@ export default function ProfilePage() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
+      <Card title={t('Profile picture')}>
+        <ProfilePhoto />
+      </Card>
       <Card title={t('Personal details')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t('First name')} error={errors.first_name?.message} required>{(p) => <Input {...p} {...register('first_name')} />}</Field>
@@ -69,6 +74,9 @@ export default function ProfilePage() {
           <Field label={t('City')} error={errors.city?.message}>{(p) => <Input {...p} {...register('city')} />}</Field>
           <Field label={t('Country (ISO code)')} error={errors.country_code?.message}>{(p) => <Input {...p} maxLength={2} {...register('country_code')} />}</Field>
           <Field label={t('Date of birth')} error={errors.date_of_birth?.message}>{(p) => <Input {...p} type="date" {...register('date_of_birth')} />}</Field>
+          <Field label={t('NIN (optional)')} error={errors.nin?.message} hint={t('National Identification Number, 11 digits. Stored encrypted; only you and authorised agency staff can see it.')}>
+            {(p) => <Input {...p} inputMode="numeric" maxLength={11} autoComplete="off" {...register('nin')} />}
+          </Field>
         </div>
       </Card>
       <Card title={t('Travel document')}>

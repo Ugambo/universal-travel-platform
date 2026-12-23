@@ -41,9 +41,9 @@ class User extends Authenticatable implements HasLocalePreference
 
     public const STATUS_SUSPENDED = 'suspended';
 
-    protected $fillable = ['name', 'email', 'phone', 'password'];
+    protected $fillable = ['name', 'email', 'phone', 'password', 'date_of_birth', 'nin'];
 
-    protected $hidden = ['password', 'remember_token', 'agency_scope', 'two_factor_secret', 'two_factor_recovery_codes'];
+    protected $hidden = ['password', 'remember_token', 'agency_scope', 'two_factor_secret', 'two_factor_recovery_codes', 'avatar_path', 'nin'];
 
     protected function casts(): array
     {
@@ -55,6 +55,8 @@ class User extends Authenticatable implements HasLocalePreference
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',
             'two_factor_last_step' => 'integer',
+            'date_of_birth' => 'date',
+            'nin' => 'encrypted',
         ];
     }
 

@@ -24,6 +24,7 @@ use App\Modules\Flights\Http\Controllers\FlightController;
 use App\Modules\Hotels\Http\Controllers\HotelController;
 use App\Modules\Hotels\Http\Controllers\PublicHotelController;
 use App\Modules\Identity\Http\Controllers\AuthController;
+use App\Modules\Identity\Http\Controllers\AvatarController;
 use App\Modules\Identity\Http\Controllers\RoleController;
 use App\Modules\Identity\Http\Controllers\StaffController;
 use App\Modules\Identity\Http\Controllers\TwoFactorController;
@@ -128,6 +129,9 @@ Route::prefix('v1')->group(function () {
             Route::post('logout', [AuthController::class, 'logout']);
             Route::get('me', [AuthController::class, 'me']);
             Route::put('profile', [AuthController::class, 'updateProfile']);
+            Route::get('avatar', [AvatarController::class, 'show']);
+            Route::post('avatar', [AvatarController::class, 'store'])->middleware('throttle:uploads');
+            Route::delete('avatar', [AvatarController::class, 'destroy']);
             Route::put('password', [AuthController::class, 'changePassword']);
             Route::get('two-factor', [TwoFactorController::class, 'show']);
             Route::middleware('throttle:two-factor-settings')->group(function () {
@@ -206,6 +210,7 @@ Route::prefix('v1')->group(function () {
 
         Route::get('customers', [CustomerController::class, 'index'])->middleware('agency.can:customers.view');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('agency.can:customers.view');
+        Route::get('customers/{customer}/avatar', [AvatarController::class, 'customer'])->middleware('agency.can:customers.view');
         Route::get('customers/{customer}/travellers', [SavedTravellerController::class, 'forCustomer'])->middleware('agency.can:customers.view,bookings.update');
         Route::post('customers', [CustomerController::class, 'store'])->middleware('agency.can:customers.manage');
         Route::put('customers/{customer}', [CustomerController::class, 'update'])->middleware('agency.can:customers.manage');

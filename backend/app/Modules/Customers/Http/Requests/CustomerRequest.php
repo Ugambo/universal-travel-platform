@@ -24,10 +24,16 @@ class CustomerRequest extends FormRequest
             'date_of_birth' => ['nullable', 'date', 'before:today'],
             'nationality' => ['nullable', 'string', 'size:2', 'alpha'],
             'passport_number' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9]+$/'],
+            'nin' => ['nullable', 'string', 'regex:/^\d{11}$/'],
             'passport_expiry' => ['nullable', 'date'],
             'status' => ['sometimes', 'in:active,inactive'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'marketing_opt_in' => ['sometimes', 'boolean'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['nin.regex' => 'A NIN is 11 digits.'];
     }
 }

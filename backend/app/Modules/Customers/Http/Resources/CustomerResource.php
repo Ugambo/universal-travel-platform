@@ -3,6 +3,7 @@
 namespace App\Modules\Customers\Http\Resources;
 
 use App\Modules\Customers\Models\Customer;
+use App\Modules\Identity\Services\AvatarService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -38,6 +39,9 @@ class CustomerResource extends JsonResource
             /** Masked to the last 3 characters unless the caller is the customer or holds customers.view_sensitive. */
             'passport_number' => $this->withSensitive ? $passport : ($passport ? '••••'.substr($passport, -3) : null),
             'passport_expiry' => $this->passport_expiry?->toDateString(),
+            /** National Identification Number, never verified with NIMC. Masked like the passport number. */
+            'nin' => $this->withSensitive ? $this->nin : ($this->nin ? '••••'.substr((string) $this->nin, -3) : null),
+            'avatar_url' => $this->relationLoaded('user') && $this->user?->avatar_path ? AvatarService::url($this->user, "/api/v1/agency/customers/{$this->id}/avatar") : null,
             'source' => $this->source,
             'status' => $this->status,
             'notes' => $this->notes,
