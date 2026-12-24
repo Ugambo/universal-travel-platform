@@ -59,7 +59,7 @@ class VisaFeeService
             $booking = $this->bookings->createByStaff([
                 'customer_id' => $application->customer_id,
                 'service_key' => 'visa_assistance',
-                'destination_text' => $application->destination_country,
+                'destination_text' => self::countryName((string) $application->destination_country),
                 'travel_date' => $application->travel_date?->toDateString(),
                 'return_date' => $application->return_date?->toDateString(),
                 'adults' => 1,
@@ -86,5 +86,16 @@ class VisaFeeService
         $this->quotations->send($booking[1], $actor);
 
         return $application->refresh();
+    }
+
+    /** The country's English name for the booking ("United Arab Emirates"), or its code where intl is missing. */
+    private static function countryName(string $code): string
+    {
+        if ($code === '' || ! class_exists(\Locale::class)) {
+            return $code;
+        }
+        $name = \Locale::getDisplayRegion('-'.$code, 'en');
+
+        return $name !== '' && $name !== $code ? $name : $code;
     }
 }

@@ -49,7 +49,7 @@ class VisaFeePaymentTest extends PaymentsTestCase
 
         // The customer reviews and accepts the quotation for their visa fees...
         $booking = $this->as($customer)->getJson($this->onAgency($this->agency, "customer/bookings/{$fee}"))->assertOk()
-            ->assertJsonPath('data.service_key', 'visa_assistance')->assertJsonPath('data.quotations.0.total', '280.00')->json('data');
+            ->assertJsonPath('data.service_key', 'visa_assistance')->assertJsonPath('data.destination_text', class_exists(\Locale::class) ? 'United Kingdom' : 'GB')->assertJsonPath('data.quotations.0.total', '280.00')->json('data');
         $this->as($customer)->postJson($this->onAgency($this->agency, "customer/bookings/{$fee}/quotations/{$booking['quotations'][0]['id']}/respond"), ['accept' => true])->assertOk();
         $this->as($customer)->getJson($this->onAgency($this->agency, "customer/visa-applications/{$app}"))->assertOk()
             ->assertJsonPath('data.fee_booking.status', 'awaiting_payment')->assertJsonPath('data.fee_booking.outstanding', '280.00');

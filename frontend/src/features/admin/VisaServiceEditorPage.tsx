@@ -149,7 +149,7 @@ function Editor({ service, options }: { service: VisaService | null; options: Vi
         {reqs.fields.length === 0 ? <p className="text-sm text-slate-500">List the documents applicants must upload.</p> : (
           <ol className="space-y-3">
             {reqs.fields.map((f, i) => (
-              <li key={f.key} className="grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1fr_1.5fr_10rem_auto_auto]" aria-label={`Requirement ${i + 1}`}>
+              <li key={f.key} className="grid gap-3 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1fr_1.5fr_12.5rem_auto_auto]" aria-label={`Requirement ${i + 1}`}>
                 <Field label="Document" error={errors.requirements?.[i]?.label?.message} required>{(p) => <Input {...p} {...register(`requirements.${i}.label`)} />}</Field>
                 <Field label="Details" error={errors.requirements?.[i]?.description?.message}>{(p) => <Input {...p} {...register(`requirements.${i}.description`)} />}</Field>
                 <Field label="Type">{(p) => (
