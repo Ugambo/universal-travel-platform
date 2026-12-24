@@ -539,6 +539,9 @@ signed in as the agency owner:
 
 ## Later: install a new version on cPanel
 
+For the full walk-through, with the checks to make before and after, see
+[cpanel-update.md](cpanel-update.md). In short:
+
 1. **Your computer:** `git pull`, then build the package again (Part 2, step 4).
 2. Upload both new files to the home folder (step 5.1), replacing the old ones.
 3. **Server:** check the upload, back up the database, swap the code and keep your settings and

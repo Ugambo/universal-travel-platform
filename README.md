@@ -49,7 +49,7 @@ A multi-tenant, white-label platform for travel agencies. One codebase runs eith
 ## Quick start (development)
 
 New here? Follow [docs/step-by-step-guide.md](docs/step-by-step-guide.md): one ordered path from
-running the platform in VS Code on Windows to a live site on cPanel, with a check after each step.
+running the platform in VS Code on Windows to a live site on cPanel, with a check after each step. Already live? [docs/cpanel-update.md](docs/cpanel-update.md) installs a new version.
 
 Step-by-step guide for running the platform on your own computer in VS Code, with Docker Desktop
 (easiest on Windows) or natively: [docs/local-development.md](docs/local-development.md).
