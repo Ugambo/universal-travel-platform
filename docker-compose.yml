@@ -76,7 +76,7 @@ services:
   # volatile-lru: when memory is full, only entries with an expiry (cache, sessions)
   # are evicted, never queued jobs. Jobs are written to disk (appendonly).
   redis:
-    image: redis:7.4-alpine
+    image: redis:8.12-alpine
     profiles: ["redis"]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
